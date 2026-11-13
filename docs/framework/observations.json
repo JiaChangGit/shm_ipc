@@ -139,6 +139,18 @@
       "limits": "Stronger ordering was standards-compliant. No throughput gain or universal instruction sequence is claimed."
     },
     {
+      "id": "F014",
+      "recorded_on": "2026-11-14",
+      "areas": ["tool_reliability", "cross_host_handoff"],
+      "situation": "Prepare captured build output for the Phase 2 evidence commit",
+      "observation": "The raw output was saved correctly, but the existing build/ ignore rule also matched reports/phase-2/build, so those three evidence files did not appear in the normal Git add/status list.",
+      "action": "Explicitly stage only the reviewed result.json/stdout.bin/stderr.bin evidence files; keep real build products ignored.",
+      "evidence": ["reports/phase-2/build/result.json", "reports/phase-2/build/stdout.bin", "reports/phase-2.json"],
+      "status": "evidence_files_explicitly_tracked",
+      "proposal": "Check that published evidence is tracked, and prefer capture directory names such as build-log that do not collide with project ignore rules.",
+      "limits": "Successful local capture alone does not guarantee that another checkout receives the evidence."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",

@@ -1,0 +1,44 @@
+
+build/c/release/ipc-c:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .plt.got:
+
+Disassembly of section .plt.sec:
+
+Disassembly of section .text:
+
+0000000000006240 <ipc_send_flush>:
+    6240:	f3 0f 1e fa          	endbr64
+    6244:	48 85 ff             	test   %rdi,%rdi
+    6247:	74 3f                	je     6288 <ipc_send_flush+0x48>
+    6249:	b8 06 00 00 00       	mov    $0x6,%eax
+    624e:	83 7f 48 01          	cmpl   $0x1,0x48(%rdi)
+    6252:	75 39                	jne    628d <ipc_send_flush+0x4d>
+    6254:	80 7f 70 00          	cmpb   $0x0,0x70(%rdi)
+    6258:	75 33                	jne    628d <ipc_send_flush+0x4d>
+    625a:	8b 47 68             	mov    0x68(%rdi),%eax
+    625d:	85 c0                	test   %eax,%eax
+    625f:	74 1f                	je     6280 <ipc_send_flush+0x40>
+    6261:	48 03 47 58          	add    0x58(%rdi),%rax
+    6265:	83 7f 20 02          	cmpl   $0x2,0x20(%rdi)
+    6269:	48 8b 97 80 00 00 00 	mov    0x80(%rdi),%rdx
+    6270:	74 1e                	je     6290 <ipc_send_flush+0x50>
+    6272:	48 89 02             	mov    %rax,(%rdx)
+    6275:	48 89 47 58          	mov    %rax,0x58(%rdi)
+    6279:	c7 47 68 00 00 00 00 	movl   $0x0,0x68(%rdi)
+    6280:	31 c0                	xor    %eax,%eax
+    6282:	c3                   	ret
+    6283:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+    6288:	b8 05 00 00 00       	mov    $0x5,%eax
+    628d:	c3                   	ret
+    628e:	66 90                	xchg   %ax,%ax
+    6290:	48 89 c1             	mov    %rax,%rcx
+    6293:	48 87 0a             	xchg   %rcx,(%rdx)
+    6296:	eb dd                	jmp    6275 <ipc_send_flush+0x35>
+
+Disassembly of section .fini:

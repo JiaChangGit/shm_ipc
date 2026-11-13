@@ -1,0 +1,150 @@
+{
+  "phase": 2,
+  "status": "PASS",
+  "recorded_at": "2026-11-13T16:49:09.434964+00:00",
+  "git_commit": "83ac939d8a2519d71f4ef790c0893362184debe6",
+  "version_note": "Commands ran against identical source bytes immediately before the implementation commit; tested-source.json was verified again after committing. phase-2 tags the later evidence commit.",
+  "commands": [
+    {
+      "cmd": "python3 -B scripts/build_all.py --engine c --preset release,asan,tsan",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 1.698,
+      "evidence": "reports/phase-2/build/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "ctest --test-dir build/c/release --output-on-failure",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.121,
+      "evidence": "reports/phase-2/ctest-release/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "ctest --test-dir build/c/asan --output-on-failure",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.317,
+      "evidence": "reports/phase-2/ctest-asan/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "ctest --test-dir build/c/tsan --output-on-failure -R ^U14$",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.938,
+      "evidence": "reports/phase-2/ctest-tsan/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.716,
+      "evidence": "reports/phase-2/corrupt/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "build/c/release/ipc-c probe --json",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.013,
+      "evidence": "reports/phase-2/probe/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.684,
+      "evidence": "reports/phase-2/python-tests/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B model/check.py --all --output reports/phase-2-model-regression.json",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.88,
+      "evidence": "reports/phase-2/model-regression/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B scripts/ipc_pattern.py --selftest",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.085,
+      "evidence": "reports/phase-2/reference-vectors/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "objdump -d --disassemble=ipc_send_flush build/c/release/ipc-c",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.012,
+      "evidence": "reports/phase-2/atomic-codegen/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B scripts/check_workspace.py",
+      "exit": 0,
+      "summary": "82 syntax/link/skill-copy checks passed",
+      "evidence": "reports/workspace.json"
+    }
+  ],
+  "tests": {
+    "passed": 51,
+    "failed": 0,
+    "skipped": [],
+    "counting": "27 CTest executions across presets plus 24 Python methods; repeated coverage is not a count of unique behaviors"
+  },
+  "native_tests": {
+    "ctest-release": 13,
+    "ctest-asan": 13,
+    "ctest-tsan": 1
+  },
+  "thread_test": {
+    "messages_per_run": 1000000,
+    "modes": [
+      "poll"
+    ],
+    "runs": [
+      "copy",
+      "lease batch 8"
+    ],
+    "tsan_reports": 0
+  },
+  "corrupt_test": {
+    "seed": 1,
+    "iterations": 200000,
+    "output": "PASS corrupt seed=1 iters=200000 attach_rejections=11973 recv_calls=6208096 send_calls=6208768"
+  },
+  "capability_report": "reports/phase-2/capabilities.json",
+  "toolchain": {
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "TSAN_OPTIONS": "halt_on_error=1:exitcode=66"
+  },
+  "additional_validation": {
+    "source_fingerprints": "reports/phase-2/tested-source.json",
+    "static_boundary_scan": "reports/phase-2/source-checks.json",
+    "probe_negative_inputs": "reports/phase-2/probe-negative.json",
+    "probe_exec_failure": "reports/phase-2/probe-exec-failure.json",
+    "framework_read_only": "reports/phase-2/framework-source-check.json",
+    "model_regression_cases": 25,
+    "workspace": "reports/workspace.json",
+    "committed_source_bytes_match": true
+  },
+  "known_limitations": [
+    "Queue and session notifications are intentionally empty; blocking/deadline APIs and production lost-wakeup tests belong to Phase 3.",
+    "The fork/exec probe verifies host capabilities; it is not a Controller/worker transfer scenario.",
+    "TSan covers a single-process two-thread mapping in poll mode; no interprocess or weak-memory proof is claimed.",
+    "The corrupt selftest is deterministic bounded mutation testing, not exhaustive hostile-peer validation or a libFuzzer campaign.",
+    "The C++/Rust engines, crash lifecycle, benchmarks and cross-language interoperability have not been implemented.",
+    "Assembly observations apply to this GCC 15.2 x86-64 build; no throughput improvement was measured."
+  ],
+  "deviations": []
+}

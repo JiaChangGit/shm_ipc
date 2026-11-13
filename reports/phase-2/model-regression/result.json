@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "model/check.py",
+    "--all",
+    "--output",
+    "reports/phase-2-model-regression.json"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.88,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "always SC capacity=1 M=2 B=1 states=619 result=PASS expected=PASS matched=True\nalways SC capacity=2 M=3 B=1 states=1134 result=PASS expected=PASS matched=True\nalways SC capacity=2 M=3 B=2 states=801 result=PASS expected=PASS matched=True\nalways TSO capacity=1 M=2 B=1 states=771 result=PASS expected=PASS matched=True\nalways TSO capacity=2 M=3 B=1 states=1489 result=PASS expected=PASS matched=True\nalways TSO capacity=2 M=3 B=2 states=1055 result=PASS expected=PASS matched=True\ncond_seqcst SC capacity=1 M=2 B=1 states=2625 result=PASS expected=PASS matched=True\ncond_seqcst SC capacity=2 M=3 B=1 states=7317 result=PASS expected=PASS matched=True\ncond_seqcst SC capacity=2 M=3 B=2 states=4337 result=PASS expected=PASS matched=True\ncond_seqcst TSO capacity=1 M=2 B=1 states=3946 result=PASS expected=PASS matched=True\ncond_seqcst TSO capacity=2 M=3 B=1 states=10964 result=PASS expected=PASS matched=True\ncond_seqcst TSO capacity=2 M=3 B=2 states=6450 result=PASS expected=PASS matched=True\ncond_plain_store TSO capacity=1 M=2 B=1 states=4256 result=FAIL expected=FAIL matched=True\n  reason: deadlock\n  001 P.load state=0\n  002 P.load head=0; used=0\n  003 P.store slot[0]=0; stage\n  004 P.store_buffer_flush slot[0]=0\n  005 P.store tail=1\n  006 P.store_buffer_flush tail=1\n  007 P.load ne_waiters=0; skip notify\n  008 P.load state=0\n  009 P.load head=0; used=1\n  010 P.wait.load state=0\n  011 P.wait.load head=0; ready=0\n  012 P.store nf_waiters=1\n  013 P.load nf_epoch=0\n  014 P.wait.load state=0\n  015 P.wait.load head=0; ready=0\n  016 C.load state=0\n  017 C.load tail=1; available=1\n  018 C.load slot[0]=0; receive\n  019 C.store head=1; release\n  020 C.store_buffer_flush head=1\n  021 C.load nf_waiters=0; skip notify\n  022 P.store_buffer_flush nf_waiters=1\n  023 P.futex_wait nf_epoch expected",
+  "stdout_bytes": 19342,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-2/model-regression",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-2/model-regression/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-2/model-regression/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-2/model-regression/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

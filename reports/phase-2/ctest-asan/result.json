@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "build/c/asan",
+    "--output-on-failure"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.317,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "Test project /home/user/src/shm_ipc/build/c/asan\n      Start  1: U1\n 1/13 Test  #1: U1 ...............................   Passed    0.01 sec\n      Start  2: U2\n 2/13 Test  #2: U2 ...............................   Passed    0.01 sec\n      Start  3: U3\n 3/13 Test  #3: U3 ...............................   Passed    0.01 sec\n      Start  4: U4\n 4/13 Test  #4: U4 ...............................   Passed    0.01 sec\n      Start  5: U5\n 5/13 Test  #5: U5 ...............................   Passed    0.01 sec\n      Start  6: U6\n 6/13 Test  #6: U6 ...............................   Passed    0.01 sec\n      Start  7: U7\n 7/13 Test  #7: U7 ...............................   Passed    0.01 sec\n      Start  8: U8\n 8/13 Test  #8: U8 ...............................   Passed    0.01 sec\n      Start  9: U9\n 9/13 Test  #9: U9 ...............................   Passed    0.01 sec\n      Start 10: U10\n10/13 Test #10: U10 ..............................   Passed    0.01 sec\n      Start 11: U13\n11/13 Test #11: U13 ..............................   Passed    0.02 sec\n      Start 12: U14\n12/13 Test #12: U14 ..............................   Passed    0.12 sec\n      Start 13: U16\n13/13 Test #13: U16 ..............................   Passed    0.01 sec\n\n100% tests passed, 0 tests failed out of 13\n\nLabel Time Summary:\npoll      =   0.12 sec*proc (1 test)\nthread    =   0.12 sec*proc (1 test)\n\nTotal Test time (real) =   0.28 sec\n",
+  "stdout_bytes": 1413,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-2/ctest-asan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-2/ctest-asan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-2/ctest-asan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-2/ctest-asan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

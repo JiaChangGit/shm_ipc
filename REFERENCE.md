@@ -9,6 +9,7 @@
 - [C 核心介面](c/include/ipc.h)、[Phase 2 帶讀](docs/learning/phase-2.md)：共享 ABI、資源歸屬、lease 與 copy API。
 - [環境報告](reports/environment.json)、[Phase 0 報告](reports/phase-0.json)：實際命令與當時結果；硬體、工具或程式改變後需重跑。
 - [Phase 1 報告](reports/phase-1.json)、[模型完整結果](reports/phase-1-model.json)：各組參數的狀態數、預期比對、反例與最後狀態。
+- [Phase 2 報告](reports/phase-2.json)、[C 能力探測](reports/phase-2/capabilities.json)：各 preset 的原始輸出、竄改檢查與實際 syscall 能力。
 
 ## 原始資料
 

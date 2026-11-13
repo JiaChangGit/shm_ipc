@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 0 | 環境與骨架 | PASS | 442fb44 | [phase-0.json](reports/phase-0.json) |
 | 1 | 等待協定模型 | PASS | 31d9f36 | [phase-1.json](reports/phase-1.json) |
-| 2 | C 核心 | IN_PROGRESS | — | — |
+| 2 | C 核心 | PASS | 83ac939 | [phase-2.json](reports/phase-2.json) |
 | 3 | C 等待與通知 | NOT_STARTED | — | — |
 | 4 | C Controller、worker、CLI | NOT_STARTED | — | — |
 | 5 | Harness、C 驗證與規格凍結 | NOT_STARTED | — | — |

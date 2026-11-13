@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-13T11:50:03.233890+00:00",
+  "recorded_at": "2026-11-13T16:50:40.985183+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -120,6 +120,10 @@
       "status": "PASS"
     },
     {
+      "path": "c/CMakePresets.json",
+      "status": "PASS"
+    },
+    {
       "path": "docs/PLAN.md",
       "status": "PASS"
     },
@@ -149,6 +153,10 @@
     },
     {
       "path": "docs/learning/phase-1.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/phase-2.md",
       "status": "PASS"
     },
     {
@@ -200,6 +208,74 @@
       "status": "PASS"
     },
     {
+      "path": "reports/phase-2/atomic-codegen/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/capabilities.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/corrupt/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/framework-source-check.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/model-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/probe/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/probe-exec-failure.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/probe-negative.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/source-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2-model-regression.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-2.json",
+      "status": "PASS"
+    },
+    {
       "path": "reports/tooling.json",
       "status": "PASS"
     },
@@ -209,6 +285,10 @@
     },
     {
       "path": "reports/workspace.json",
+      "status": "PASS"
+    },
+    {
+      "path": "scripts/build_all.py",
       "status": "PASS"
     },
     {
@@ -229,6 +309,10 @@
     },
     {
       "path": "scripts/probe_environment.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_c_cli.py",
       "status": "PASS"
     },
     {

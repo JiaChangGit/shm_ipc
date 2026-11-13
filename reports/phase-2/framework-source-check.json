@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "source": "../ai-general-framework",
+  "files_compared": 286,
+  "changed": [],
+  "added": [],
+  "removed": [],
+  "git_worktree_status_unchanged": true,
+  "scope": "Source content outside .git and worktree status compared across Phase 2; not an OS-enforced read-only mount"
+}

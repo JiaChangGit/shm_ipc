@@ -1,0 +1,29 @@
+RUN cmake --preset release -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/release
+RUN cmake --build /home/user/src/shm_ipc/build/c/release --parallel 4
+[1/2] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o
+[2/2] Linking C executable ipc-unit
+RUN cmake --preset asan -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/asan
+RUN cmake --build /home/user/src/shm_ipc/build/c/asan --parallel 4
+[1/6] Building C object CMakeFiles/ipc-core.dir/src/queue.c.o
+[2/6] Linking C static library libipc-core.a
+[3/6] Building C object CMakeFiles/ipc-c.dir/src/probe.c.o
+[4/6] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o
+[5/6] Linking C executable ipc-c
+[6/6] Linking C executable ipc-unit
+RUN cmake --preset tsan -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/tsan
+RUN cmake --build /home/user/src/shm_ipc/build/c/tsan --parallel 4
+[1/6] Building C object CMakeFiles/ipc-core.dir/src/queue.c.o
+[2/6] Building C object CMakeFiles/ipc-c.dir/src/probe.c.o
+[3/6] Linking C static library libipc-core.a
+[4/6] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o
+[5/6] Linking C executable ipc-c
+[6/6] Linking C executable ipc-unit

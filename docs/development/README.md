@@ -15,7 +15,9 @@ python3 -B scripts/check_workspace.py
 
 第一個命令會補上使用者 Rust 工具目錄，再檢查 PLAN §3.1。直接執行 probe 也會辨識常見的 Rust 安裝位置，報告會指出工具從哪裡找到。必要條件不足就回傳非零；先處理原因，不把後續能力測試標為通過。
 
-GCC/G++、CMake、Python、stable Rust/cargo 與主機資源是 Phase 0 的必要檢查。Clang/libFuzzer 可依規格缺省並標示後續 fuzz 尚不可用。`memfd`、跨程序 atomic、shared futex、affinity 與 `futex_waitv` 的實際能力由各語言後續的 probe 驗證；版本檢查不能代替它們。
+GCC/G++、CMake、Python、stable Rust/cargo 與主機資源是 Phase 0 的必要檢查。Clang/libFuzzer 可依規格缺省並標示後續 fuzz 尚不可用。`memfd`、跨程序 atomic、shared futex、affinity 與 `futex_waitv` 的實際能力由各語言的 probe 驗證；版本檢查不能代替它們。C 的 probe 已在 Phase 2 建立，其他語言仍待各自的實作階段。
+
+C 核心的建置與驗收命令見 [Phase 2 帶讀](../learning/phase-2.md)及[命令索引](../../SCRIPTS.md)。尚未建置 C 執行檔時，Python suite 會略過 `test_c_cli.py`，這不代表 C 的 Gate 通過；正式驗收必須先完成三個 preset 的建置。
 
 缺必要套件時，probe 會列出指令供處理。本專案不自行使用 sudo，也不新增容器或更動全域工具設定。
 

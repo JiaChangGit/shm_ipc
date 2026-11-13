@@ -1,0 +1,120 @@
+{
+  "scope": "Expected rejection paths; tokens are probe socket bytes, not model-usage tokens",
+  "cases": [
+    {
+      "case": "bad_fd",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "1000000",
+        "4"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.001521,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "short_regular_file",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.000912,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "full_regular_file_without_seals",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.00148,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "short_sealed_memfd",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.001399,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "full_unsealed_memfd",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.001443,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "write_sealed_memfd",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.000865,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "closed_control_peer",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 0.001353,
+      "stdout": "",
+      "stderr": "",
+      "tokens": []
+    },
+    {
+      "case": "no_waker_timeout",
+      "command": [
+        "/home/user/src/shm_ipc/build/c/release/ipc-c",
+        "probe-child",
+        "3",
+        "5"
+      ],
+      "exit": 1,
+      "duration_seconds": 1.001416,
+      "stdout": "",
+      "stderr": "",
+      "tokens": [
+        "R",
+        "F"
+      ]
+    }
+  ]
+}

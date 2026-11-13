@@ -1,0 +1,38 @@
+{
+  "case": "injected_execv_failure",
+  "command": "env LD_PRELOAD=/home/user/src/shm_ipc/.agf/p2-probe-review/exec_fail.so build/c/release/ipc-c probe --json",
+  "exit": 1,
+  "stdout_json_objects": 1,
+  "stderr": "",
+  "result": {
+    "status": "FAIL",
+    "required": {
+      "memfd_seals": true,
+      "fork_exec_shared_atomic32": false,
+      "fork_exec_shared_atomic64": false,
+      "atomic32_lock_free": true,
+      "atomic64_lock_free": true,
+      "shared_futex_wait_wake": false,
+      "futex_eagain": true,
+      "futex_timeout": true,
+      "affinity": true
+    },
+    "optional": {
+      "futex_waitv": true
+    },
+    "details": {
+      "setup_status": 0,
+      "setup_errno": 0,
+      "seals_errno": 1,
+      "child_errno": 32,
+      "child_status": 256,
+      "wake_count": 0,
+      "eagain_errno": 11,
+      "timeout_errno": 110,
+      "affinity_errno": 0,
+      "waitv_errno": 11
+    },
+    "syscall_count": 27
+  },
+  "scope": "Fault-injected failure-path observation, not a failed host capability"
+}

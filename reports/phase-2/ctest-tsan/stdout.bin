@@ -1,0 +1,11 @@
+Test project /home/user/src/shm_ipc/build/c/tsan
+    Start 12: U14
+1/1 Test #12: U14 ..............................   Passed    0.92 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+poll      =   0.92 sec*proc (1 test)
+thread    =   0.92 sec*proc (1 test)
+
+Total Test time (real) =   0.92 sec

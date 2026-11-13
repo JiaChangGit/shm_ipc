@@ -1,0 +1,21 @@
+{
+  "c/CMakeLists.txt": "63c36206ec6967cfa41d5b48da03df99843228c27c02bb8d61d8f0b1b927f930",
+  "c/CMakePresets.json": "6fe4e808c84ab2b5355025609dee99e99c37dc496c3e8d60f7bbfd47cf3964fc",
+  "c/include/ipc.h": "e8be438737e0a3e575bd8c72ddc5a8b6a54a7f832bdb5bcdb53fd040add58eb5",
+  "c/include/ipc_sys.h": "f87f05825e68c0411c50145b99a2d9fa92d7aa5248532b78f075d9246ae3356e",
+  "c/src/endpoint.c": "7efbc08da4c174ed2eef99a4059bb3e524cca2dca1ba7ccea3bd1bae70ae1131",
+  "c/src/internal.h": "94bd72532382f169959b444601ed5d05d55305eae06230d447ca9460092289c8",
+  "c/src/layout.c": "99b1f75fe8b74786b6e402fba3b9159161421987ceb88b0b2ed6fbb6d776eb90",
+  "c/src/main.c": "6c17b851c02c71406b096aea4cf80556b44ffb7907d800e13ed0fe1762316f2d",
+  "c/src/probe.c": "ba80be4d0b6e95b7648f04b432da42638accb3619af3a35959350fd7342d7727",
+  "c/src/probe.h": "5dcdcc4e5a9bcac52a02b15e621a470477ff614b88afb12bba695161fd567fba",
+  "c/src/queue.c": "8502e23a6245f25048efb19efa00c33918f62a4129a272cd7a5eeec5533ebb84",
+  "c/src/region.c": "63f5b40b3dc023a5f846b24e3f711d33fb04fdceab91119769b68b6be0f14ef1",
+  "c/src/selftest.c": "778bbf68375712cebba7d5b74bb28336fdecc652fa5fb6914357455897efdddb",
+  "c/src/selftest.h": "f168ccb04059249be45865d44e5e13a0f2a456034c6c97539b9986dd7f9e6ac8",
+  "c/src/session.c": "4bdbeac3282a9ca94d6fb589c1dc9e878fd5eb502c5799ca63f0bc3f56cc3645",
+  "c/src/sys.c": "a33add8ac8eef5368ffa07bea8497deda1f7f2e09baf001f79bc575e927ac4bb",
+  "c/tests/unit.c": "d622874ab2899f1ca922aa8d55c7d215764093ef7cc475e089b9ff9a88379957",
+  "scripts/build_all.py": "e4959dbc2471f4d9e73660dd931c906aa57d374c304a9d16c700fdd20228fcc8",
+  "tests/test_c_cli.py": "4a34dfe5943709fd67e305035e71a4ecc2689b6214c1f3afe3a12dd6170a7ac4"
+}

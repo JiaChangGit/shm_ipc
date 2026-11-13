@@ -1,0 +1,35 @@
+Test project /home/user/src/shm_ipc/build/c/release
+      Start  1: U1
+ 1/13 Test  #1: U1 ...............................   Passed    0.00 sec
+      Start  2: U2
+ 2/13 Test  #2: U2 ...............................   Passed    0.00 sec
+      Start  3: U3
+ 3/13 Test  #3: U3 ...............................   Passed    0.00 sec
+      Start  4: U4
+ 4/13 Test  #4: U4 ...............................   Passed    0.00 sec
+      Start  5: U5
+ 5/13 Test  #5: U5 ...............................   Passed    0.00 sec
+      Start  6: U6
+ 6/13 Test  #6: U6 ...............................   Passed    0.00 sec
+      Start  7: U7
+ 7/13 Test  #7: U7 ...............................   Passed    0.00 sec
+      Start  8: U8
+ 8/13 Test  #8: U8 ...............................   Passed    0.00 sec
+      Start  9: U9
+ 9/13 Test  #9: U9 ...............................   Passed    0.00 sec
+      Start 10: U10
+10/13 Test #10: U10 ..............................   Passed    0.00 sec
+      Start 11: U13
+11/13 Test #11: U13 ..............................   Passed    0.00 sec
+      Start 12: U14
+12/13 Test #12: U14 ..............................   Passed    0.04 sec
+      Start 13: U16
+13/13 Test #13: U16 ..............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Label Time Summary:
+poll      =   0.04 sec*proc (1 test)
+thread    =   0.04 sec*proc (1 test)
+
+Total Test time (real) =   0.06 sec

@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "objdump",
+    "-d",
+    "--disassemble=ipc_send_flush",
+    "build/c/release/ipc-c"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.012,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "\nbuild/c/release/ipc-c:     file format elf64-x86-64\n\n\nDisassembly of section .init:\n\nDisassembly of section .plt:\n\nDisassembly of section .plt.got:\n\nDisassembly of section .plt.sec:\n\nDisassembly of section .text:\n\n0000000000006240 <ipc_send_flush>:\n    6240:\tf3 0f 1e fa          \tendbr64\n    6244:\t48 85 ff             \ttest   %rdi,%rdi\n    6247:\t74 3f                \tje     6288 <ipc_send_flush+0x48>\n    6249:\tb8 06 00 00 00       \tmov    $0x6,%eax\n    624e:\t83 7f 48 01          \tcmpl   $0x1,0x48(%rdi)\n    6252:\t75 39                \tjne    628d <ipc_send_flush+0x4d>\n    6254:\t80 7f 70 00          \tcmpb   $0x0,0x70(%rdi)\n    6258:\t75 33                \tjne    628d <ipc_send_flush+0x4d>\n    625a:\t8b 47 68             \tmov    0x68(%rdi),%eax\n    625d:\t85 c0                \ttest   %eax,%eax\n    625f:\t74 1f                \tje     6280 <ipc_send_flush+0x40>\n    6261:\t48 03 47 58          \tadd    0x58(%rdi),%rax\n    6265:\t83 7f 20 02          \tcmpl   $0x2,0x20(%rdi)\n    6269:\t48 8b 97 80 00 00 00 \tmov    0x80(%rdi),%rdx\n    6270:\t74 1e                \tje     6290 <ipc_send_flush+0x50>\n    6272:\t48 89 02             \tmov    %rax,(%rdx)\n    6275:\t48 89 47 58          \tmov    %rax,0x58(%rdi)\n    6279:\tc7 47 68 00 00 00 00 \tmovl   $0x0,0x68(%rdi)\n    6280:\t31 c0                \txor    %eax,%eax\n    6282:\tc3                   \tret\n    6283:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)\n    6288:\tb8 05 00 00 00       \tmov    $0x5,%eax\n    628d:\tc3                   \tret\n    628e:\t66 90                \txchg   %ax,%ax\n    6290:\t48 89 c1             \tmov    %rax,%rcx\n    6293:\t48 87 0a             \txchg   %rcx,(%rdx)\n    6296:\teb dd                \tjmp    6275 <ipc_send_flush+0x35>\n\nDisassembly of section .fini:\n",
+  "stdout_bytes": 1728,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-2/atomic-codegen",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-2/atomic-codegen/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-2/atomic-codegen/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-2/atomic-codegen/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}
