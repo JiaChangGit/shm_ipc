@@ -1,0 +1,248 @@
+#include "selftest.h"
+#include "ipc.h"
+#include "internal.h"
+
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static uint64_t mix(uint64_t value)
+{
+    uint64_t z = value + UINT64_C(0x9e3779b97f4a7c15);
+    z = (z ^ (z >> 30U)) * UINT64_C(0xbf58476d1ce4e5b9);
+    z = (z ^ (z >> 27U)) * UINT64_C(0x94d049bb133111eb);
+    return z ^ (z >> 31U);
+}
+
+static void put_le64(uint8_t *target, uint64_t value)
+{
+    for (uint32_t i = 0; i < 8U; ++i) {
+        target[i] = (uint8_t)(value >> (8U * i));
+    }
+}
+
+static uint32_t pattern(uint8_t buffer[IPC_PAYLOAD_MAX], uint64_t seed, uint64_t seq,
+                        uint32_t maximum, bool varlen)
+{
+    const uint64_t base = mix(seed ^ mix(seq));
+    const uint32_t length = varlen
+        ? 16U + (uint32_t)(mix(base ^ UINT64_C(0x5851f42d4c957f2d)) % (maximum - 15U))
+        : maximum;
+    put_le64(buffer, seq);
+    put_le64(buffer + 8U, 0);
+    for (uint32_t offset = 16U; offset < length; offset += 8U) {
+        uint8_t word[8];
+        put_le64(word, mix(base + (uint64_t)((offset - 16U) / 8U)));
+        const uint32_t remaining = length - offset;
+        const uint32_t copied = remaining < 8U ? remaining : 8U;
+        memcpy(buffer + offset, word, copied);
+    }
+    return length;
+}
+
+static uint64_t fnv1a(const uint8_t *data, uint32_t length)
+{
+    uint64_t value = UINT64_C(0xcbf29ce484222325);
+    for (uint32_t i = 0; i < length; ++i) {
+        value = (value ^ data[i]) * UINT64_C(0x100000001b3);
+    }
+    return value;
+}
+
+int ipc_selftest_pattern(uint64_t seed, uint64_t seq, uint32_t maximum, bool varlen)
+{
+    uint8_t data[IPC_PAYLOAD_MAX];
+    if (maximum < IPC_PAYLOAD_MIN || maximum > IPC_PAYLOAD_MAX) {
+        fprintf(stderr, "FAIL pattern: max_payload is outside [64, 4096]\n");
+        return 1;
+    }
+    const uint32_t length = pattern(data, seed, seq, maximum, varlen);
+    printf("len=%" PRIu32 " fnv=%016" PRIx64 "\n", length, fnv1a(data, length));
+    return 0;
+}
+
+static uint32_t histogram_index(uint64_t value)
+{
+    if (value < 8U) {
+        return (uint32_t)value;
+    }
+    uint32_t exponent = 0;
+    for (uint64_t remaining = value; remaining > 1U; remaining >>= 1U) {
+        ++exponent;
+    }
+    return (exponent - 3U) * 8U + 8U
+        + (uint32_t)((value >> (exponent - 3U)) & UINT64_C(7));
+}
+
+static uint64_t histogram_low(uint32_t index)
+{
+    if (index < 8U) {
+        return index;
+    }
+    const uint32_t exponent = (index - 8U) / 8U + 3U;
+    return (uint64_t)(8U + (index - 8U) % 8U) << (exponent - 3U);
+}
+
+int ipc_selftest_vectors(void)
+{
+    static const struct {
+        uint64_t seed;
+        uint64_t seq;
+        uint32_t maximum;
+        bool varlen;
+        uint32_t length;
+        uint64_t hash;
+    } golden[] = {
+        {1, 0, 64, false, 64, UINT64_C(0x183dda66b882c1ec)},
+        {1, 1, 256, true, 147, UINT64_C(0xd1955f24e0c6e02b)},
+        {42, UINT64_C(4294967295), 4096, true, 231, UINT64_C(0xc7045a8bfc0dbc63)},
+        {UINT64_C(3735928559), UINT64_C(123456789), 4096, false, 4096,
+         UINT64_C(0x9610133b26af54fa)},
+        {7, 65536, 64, true, 24, UINT64_C(0x370af37d4d8e73bb)}
+    };
+    uint8_t data[IPC_PAYLOAD_MAX];
+    for (size_t i = 0; i < sizeof(golden) / sizeof(golden[0]); ++i) {
+        const uint32_t length = pattern(data, golden[i].seed, golden[i].seq,
+                                        golden[i].maximum, golden[i].varlen);
+        if (length != golden[i].length || fnv1a(data, length) != golden[i].hash) {
+            fprintf(stderr, "FAIL golden vector %zu\n", i);
+            return 1;
+        }
+    }
+    for (uint32_t i = 0; i < 496U; ++i) {
+        const uint64_t low = histogram_low(i);
+        const uint64_t high = i == 495U ? UINT64_MAX : histogram_low(i + 1U) - 1U;
+        if (histogram_index(low) != i || histogram_index(high) != i) {
+            fprintf(stderr, "FAIL histogram boundary %" PRIu32 "\n", i);
+            return 1;
+        }
+    }
+    if (histogram_index(8) != 8U || histogram_index(15) != 15U
+        || histogram_index(16) != 16U || histogram_index(1000) != 63U
+        || histogram_low(63) != 960U || histogram_index(UINT64_MAX) != 495U) {
+        fprintf(stderr, "FAIL histogram reference values\n");
+        return 1;
+    }
+    printf("PASS golden_vectors=5 histogram_buckets=496\n");
+    return 0;
+}
+
+static bool legal_status(int status)
+{
+    return status >= IPC_OK && status <= IPC_PEER_LOST;
+}
+
+static void mutate(uint8_t *image, size_t size, uint64_t *random_state)
+{
+    *random_state = mix(*random_state);
+    const uint32_t count = 1U + (uint32_t)(*random_state & UINT64_C(7));
+    for (uint32_t i = 0; i < count; ++i) {
+        *random_state = mix(*random_state);
+        const size_t offset = (size_t)(*random_state % (uint64_t)size);
+        const uint8_t value = (uint8_t)((*random_state >> 32U) | UINT64_C(1));
+        image[offset] ^= value;
+    }
+}
+
+int ipc_selftest_corrupt(uint64_t seed, uint64_t iters)
+{
+    const ipc_config config = {8, 64, IPC_NOTIFY_POLL, 0, 0};
+    const uint8_t generation[16] = {0x43, 0x4f, 0x52, 0x52, 0x55, 0x50, 0x54};
+    uint8_t *original = NULL;
+    uint8_t *image = NULL;
+    ipc_endpoint *producer = NULL;
+    ipc_endpoint *consumer = NULL;
+    uint32_t stride = 0;
+    size_t size = 0;
+    uint64_t random_state = seed;
+    uint64_t rejections = 0;
+    uint64_t receives = 0;
+    uint64_t sends = 0;
+    int result = 1;
+    if (ipc_layout_size(&config, &stride, &size) != IPC_OK) {
+        goto cleanup;
+    }
+    original = aligned_alloc(64, size);
+    image = aligned_alloc(64, size);
+    if (original == NULL || image == NULL
+        || ipc_region_initialize(original, size, &config, generation) != IPC_OK) {
+        goto cleanup;
+    }
+    /* 合成可 attach、已發布五筆的影像，只用於竄改安全檢查。
+     * 新 Producer 不會從舊 tail 續接，因此其操作可合法回傳 PROTOCOL_ERROR。 */
+    for (uint64_t position = 0; position < 5U; ++position) {
+        uint8_t *slot = original + IPC_HEADER_SIZE + (size_t)position * stride;
+        const ipc_slot_header header = {position, 8, 0};
+        memcpy(slot, &header, sizeof(header));
+        put_le64(slot + sizeof(header), position);
+    }
+    atomic_store_explicit(&((ipc_header *)original)->tail, 5, memory_order_relaxed);
+    for (uint64_t iteration = 0; iteration < iters; ++iteration) {
+        uint8_t guarded[80];
+        const uint8_t send_data[64] = {0};
+        memset(guarded, 0xa5, sizeof(guarded));
+        memcpy(image, original, size);
+        const bool before_attach = (iteration & UINT64_C(1)) == 0;
+        if (before_attach) {
+            mutate(image, size, &random_state);
+        }
+        const int producer_status = ipc_endpoint_open_mem(image, size, generation,
+                                                         IPC_ROLE_PRODUCER, NULL, &producer);
+        const int consumer_status = ipc_endpoint_open_mem(image, size, generation,
+                                                         IPC_ROLE_CONSUMER, NULL, &consumer);
+        if (!legal_status(producer_status) || !legal_status(consumer_status)
+            || (producer_status == IPC_OK) != (producer != NULL)
+            || (consumer_status == IPC_OK) != (consumer != NULL)) {
+            fprintf(stderr, "FAIL corrupt attachment at iteration=%" PRIu64 "\n", iteration);
+            goto cleanup;
+        }
+        rejections += (uint64_t)(producer_status != IPC_OK) + (uint64_t)(consumer_status != IPC_OK);
+        atomic_store_explicit(&((ipc_header *)image)->lifecycle_state, IPC_STATE_RUNNING,
+                              memory_order_release);
+        if (!before_attach) {
+            mutate(image, size, &random_state);
+        }
+        for (uint32_t call = 0; call < 32U; ++call) {
+            if (consumer != NULL) {
+                uint32_t length = 0;
+                const int status = ipc_try_recv(consumer, guarded + 8U, 64, &length);
+                ++receives;
+                if (!legal_status(status) || length > 64U) {
+                    fprintf(stderr, "FAIL corrupt receive at iteration=%" PRIu64 "\n", iteration);
+                    goto cleanup;
+                }
+            }
+        }
+        for (uint32_t call = 0; call < 32U; ++call) {
+            if (producer != NULL) {
+                const int status = ipc_try_send(producer, send_data, 64);
+                ++sends;
+                if (!legal_status(status)) {
+                    fprintf(stderr, "FAIL corrupt send at iteration=%" PRIu64 "\n", iteration);
+                    goto cleanup;
+                }
+            }
+        }
+        for (uint32_t i = 0; i < 8U; ++i) {
+            if (guarded[i] != 0xa5U || guarded[72U + i] != 0xa5U) {
+                fprintf(stderr, "FAIL corrupt receive buffer canary at iteration=%" PRIu64 "\n", iteration);
+                goto cleanup;
+            }
+        }
+        ipc_endpoint_close(consumer);
+        ipc_endpoint_close(producer);
+        consumer = NULL;
+        producer = NULL;
+    }
+    printf("PASS corrupt seed=%" PRIu64 " iters=%" PRIu64
+           " attach_rejections=%" PRIu64 " recv_calls=%" PRIu64 " send_calls=%" PRIu64 "\n",
+           seed, iters, rejections, receives, sends);
+    result = 0;
+cleanup:
+    ipc_endpoint_close(consumer);
+    ipc_endpoint_close(producer);
+    free(image);
+    free(original);
+    return result;
+}

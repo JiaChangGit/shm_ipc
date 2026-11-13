@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.22)
+project(shm_ipc_c VERSION 0.1 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(IPC_SANITIZER "none" CACHE STRING "none, address or thread")
+
+add_compile_definitions(_GNU_SOURCE)
+add_compile_options(-Wall -Wextra -Wshadow -Wconversion -Werror)
+if(IPC_SANITIZER STREQUAL "address")
+    add_compile_options(-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
+    add_link_options(-fsanitize=address,undefined)
+elseif(IPC_SANITIZER STREQUAL "thread")
+    add_compile_options(-O1 -g -fsanitize=thread)
+    add_link_options(-fsanitize=thread)
+elseif(NOT IPC_SANITIZER STREQUAL "none")
+    message(FATAL_ERROR "Unsupported IPC_SANITIZER: ${IPC_SANITIZER}")
+endif()
+
+find_package(Threads REQUIRED)
+add_library(ipc-core STATIC src/sys.c src/layout.c src/region.c src/session.c src/endpoint.c src/queue.c)
+target_include_directories(ipc-core PUBLIC include PRIVATE src)
+
+add_library(ipc-selftest STATIC src/selftest.c)
+target_include_directories(ipc-selftest PUBLIC src)
+target_link_libraries(ipc-selftest PUBLIC ipc-core)
+
+add_executable(ipc-c src/main.c src/probe.c)
+target_link_libraries(ipc-c PRIVATE ipc-core ipc-selftest)
+
+add_executable(ipc-unit tests/unit.c)
+target_include_directories(ipc-unit PRIVATE src)
+target_link_libraries(ipc-unit PRIVATE ipc-core ipc-selftest Threads::Threads)
+
+enable_testing()
+foreach(unit IN ITEMS U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U13 U14 U16)
+    add_test(NAME ${unit} COMMAND ipc-unit ${unit})
+    set_tests_properties(${unit} PROPERTIES TIMEOUT 40)
+endforeach()
+set_tests_properties(U14 PROPERTIES LABELS "thread;poll")

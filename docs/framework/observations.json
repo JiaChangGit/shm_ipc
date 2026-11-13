@@ -1,5 +1,6 @@
 {
   "recorded_on": "2026-11-13",
+  "updated_on": "2026-11-14",
   "source_policy": "ai-general-framework is read-only; proposals remain in shm_ipc",
   "observations": [
     {
@@ -100,6 +101,42 @@
       "status": "verified_locally",
       "proposal": "Keep summary truncation separate from capture truncation, and preserve raw command output without rerunning only to recover diagnostics.",
       "limits": "This confirms helper behavior for these commands; no matched token or elapsed-time savings have been measured."
+    },
+    {
+      "id": "F011",
+      "recorded_on": "2026-11-14",
+      "areas": ["cross_host_handoff", "context_reuse", "tool_reliability"],
+      "situation": "Resume Phase 2 after an interrupted implementation session",
+      "observation": "C sources and tests were present while progress still said NOT_STARTED; CLI and capability probes were incomplete and no Phase 2 report existed.",
+      "action": "Inspect the working tree, recover file ownership, complete missing pieces, and run gates against captured source hashes before recording completion.",
+      "evidence": ["PROGRESS.md", "reports/phase-2/tested-source.json", "reports/phase-2.json"],
+      "status": "resume_verified_by_execution",
+      "proposal": "Use current files, build results and source fingerprints to resume interrupted work; a status label or an earlier summary alone is insufficient.",
+      "limits": "No new orchestration layer or automatic completion inference was introduced."
+    },
+    {
+      "id": "F012",
+      "recorded_on": "2026-11-14",
+      "areas": ["debugging", "tool_reliability"],
+      "situation": "Review a capability probe that mapped an inherited descriptor",
+      "observation": "The child initially trusted its internal CLI descriptor. The final probe validates file size and seals before mapping, and rejects bad, short, unsealed and write-sealed sources.",
+      "action": "Check the utility's failure boundary as well as its happy path; verify safe nonzero exits, bounded waits and child reaping after injected exec failure.",
+      "evidence": ["c/src/probe.c", "reports/phase-2/probe-negative.json", "reports/phase-2/probe-exec-failure.json"],
+      "status": "guards_and_failure_paths_verified",
+      "proposal": "Include validation tools in source review; successful host capability output does not validate the probe's own malformed-input behavior.",
+      "limits": "The observations cover these deterministic inputs and injected exec failure, not every syscall failure."
+    },
+    {
+      "id": "F013",
+      "recorded_on": "2026-11-14",
+      "areas": ["debugging", "tool_reliability", "teaching"],
+      "situation": "Inspect the generated C publication path under GCC 15.2",
+      "observation": "A runtime memory_order argument produced an xchg-only publication path. Explicit constant-order branches produced mov for release and xchg for COND seq_cst, matching GCC's documented behavior.",
+      "action": "Use constant-order atomic calls in each branch, exercise all notify modes in U4, then rerun Release, ASan and TSan gates.",
+      "evidence": ["c/src/queue.c", "c/tests/unit.c", "reports/phase-2/atomic-codegen/stdout.bin", "docs/learning/phase-2.md"],
+      "status": "local_codegen_and_regression_verified",
+      "proposal": "When a compiler-specific lowering affects an intended comparison, check actual generated code before attributing later costs to the algorithm or language.",
+      "limits": "Stronger ordering was standards-compliant. No throughput gain or universal instruction sequence is claimed."
     },
     {
       "id": "F004",

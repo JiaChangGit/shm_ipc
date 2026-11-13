@@ -6,6 +6,7 @@
 - [PROGRESS](PROGRESS.md)：已完成階段、狀態與報告。
 - [Phase 0 帶讀](docs/learning/phase-0.md)：環境探測與共用測試向量的程式解說。
 - [等待協定模型](model/README.md)：狀態、SC／TSO 與反例的使用方式；模型結果不代替後續語言實作的驗證。
+- [C 核心介面](c/include/ipc.h)、[Phase 2 帶讀](docs/learning/phase-2.md)：共享 ABI、資源歸屬、lease 與 copy API。
 - [環境報告](reports/environment.json)、[Phase 0 報告](reports/phase-0.json)：實際命令與當時結果；硬體、工具或程式改變後需重跑。
 - [Phase 1 報告](reports/phase-1.json)、[模型完整結果](reports/phase-1-model.json)：各組參數的狀態數、預期比對、反例與最後狀態。
 
@@ -15,6 +16,8 @@
 |---|---|---|
 | memfd 與 seals | [memfd_create(2)](https://man7.org/linux/man-pages/man2/memfd_create.2.html) | 實作 session 時核對 flags、seals 與失敗條件 |
 | futex | [futex(2)](https://man7.org/linux/man-pages/man2/futex.2.html) | 實作 shared 等待與通知時核對語意 |
+| futex_waitv | [Linux futex2](https://docs.kernel.org/userspace-api/futex2.html) | 核對合法 entry、32-bit word 與絕對 timeout |
+| GCC 原子操作 | [GCC atomic built-ins](https://gcc.gnu.org/onlinedocs/gcc/_005f_005fatomic-Builtins.html) | 核對執行期 memory-order 參數的處理；本機指令仍以實際反組譯為準 |
 | 行程結束與回收 | [wait(2)](https://man7.org/linux/man-pages/man2/wait.2.html) | 核對 wait4、signal 與退出狀態 |
 | C++ 共享欄位存取 | [C++ atomic_ref](https://eel.is/c++draft/atomics.ref.generic) | 實作 C++ 版時核對生命週期、對齊與原子操作條件 |
 | Rust 原子操作 | [std::sync::atomic](https://doc.rust-lang.org/std/sync/atomic/) | 實作 Rust 版時核對 ordering 與安全條件 |
