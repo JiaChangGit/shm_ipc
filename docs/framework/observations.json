@@ -1,0 +1,84 @@
+{
+  "recorded_on": "2026-11-13",
+  "source_policy": "ai-general-framework is read-only; proposals remain in shm_ipc",
+  "observations": [
+    {
+      "id": "F001",
+      "areas": ["tool_reliability", "debugging"],
+      "situation": "Windows PowerShell invokes WSL commands",
+      "observation": "An inline bash loop with nested quoting produced no tool paths; this was insufficient evidence that the tools were missing.",
+      "action": "Use argument lists and a Python launcher instead of shell-built command strings; inspect tools directly.",
+      "evidence": ["scripts/dev.py", "reports/environment.json"],
+      "status": "local_workaround",
+      "proposal": "Document the host/target shell boundary in the existing tools guide; add a helper only if repeated cases justify it.",
+      "limits": "One Windows-to-WSL session; does not establish behavior of all shell combinations."
+    },
+    {
+      "id": "F002",
+      "areas": ["tool_reliability", "context_reuse"],
+      "situation": "rustc was absent from the non-interactive WSL PATH",
+      "observation": "The user-local rustup proxies existed and rustc 1.99.1 ran after adding the cargo bin directory to the child PATH.",
+      "action": "Resolve the known user-local location in the probe and expose it through the project launcher.",
+      "evidence": ["scripts/dev.py", "scripts/probe_environment.py", "reports/environment.json"],
+      "status": "verified_locally",
+      "proposal": "Keep executable discovery separate from tool absence; record the resolved path and discovery method.",
+      "limits": "Does not verify cross-process atomics, futex or any core implementation."
+    },
+    {
+      "id": "F003",
+      "areas": ["context_reuse", "cross_host_handoff"],
+      "situation": "Install the shared framework in a project with its own rules",
+      "observation": "The installer preserved the existing AGENTS.md and CLAUDE.md while installing the selected skill copies and managed guides.",
+      "action": "Keep one project rule source, make framework guidance conditional, and keep machine-local state out of Git.",
+      "evidence": ["AGENTS.md", "CLAUDE.md", "scripts/framework.py", "docs/development/hosts-and-mcp.md"],
+      "status": "configuration_verified",
+      "proposal": "Retain preservation behavior; test fresh-clone operation separately from a configured checkout.",
+      "limits": "File consistency and installer status do not prove native discovery or invocation in all three hosts."
+    },
+    {
+      "id": "F005",
+      "areas": ["tool_reliability", "debugging"],
+      "situation": "Independent review of the Windows-to-WSL launcher",
+      "observation": "A subprocess argument list alone did not prevent WSL's default shell from expanding globs and command substitutions.",
+      "action": "Use wsl.exe --exec and verify the complete Windows Python to Linux command path with nine literal arguments and exit-code propagation.",
+      "evidence": ["scripts/dev.py", "tests/test_launchers.py", "reports/tooling.json"],
+      "status": "verified_on_windows_and_wsl",
+      "proposal": "Existing tools guidance should distinguish shell-free Python invocation from the behavior of an invoked host bridge.",
+      "limits": "Verified on this WSL distribution and installed Windows Python; other bridges are not covered."
+    },
+    {
+      "id": "F006",
+      "areas": ["cross_host_handoff", "context_reuse"],
+      "situation": "A fresh clone contains skill copies but no ignored framework manifest",
+      "observation": "The framework correctly refuses to overwrite unmanaged destinations, even when their bytes match the source.",
+      "action": "Keep generated skills and their manifest local together; retain a reproducible install command and the selected skill list in tracked files.",
+      "evidence": [".gitignore", "scripts/framework.py", "SKILLS.md", "reports/tooling.json"],
+      "status": "fresh_clone_simulation_verified",
+      "proposal": "Document the version-control policy for generated skills alongside the manifest policy in the existing installation guide.",
+      "limits": "Local simulation used the real ignore rules and file list; no remote clone was performed."
+    },
+    {
+      "id": "F007",
+      "areas": ["tool_reliability", "cross_host_handoff"],
+      "situation": "Move a shared framework source after initial configuration",
+      "observation": "Choosing the launcher script from a new source is insufficient if the underlying project command still reads the old manifest source.",
+      "action": "Forward --source explicitly to the framework project command; verify plan, update and status after changing the recorded source to a missing path.",
+      "evidence": ["scripts/framework.py", "tests/test_launchers.py", "reports/tooling.json"],
+      "status": "verified_locally",
+      "proposal": "Keep source selection explicit through wrapper boundaries and test relocation against an existing manifest.",
+      "limits": "The issue was in this project's wrapper; the read-only framework was not changed."
+    },
+    {
+      "id": "F004",
+      "areas": ["teaching", "time_cost", "token_cost"],
+      "situation": "Evaluate all requested framework outcomes",
+      "observation": "The phase has teaching material and reproducible commands, but no learner assessment or matched model-usage comparison.",
+      "action": "Track learning and cost as pending measurements, alongside defects and rework; do not invent improvement percentages.",
+      "evidence": ["docs/learning/phase-0.md", "docs/framework/README.md"],
+      "status": "pending_measurement",
+      "proposal": "Use a fixed task and available host telemetry for a later paired comparison.",
+      "metrics": {"learner_assessment": null, "token_delta": null, "time_delta_seconds": null},
+      "limits": "No causal claim about framework benefit is supported yet."
+    }
+  ]
+}

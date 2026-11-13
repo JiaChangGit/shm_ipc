@@ -1,0 +1,2245 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared-Memory IPC Engine — Claude Code 實作方案（最終版 v3）</title><style>body{margin:0;background:#f5f7f9;color:#17232e;font:15px/1.75 system-ui,-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif}
+main{max-width:980px;margin:auto;padding:18px 16px 60px}
+h1{font-size:24px;line-height:1.35}h2{font-size:20px;margin-top:38px;padding-bottom:8px;border-bottom:2px solid #d5e0e8}h3{font-size:16.5px;margin-top:24px;color:#11486f}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:#e8eef2;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:#13283a;color:#e9f2f7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.55}pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}th,td{border:1px solid #d5e0e8;padding:7px 10px;text-align:left;vertical-align:top}th{background:#e6eff5;white-space:nowrap}
+blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid #2f7fb5;background:#eaf3f9}
+nav{background:#fff;border:1px solid #d5e0e8;border-radius:8px;padding:8px 14px;margin:14px 0}nav summary{font-weight:700;cursor:pointer}nav ul{padding-left:1.2em;margin:6px 0}nav a{text-decoration:none;color:#145c9e}
+hr{border:0;border-top:1px solid #d5e0e8;margin:28px 0}
+@media print{body{background:#fff}pre{white-space:pre-wrap}}</style></head><body><main><nav><details><summary>目錄</summary><div class="toc">
+<ul>
+<li><a href="#0-claude-code">0. Claude Code 工作規則</a></li>
+<li><a href="#1">1. 範圍</a></li>
+<li><a href="#2">2. 已定案的設計決策</a></li>
+<li><a href="#3">3. 環境與資源</a></li>
+<li><a href="#4">4. 架構</a></li>
+<li><a href="#5-shared-memory-abi-v1">5. Shared Memory ABI v1</a></li>
+<li><a href="#6-spsc">6. SPSC 核心</a></li>
+<li><a href="#7">7. 等待與通知</a></li>
+<li><a href="#8-lifecycle-controller">8. Lifecycle 與 Controller</a></li>
+<li><a href="#9-worker-workload">9. Worker 的 workload、驗證、統計</a></li>
+<li><a href="#10-cli">10. CLI</a></li>
+<li><a href="#11_1">11. 語言別實作規則</a></li>
+<li><a href="#12">12. 功能相容性與已知陷阱</a></li>
+<li><a href="#13">13. 測試</a></li>
+<li><a href="#14-benchmark">14. Benchmark</a></li>
+<li><a href="#15">15. 分階段計畫</a></li>
+<li><a href="#16-interleaving-modelphase-1">16. Interleaving model（Phase 1）</a></li>
+<li><a href="#17-worker-phase-11c-only">17. 多 worker 拓樸（Phase 11，C only）</a></li>
+<li><a href="#18-repository">18. Repository 結構</a></li>
+<li><a href="#19-claude-code">19. 給 Claude Code 的檔案與指令</a></li>
+<li><a href="#20">20. 完成定義</a></li>
+</ul>
+</div>
+</details></nav><h1 id="shared-memory-ipc-engine-claude-code-v3">Shared-Memory IPC Engine — Claude Code 實作方案（最終版 v3）</h1>
+<p>C11 / C++20 / Rust 三套獨立實作 · Linux user space · WSL2 Ubuntu 26.04 · RAM 12 GiB
+修訂：2026-11-11（取代 v2 與 2026-11-10 版 HTML 規格）</p>
+<blockquote>
+<p>本檔是唯一權威規格。放進 repo 的 <code>docs/PLAN.md</code>。Claude Code 每個 Phase 只需讀 §0、§15 的該 Phase，以及它「讀」欄列出的章節。</p>
+</blockquote>
+<hr />
+<h2 id="0-claude-code">0. Claude Code 工作規則</h2>
+<h3 id="01">0.1 優先順序（不可更動）</h3>
+<p>Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → Experiments。</p>
+<h3 id="02-phase">0.2 每個 Phase 的固定流程</h3>
+<ol>
+<li>讀 <code>PROGRESS.md</code>，確認前一個 Phase 是 <code>PASS</code>（或規格允許的 <code>SKIPPED</code>），否則先處理前一個。</li>
+<li>讀 §15 該 Phase 的「讀 / 建立 / Gate」。</li>
+<li>只實作該 Phase 列出的內容，不預做後面 Phase 的東西。</li>
+<li>執行 Gate 指令，把<strong>實際輸出</strong>寫進 <code>reports/phase-&lt;N&gt;.json</code>（§0.4）。</li>
+<li>Gate 全過才把 <code>PROGRESS.md</code> 更新為 <code>PASS</code>，<code>git commit</code>（訊息寫修改原因），打 tag <code>phase-&lt;N&gt;</code>。</li>
+<li>Gate 失敗：找 root cause 再修。禁止用加大 sleep / retry / timeout 讓測試變綠。</li>
+</ol>
+<h3 id="03">0.3 硬性規則</h3>
+<ul>
+<li>R1 <strong>不擴張範圍</strong>：§1.2 的 Non-Goals 一律不做。</li>
+<li>R2 <strong>三語言核心互不依賴</strong>：不得跨語言 FFI、不得 link 另一語言的 library。共用的只有本檔、test vectors、Python 腳本。（§8.8 的互通測試是「不同語言的 process 共用一塊記憶體」，不是共用程式碼。）</li>
+<li>R3 <strong>Baseline 不可被實驗改壞</strong>：實驗功能一律由執行期參數或獨立目錄隔離（§12.1）。每加一個功能，先跑該功能的測試，再跑完整 regression。</li>
+<li>R4 <strong>不虛構結果</strong>：沒執行過的測試不得寫 PASS。環境不足寫 <code>SKIPPED</code> 加原因；<code>SKIPPED</code> 不等於 <code>PASS</code>。</li>
+<li>R5 <strong>規格有錯或做不到時</strong>：停下來，把原因與最小修改方案寫進 <code>docs/deviations.md</code>，再照修改方案做。不得默默換演算法。</li>
+<li>R6 <strong>相依套件</strong>：C / C++ 只用標準函式庫與 Linux API。Rust 執行期只允許 <code>libc</code>；<code>loom</code> 只能出現在 <code>cfg(loom)</code> 之下。Python 只用 stdlib，<code>matplotlib</code> 選配。</li>
+<li>R7 <strong>語言慣例</strong>：程式輸出、log、錯誤訊息、JSON key 用英文；程式註解與文件用台灣繁體中文。</li>
+<li>R8 <strong>協定檢查不可用 <code>assert()</code></strong>：Release build 帶 <code>-DNDEBUG</code>。所有協定 / 參數檢查用一般 <code>if</code> 回傳 Status。</li>
+<li>R9 <strong>不自行使用 sudo</strong>：缺套件時印出安裝指令，把 Phase 標為 <code>BLOCKED</code>。</li>
+<li>R10 <strong>所有 syscall 都經過 L0 <code>sys</code> 模組</strong>（§4.1）。其他模組不得直接呼叫 syscall。這是 §13.4 syscall 掃描的前提。</li>
+<li>R11 <strong>外部工具的用法以當下官方文件為準</strong>：<code>loom</code>、GenMC、libFuzzer、<code>futex_waitv</code> 的版本與參數，實作前先查文件確認；與本檔不符時依 R5 記錄。</li>
+</ul>
+<h3 id="04-phase-reportsphase-njson">0.4 Phase 證據格式 <code>reports/phase-&lt;N&gt;.json</code></h3>
+<pre><code class="language-json">{
+  &quot;phase&quot;: 3, &quot;status&quot;: &quot;PASS | FAIL | BLOCKED | SKIPPED&quot;,
+  &quot;git_commit&quot;: &quot;&lt;實際 commit&gt;&quot;,
+  &quot;commands&quot;: [{&quot;cmd&quot;: &quot;&lt;實際執行的指令&gt;&quot;, &quot;exit&quot;: 0, &quot;summary&quot;: &quot;&lt;關鍵輸出摘要&gt;&quot;}],
+  &quot;tests&quot;: {&quot;passed&quot;: 0, &quot;failed&quot;: 0, &quot;skipped&quot;: [{&quot;id&quot;: &quot;&quot;, &quot;reason&quot;: &quot;&quot;}]},
+  &quot;known_limitations&quot;: [],
+  &quot;deviations&quot;: []
+}
+</code></pre>
+<h3 id="05-progressmd">0.5 <code>PROGRESS.md</code> 格式</h3>
+<pre><code>| Phase | 內容 | 狀態 | commit | 報告 |
+| 0 | Environment probe | PASS | abc1234 | reports/phase-0.json |
+</code></pre>
+<hr />
+<h2 id="1">1. 範圍</h2>
+<h3 id="11">1.1 要做的東西</h3>
+<p>同一台機器上，一個 Producer process 與一個 Consumer process 透過 sealed memfd 上的有界 SPSC ring 傳遞訊息；以 shared futex 做阻塞等待；由 Controller process 管理啟動、正常排空、crash abort。三種語言各寫一套，跑同一份測試與 benchmark，並可互相搭配。</p>
+<p>技術主軸：<strong>跨程序 lock-free 同步、memory ordering 的模型檢查、futex 等待協定、不信任對端的防禦、系統化故障注入、可重現的效能量測方法、三語言工程成本比較</strong>。</p>
+<h3 id="12-non-goals">1.2 Non-Goals（禁止加入）</h3>
+<ul>
+<li>任何 storage 方向：disk persistence、WAL、durable replay、file I/O data path、io_uring、block-device 風格的 workload 或命名。</li>
+<li>「request ring + completion ring」成對的雙向佇列設計。</li>
+<li>Network IPC、RPC framework、message broker、service discovery daemon。</li>
+<li>Docker、K8s、kernel module、eBPF、硬體 PMU（<code>perf</code>）量測、huge pages。</li>
+<li>SHM 內的動態配置器、ring resize、x86-64 以外的架構。</li>
+<li>Crash 後原地修復舊 session、exactly-once crash delivery。</li>
+<li>用 qemu 模擬 ARM 來「驗證弱記憶體序」（TCG 不會重現弱序行為；改用 §16、§11.3 的模型檢查）。</li>
+</ul>
+<hr />
+<h2 id="2">2. 已定案的設計決策</h2>
+<p>實作時不得改回其他做法。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>決策</th>
+<th>原因（解決的衝突 / bug）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>核心原語是 <strong>lease + staging</strong>：<code>claim → stage → flush</code>（送）、<code>peek → defer → flush_release</code>（收）。<code>commit = stage + flush</code>；<code>release = defer + flush_release</code>。Copy API 與 batch 都建在它上面。</td>
+<td>單一發布路徑。Zero-copy、copy、batch 三者不可能語意分歧。Batch 若事後外掛會動到已凍結的核心，所以一開始就放進原語。</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>wait_writable / wait_readable</code> 進入等待前<strong>一定先 flush</strong> 自己尚未發布的 staged / deferred。</td>
+<td>否則 Producer 握著未發布的訊息去等空位、Consumer 握著未釋放的格子去等資料，雙方互等。</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>通知模式 <code>notify_mode</code> 寫在 header，建立後唯讀：<code>POLL</code> / <code>ALWAYS</code> / <code>COND</code>。</td>
+<td>兩端若各自決定，一端不 wake、另一端在睡就會卡死。</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>停止用共享狀態 <code>STOPPING</code>。Controller→Worker 的控制訊息只有 <code>START</code>。</td>
+<td>Queue 不滿時 Producer 不會進入等待，放在等待路徑上的 STOP 檢查永遠不會執行。每次操作本來就讀 <code>lifecycle_state</code>。</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Consumer 判斷 END_OF_STREAM 時<strong>先讀 state、再讀 tail</strong>。</td>
+<td>反過來會漏掉 Producer 的最後一筆。</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>共享記憶體用 <code>memfd_create</code> + seals，fd 由 exec 繼承：worker 的 <strong>fd 3 = control socket、fd 4 = memfd</strong>。不使用 <code>shm_open</code> 與名稱。</td>
+<td>沒有名稱就沒有「Controller 在 unlink 前 crash 留下殘留物」這類問題，也不需要清理工具；<code>F_SEAL_SHRINK</code> 讓對端無法用 truncate 造成 SIGBUS。選繼承而非 <code>SCM_RIGHTS</code>：三語言少寫一套 cmsg 程式碼。</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>對端視為<strong>不可信</strong>：所有從共享記憶體讀出的值只讀一次到區域變數、檢查範圍後才使用；header 的不變欄位在 attach 時複製到 endpoint 私有狀態，之後不再從共享區讀。</td>
+<td>防 double-fetch 與越界。保證範圍見 §6.5。</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Benchmark 量測區間用共享欄位 <code>bench_phase</code> 標記。</td>
+<td>不需要用控制訊息打斷 hot path。</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>Crash 注入由 worker 在注入點 <code>kill(getpid(), SIGKILL)</code>；另有以 L0 syscall 計數觸發的 <code>--crash-at-syscall</code>。</td>
+<td>不需要外部握手或 ptrace，三語言一致、可重現。</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>Controller 以 control socket 的 EOF 偵測 worker 死亡，再 <code>wait4</code>。</td>
+<td>不需要 SIGCHLD handler。前提：fd 不外洩（§8.2）。</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>Worker 不寫 <code>lifecycle_state</code>；協定錯誤時送 <code>FATAL</code>，由 Controller abort。</td>
+<td>State 只有一個 writer。</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>任何 worker 以 signal 或非 0 結束，session 一律 ABORTED，即使它已送出 DONE。</td>
+<td>判定規則單一，syscall 掃描的預期結果才能一致。</td>
+</tr>
+<tr>
+<td>D13</td>
+<td>統計用檔案輸出（每個 process 一個 JSON），由 Python 合併。</td>
+<td>C / C++ / Rust 不需要解析 JSON。</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>時鐘一律 <code>CLOCK_MONOTONIC</code>；延遲拆解用兩個 histogram（全部樣本 / 剛從 futex 醒來的樣本），不用 <code>rdtscp</code>。</td>
+<td>不需要 TSC 校正；仍能分開 fast path 與 wake path。</td>
+</tr>
+<tr>
+<td>D15</td>
+<td><code>ftruncate</code> 後一定 <code>posix_fallocate</code>，再加 seals。</td>
+<td>延遲配置在記憶體不足時會於寫入時 SIGBUS。</td>
+</tr>
+<tr>
+<td>D16</td>
+<td>Lost-wakeup 測試把等待切片設為 5000 ms，並統計 <code>late_ready</code>。</td>
+<td>預設 50 ms 切片會把 lost wakeup 偽裝成延遲尖峰。</td>
+</tr>
+<tr>
+<td>D17</td>
+<td>C++ 用 <code>std::atomic_ref&lt;T&gt;</code> 包 mapping 內的純整數欄位。</td>
+<td><code>std::atomic&lt;T&gt;</code> 不是 implicit-lifetime type；futex word 也維持是單純的 <code>uint32_t</code>。</td>
+</tr>
+<tr>
+<td>D18</td>
+<td>64-bit position 不處理 wraparound。提供 <code>--initial-position</code> 測 32-bit 截斷。</td>
+<td>溢位需數萬年；常見 bug 是 index 被截成 32-bit。</td>
+</tr>
+<tr>
+<td>D19</td>
+<td>等待協定先寫 Python model checker（Phase 1），通過後才寫任何語言的等待程式碼。<code>COND</code> 與 <code>ALWAYS</code> 在各語言的等待階段一起實作。</td>
+<td>協定先被窮舉驗證，不需要事後回頭改三套。</td>
+</tr>
+<tr>
+<td>D20</td>
+<td>Rust 的 queue / wait 邏輯對 <code>Region</code> trait 泛型，讓同一份程式碼可在 <code>loom</code> 下執行。</td>
+<td>x86 是 TSO，release / acquire 用錯在實機上測不出來；loom 是唯一能在本環境檢查這類錯誤的手段。</td>
+</tr>
+<tr>
+<td>D21</td>
+<td>C / C++ 的核心可在「呼叫端提供的記憶體」上運作（不經 fd）。</td>
+<td>讓 corrupt 測試、libFuzzer、GenMC 能直接餵記憶體影像。</td>
+</tr>
+<tr>
+<td>D22</td>
+<td>多 worker 拓樸（fan-in、MPMC）只做 C 版，放 <code>experimental/</code>，共用一個獨立的多 worker controller。</td>
+<td>把 SPSC controller 泛化成 N 個 worker 會動到已凍結的核心。</td>
+</tr>
+<tr>
+<td>D23</td>
+<td>False-sharing（<code>PACKED_HOT</code>）與 cached peer index 只做 C 版。</td>
+<td>比較的是 layout / 演算法，不是語言。</td>
+</tr>
+<tr>
+<td>D24</td>
+<td>不做：Miri、TSan 跑多程序、ptrace、<code>SCM_RIGHTS</code>、<code>rdtscp</code>、30 分鐘 soak 當 Gate、全參數矩陣 benchmark。</td>
+<td>各有更簡單且等效的替代（見對應章節），或在本環境不可用。</td>
+</tr>
+<tr>
+<td>D25</td>
+<td>Status 名稱用 <code>END_OF_STREAM</code>。</td>
+<td><code>EOF</code> 是 C stdio 巨集。</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3">3. 環境與資源</h2>
+<h3 id="31-phase-0">3.1 硬性前提（Phase 0 不符即停止）</h3>
+<ul>
+<li><code>uname -m</code> = <code>x86_64</code>，little-endian，page size 4096。</li>
+<li><code>nproc</code> ≥ 2（建議 ≥ 4；hiccup 偵測需要第 3 顆 CPU）。</li>
+<li>GCC ≥ 12、Clang（含 libFuzzer runtime；沒有則 fuzz 項目 SKIPPED）、CMake ≥ 3.22、Python ≥ 3.10、rustc stable ≥ 1.75、cargo。</li>
+<li><code>MemAvailable</code> ≥ 2 GiB。</li>
+<li>Repo 放在 WSL 的 Linux 檔案系統，不可放 <code>/mnt/c</code>。</li>
+</ul>
+<h3 id="32">3.2 安裝指令（缺套件時印給使用者）</h3>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp; sudo apt-get install -y build-essential cmake ninja-build \
+  clang rustc cargo python3 python3-matplotlib gdb strace
+</code></pre>
+<h3 id="33">3.3 資源上限</h3>
+<ul>
+<li>編譯平行度上限 <code>-j4</code>。</li>
+<li>測試預設循序執行；同時最多 2 個 session。</li>
+<li>最大單一 mapping：<code>capacity=65536, max_payload=4096</code> → 272,633,856 bytes（約 260 MiB），只在 <code>large</code> suite 執行；執行前要求 <code>MemAvailable</code> ≥ 1 GiB，不足則 <code>SKIPPED</code>。</li>
+<li>所有 mapping 使用 <code>MAP_SHARED | MAP_POPULATE</code>。</li>
+</ul>
+<h3 id="34-capability-probe-probe-json">3.4 Capability probe（每語言各自實作 <code>probe --json</code>）</h3>
+<ol>
+<li><code>memfd_create(MFD_CLOEXEC | MFD_ALLOW_SEALING)</code> 成功；加上 <code>F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL</code> 後 <code>ftruncate</code> 會失敗。</li>
+<li>fork + exec 的子 process 經繼承的 fd 映射同一塊記憶體，改 32 / 64-bit atomic，父 process 讀到。</li>
+<li>Atomic 為 lock-free（C：<code>ATOMIC_LLONG_LOCK_FREE == 2</code>；C++：<code>atomic_ref&lt;uint64_t&gt;::is_always_lock_free</code>；Rust：<code>cfg(target_has_atomic = "64")</code>）。</li>
+<li>Shared futex：WAIT 後被另一 process WAKE；值不符回 <code>EAGAIN</code>；timeout 回 <code>ETIMEDOUT</code>。</li>
+<li><code>sched_setaffinity</code> 可用。</li>
+<li><code>futex_waitv</code> 是否可用（不可用只記錄；Phase 11 的 fan-in 會 SKIPPED）。</li>
+</ol>
+<hr />
+<h2 id="4">4. 架構</h2>
+<pre><code>Controller（單執行緒；唯一 creator；唯一 lifecycle_state writer）
+   │  socketpair(AF_UNIX, SOCK_SEQPACKET) ×2 —— 只傳 16-byte 控制 frame
+   ├── Producer process（fork + exec，子命令 worker；fd 3 = control、fd 4 = memfd）
+   └── Consumer process（同上）
+            │
+            ▼  資料只走這裡
+   sealed memfd：Header(4096 B) ｜ Ring slots
+</code></pre>
+<h3 id="41">4.1 每語言的模組分層（上層只能依賴下層）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>模組</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td><code>sys</code></td>
+<td>所有 syscall 的包裝與計數：futex、memfd、fcntl、mmap、socketpair、send / recv、poll、fork / exec、wait4、clock、nanosleep、affinity、getrandom</td>
+</tr>
+<tr>
+<td>L1</td>
+<td><code>layout</code></td>
+<td>ABI 常數、offset、compile-time assert、header 驗證</td>
+</tr>
+<tr>
+<td>L2</td>
+<td><code>region</code></td>
+<td>一塊已驗證的共享記憶體：可來自 memfd，也可來自呼叫端提供的記憶體（D21）</td>
+</tr>
+<tr>
+<td>L2</td>
+<td><code>session</code></td>
+<td>creator 端：建立 memfd、初始化、改 state、銷毀</td>
+</tr>
+<tr>
+<td>L2</td>
+<td><code>endpoint</code> + <code>queue</code></td>
+<td>role 端：attach、lease / staging 原語、copy API</td>
+</tr>
+<tr>
+<td>L3</td>
+<td><code>wait</code></td>
+<td><code>wait_readable / wait_writable</code>、通知、spin</td>
+</tr>
+<tr>
+<td>L4</td>
+<td><code>ctrl</code></td>
+<td>控制 frame 收送</td>
+</tr>
+<tr>
+<td>L5</td>
+<td><code>controller</code>、<code>worker</code></td>
+<td>process 編排、workload、驗證、統計、注入</td>
+</tr>
+<tr>
+<td>L6</td>
+<td><code>cli</code></td>
+<td>參數解析、子命令</td>
+</tr>
+</tbody>
+</table></div>
+<p>L0–L3 是 library，可在單一 process 內做單元測試。</p>
+<hr />
+<h2 id="5-shared-memory-abi-v1">5. Shared Memory ABI v1</h2>
+<p>只支援 x86-64 little-endian。Header 固定 4096 bytes。共享區內不得有 pointer、動態容器、vtable、mutex 物件。三語言的 layout 與存取寬度完全相同，因此可互通（§8.8）。</p>
+<h3 id="51-header">5.1 Header</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>欄位</th>
+<th>Writer / 存取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x000</td>
+<td>8</td>
+<td><code>magic</code> = ASCII <code>"SIPC0001"</code></td>
+<td>init 後唯讀</td>
+</tr>
+<tr>
+<td>0x008</td>
+<td>4</td>
+<td><code>abi_version</code> = 1</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x00C</td>
+<td>4</td>
+<td><code>header_size</code> = 4096</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x010</td>
+<td>16</td>
+<td><code>generation</code>（getrandom 16 bytes）</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x020</td>
+<td>4</td>
+<td><code>capacity</code>（2 的次方，2 … 65536）</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x024</td>
+<td>4</td>
+<td><code>max_payload</code>（64 … 4096）</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x028</td>
+<td>4</td>
+<td><code>slot_stride</code></td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x02C</td>
+<td>4</td>
+<td><code>flags</code>（bit0 = <code>PACKED_HOT</code>，僅 C 版 Phase 10；其餘必須為 0）</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x030</td>
+<td>8</td>
+<td><code>total_bytes</code></td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x038</td>
+<td>4</td>
+<td><code>notify_mode</code>（0 POLL、1 ALWAYS、2 COND）</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x03C</td>
+<td>4</td>
+<td>保留 = 0</td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x040</td>
+<td>8</td>
+<td><code>initial_position</code></td>
+<td>唯讀</td>
+</tr>
+<tr>
+<td>0x080</td>
+<td>4</td>
+<td><code>lifecycle_state</code>（atomic u32）</td>
+<td>Controller 寫（release）；其他 acquire 讀</td>
+</tr>
+<tr>
+<td>0x084</td>
+<td>4</td>
+<td><code>abort_reason</code>（atomic u32）</td>
+<td>Controller 在設 ABORTED 之前寫</td>
+</tr>
+<tr>
+<td>0x088</td>
+<td>4</td>
+<td><code>bench_phase</code>（atomic u32：0 warmup、1 measure、2 cooldown）</td>
+<td>Controller 寫；worker relaxed 讀</td>
+</tr>
+<tr>
+<td>0x100</td>
+<td>8</td>
+<td><code>head</code>（atomic u64）</td>
+<td>Consumer 寫</td>
+</tr>
+<tr>
+<td>0x180</td>
+<td>8</td>
+<td><code>tail</code>（atomic u64）</td>
+<td>Producer 寫</td>
+</tr>
+<tr>
+<td>0x200</td>
+<td>4</td>
+<td><code>not_empty_epoch</code>（atomic u32，futex word）</td>
+<td>Producer、Controller 做 fetch_add</td>
+</tr>
+<tr>
+<td>0x240</td>
+<td>4</td>
+<td><code>not_empty_waiters</code>（atomic u32）</td>
+<td>Consumer 寫（僅 COND）</td>
+</tr>
+<tr>
+<td>0x280</td>
+<td>4</td>
+<td><code>not_full_epoch</code>（atomic u32，futex word）</td>
+<td>Consumer、Controller 做 fetch_add</td>
+</tr>
+<tr>
+<td>0x2C0</td>
+<td>4</td>
+<td><code>not_full_waiters</code>（atomic u32）</td>
+<td>Producer 寫（僅 COND）</td>
+</tr>
+<tr>
+<td>0x300</td>
+<td>4</td>
+<td><code>producer_attached</code>（atomic u32）</td>
+<td>Producer CAS 0→1</td>
+</tr>
+<tr>
+<td>0x340</td>
+<td>4</td>
+<td><code>consumer_attached</code>（atomic u32）</td>
+<td>Consumer CAS 0→1</td>
+</tr>
+<tr>
+<td>0x1000</td>
+<td>—</td>
+<td>ring slots</td>
+<td>依 SPSC ownership</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>flags</code> 有 <code>PACKED_HOT</code> 時（僅 C 版）：<code>head</code>=0x100、<code>tail</code>=0x108、<code>not_empty_epoch</code>=0x110、<code>not_full_epoch</code>=0x114、兩個 waiters=0x118 / 0x11C。C++ / Rust 遇到任何非 0 的 <code>flags</code> 一律回 <code>ABI_MISMATCH</code>。</p>
+<p><code>lifecycle_state</code> 值：<code>INIT=0, READY=1, RUNNING=2, STOPPING=3, DRAINING=4, STOPPED=5, ABORTED=6</code>。</p>
+<h3 id="52-slot">5.2 Slot</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>欄位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+0</td>
+<td>8</td>
+<td><code>sequence</code>（u64，等於該訊息的 position）</td>
+</tr>
+<tr>
+<td>+8</td>
+<td>4</td>
+<td><code>length</code>（u32，1 … max_payload）</td>
+</tr>
+<tr>
+<td>+12</td>
+<td>4</td>
+<td>保留 = 0</td>
+</tr>
+<tr>
+<td>+16</td>
+<td>max_payload</td>
+<td>payload</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>slot_stride = align_up(16 + max_payload, 64)          // 64→128、256→320、4096→4160
+total_bytes = 4096 + (uint64)capacity * slot_stride
+slot_addr(pos) = base + 4096 + (pos &amp; (capacity - 1)) * slot_stride     // 全程 64-bit 運算
+</code></pre>
+<p>Slot 欄位不是 atomic，可見性由 head / tail 的 release / acquire 保護。</p>
+<h3 id="53">5.3 驗證</h3>
+<ul>
+<li>Compile time：每個欄位 offset、<code>sizeof</code>、<code>alignof</code>、atomic lock-free。</li>
+<li>Attach（來源是 memfd 時）：<code>F_GET_SEALS</code> 必須含 <code>F_SEAL_SHRINK</code> 與 <code>F_SEAL_GROW</code>，且不含 <code>F_SEAL_WRITE</code>；<code>fstat().st_size ≥ 4096</code>。不符回 <code>ABI_MISMATCH</code>。</li>
+<li>先只映射 4096 bytes 驗證 header，任何一項不符回 <code>ABI_MISMATCH</code>，且不得存取 ring：magic → abi_version → header_size → generation（與參數比對）→ capacity 是 2 的次方且在範圍 → max_payload 在範圍 → slot_stride 等於公式值 → total_bytes 等於公式值且等於來源大小 → flags 合法 → notify_mode ≤ 2。</li>
+<li>以上通過後檢查 <code>state == READY</code>，不符回 <code>INVALID_STATE</code>。再以 <code>total_bytes</code> 重新映射整塊。</li>
+<li>通過驗證的 <code>capacity</code>、<code>max_payload</code>、<code>slot_stride</code>、<code>notify_mode</code>、<code>initial_position</code>、<code>flags</code> 複製到 endpoint 私有狀態；之後一律使用私有副本（D7）。</li>
+</ul>
+<hr />
+<h2 id="6-spsc">6. SPSC 核心</h2>
+<h3 id="61-invariants">6.1 Invariants</h3>
+<pre><code>I1  0 &lt;= tail - head &lt;= capacity
+I2  只有 Producer 寫 tail；只有 Consumer 寫 head
+I3  Producer 寫 slot 前，必須已觀測到該 slot 被釋放（acquire 讀 head）
+I4  Consumer 讀 slot 前，必須已觀測到該 slot 被發布（acquire 讀 tail）
+I5  Consumer 讀完 slot 才釋放它
+I6  slot.sequence == 該 slot 的 position
+I7  一個 generation 對應一個全新 mapping；不原地重設
+I8  state 未到 RUNNING 不得進入 data plane
+I9  Controller 不讀寫 payload
+I10 任何等待（spin 或 futex）最多每 50 ms 檢查一次 state 與 control fd
+I11 進入等待前，自己的 staged / deferred 必為 0
+</code></pre>
+<p>Happens-before 兩個方向都要成立：</p>
+<pre><code>payload 寫入 → tail.store(release) → tail.load(acquire) → payload 讀取
+payload 讀取 → head.store(release) → head.load(acquire) → slot 重用
+</code></pre>
+<h3 id="62-lease-staging">6.2 Lease + staging 原語（唯一的資料路徑）</h3>
+<p>Producer 私有狀態：<code>tail_local</code>（已發布）、<code>staged</code>（已寫好未發布的筆數）、<code>claimed</code>。
+Consumer 私有狀態：<code>head_local</code>（已釋放）、<code>deferred</code>（已讀完未釋放的筆數）、<code>peeked</code>。
+<code>tail_local</code>、<code>head_local</code> 初值為 <code>initial_position</code>。<code>capacity</code>、<code>max_payload</code> 皆為私有副本。</p>
+<pre><code>claim() -&gt; (status, payload_ptr)                         // Producer
+  s = state.load(acquire)
+  if s == ABORTED: return SESSION_ABORTED
+  if s in {STOPPING, DRAINING, STOPPED}: return SHUTTING_DOWN
+  if s != RUNNING: return INVALID_STATE
+  if claimed: return INVALID_STATE
+  pos  = tail_local + staged
+  h    = head.load(acquire)                              // 只讀一次
+  used = pos - h                                         // 無號減法
+  if used &gt; capacity or used &lt; staged: return PROTOCOL_ERROR      // h 必須落在 [pos - capacity, tail_local]
+  if used == capacity: return WOULD_BLOCK
+  claimed = true
+  return OK, slot(pos).payload
+
+stage(len) -&gt; status
+  if !claimed: return INVALID_STATE
+  if len &lt; 1 or len &gt; max_payload: return INVALID_ARGUMENT        // lease 維持有效
+  pos = tail_local + staged
+  slot(pos).sequence = pos; slot(pos).length = len; slot(pos).reserved = 0
+  staged += 1; claimed = false
+  return OK
+
+flush() -&gt; status                                        // 不檢查 state：STOPPING 後仍須能發布已 staged 的訊息
+  if claimed: return INVALID_STATE
+  if staged == 0: return OK
+  tail.store(tail_local + staged, release)               // COND 模式用 seq_cst
+  tail_local += staged; staged = 0
+  notify_not_empty()                                     // §7
+  return OK
+
+commit(len) = stage(len)，成功後 flush()
+cancel()    : claimed = false（不碰共享記憶體）
+
+peek() -&gt; (status, payload_ptr, len)                     // Consumer
+  s = state.load(acquire)                                // D5：一定先讀 state
+  if s == ABORTED: return SESSION_ABORTED
+  if s not in {RUNNING, STOPPING, DRAINING}: return INVALID_STATE
+  if peeked: return INVALID_STATE
+  pos = head_local + deferred
+  t   = tail.load(acquire)                               // 只讀一次
+  avail = t - pos                                        // 無號減法
+  if avail &gt; capacity - deferred: return PROTOCOL_ERROR  // t 必須落在 [pos, head_local + capacity]
+  if avail == 0: return (s == DRAINING) ? END_OF_STREAM : WOULD_BLOCK
+  seq = slot(pos).sequence; len = slot(pos).length; rsv = slot(pos).reserved     // 各只讀一次
+  if seq != pos or len &lt; 1 or len &gt; max_payload or rsv != 0: return PROTOCOL_ERROR
+  peeked = true
+  return OK, slot(pos).payload, len                      // 之後一律用這個區域變數 len
+
+defer() -&gt; status
+  if !peeked: return INVALID_STATE
+  deferred += 1; peeked = false
+  return OK
+
+flush_release() -&gt; status
+  if peeked: return INVALID_STATE
+  if deferred == 0: return OK
+  head.store(head_local + deferred, release)             // COND 模式用 seq_cst
+  head_local += deferred; deferred = 0
+  notify_not_full()
+  return OK
+
+release() = defer()，成功後 flush_release()
+unpeek()  : peeked = false（訊息仍在）
+</code></pre>
+<p>Lease 生命週期：<code>claim</code> 回傳的指標只在 <code>stage / cancel</code> 之前有效；<code>peek</code> 回傳的指標只在 <code>defer / unpeek</code> 之前有效。Rust 以借用 <code>&amp;mut self</code> 的 guard 型別強制；C++ 以 move-only RAII 型別；C 以旗標在執行期檢查。</p>
+<p>收到 <code>END_OF_STREAM</code> 或 <code>SHUTTING_DOWN</code> 後，呼叫端必須各自 <code>flush_release()</code> / <code>flush()</code> 一次再結束。</p>
+<h3 id="63-copy-api">6.3 Copy API</h3>
+<pre><code>try_send(data, len):
+  if len &lt; 1 or len &gt; max_payload: return INVALID_ARGUMENT        // 不改變 queue
+  r = claim(); if r != OK: return r
+  memcpy(ptr, data, len); return commit(len)
+
+try_recv(buf, buf_cap, &amp;len):
+  r = peek(); if r != OK: return r
+  if len &gt; buf_cap: { unpeek(); return INVALID_ARGUMENT }         // 不消耗訊息
+  memcpy(buf, ptr, len); return release()
+
+send_until(data, len, deadline_ns):
+  loop: r = try_send(...); if r != WOULD_BLOCK: return r
+        r = wait_writable(deadline_ns); if r != OK: return r
+
+recv_until(...)：對稱，使用 wait_readable
+</code></pre>
+<p><code>deadline_ns</code> 是 <code>CLOCK_MONOTONIC</code> 的絕對時間。Hot path 不得有 heap allocation、不得寫 log。</p>
+<h3 id="64-status">6.4 Status 碼（三語言數值相同）</h3>
+<pre><code>OK=0  WOULD_BLOCK=1  TIMEOUT=2  END_OF_STREAM=3  SHUTTING_DOWN=4
+INVALID_ARGUMENT=5  INVALID_STATE=6  ABI_MISMATCH=7  SESSION_ABORTED=8
+PROTOCOL_ERROR=9  SYSTEM_ERROR=10  PEER_LOST=11
+</code></pre>
+<h3 id="65">6.5 不信任對端的保證範圍</h3>
+<p>共享記憶體內容可能被有 bug 或惡意的對端任意改寫。本專案保證：</p>
+<ul>
+<li><strong>保證</strong>：不會因共享記憶體的內容而越界讀寫、不會把超過 <code>buf_cap</code> 的資料寫進呼叫端 buffer、不會進入與輸入無關的無窮迴圈；異常內容一律以 Status 回報。</li>
+<li><strong>不保證</strong>：惡意對端下的 liveness（對端可以永遠不發布）；payload 內容的正確性；語言標準層面對「另一個 process 同時改寫同一位元組」的形式定義。</li>
+<li><strong>規則</strong>：</li>
+<li>共享區的每個欄位在一次操作中只讀一次，讀進區域變數後才檢查與使用。</li>
+<li>迴圈上限、index mask、複製長度只能來自 endpoint 私有副本或已檢查的區域變數。</li>
+<li>Copy API 是對不可信對端的安全介面。Lease 介面交出的 payload 指標指向可能被同時改寫的記憶體，使用者必須自行複製後再解析（寫進 API 註解）。</li>
+<li>memfd 帶 <code>F_SEAL_SHRINK</code>，對端無法縮小檔案造成 SIGBUS。</li>
+</ul>
+<hr />
+<h2 id="7">7. 等待與通知</h2>
+<p>Futex 一律用 shared 版本：<code>FUTEX_WAIT</code> / <code>FUTEX_WAKE</code>，<strong>禁止</strong> <code>FUTEX_PRIVATE_FLAG</code>。<code>FUTEX_WAIT</code> 的 timeout 是相對時間。</p>
+<h3 id="71-notify_mode">7.1 三種 <code>notify_mode</code></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>發布端（<code>flush</code> / <code>flush_release</code> 內的 notify）</th>
+<th>等待端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POLL</code></td>
+<td>不做任何事</td>
+<td>純 spin（<code>pause</code>），不呼叫 futex</td>
+</tr>
+<tr>
+<td><code>ALWAYS</code></td>
+<td><code>epoch.fetch_add(1, release)</code> → <code>FUTEX_WAKE(epoch, 1)</code></td>
+<td>spin 後 futex 等待</td>
+</tr>
+<tr>
+<td><code>COND</code></td>
+<td><code>if waiters.load(seq_cst) != 0 { epoch.fetch_add(1); FUTEX_WAKE(epoch, 1) }</code></td>
+<td>spin 後登記 waiter，再 futex 等待</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="72-wait_readablewait_writable">7.2 等待演算法（<code>wait_readable</code>；<code>wait_writable</code> 對稱）</h3>
+<p><code>readable()</code> 是不改變任何狀態的判斷式：依 <code>peek</code> 的順序讀 state 與 tail，回傳「現在呼叫 peek 不會得到 WOULD_BLOCK」（含 EOS、ABORTED、錯誤，交給下一次 peek 回報）。COND 模式下其中對 tail 的讀取用 seq_cst。</p>
+<pre><code>wait_readable(deadline_ns):
+  flush_release()                                 // D2 / I11；wait_writable 則是 flush()
+  spins = 0; limit = spin_limit()                 // §7.6
+  loop:
+    if readable(): spin_feedback(true, spins); return OK
+    now = clock(); if now &gt;= deadline_ns: return TIMEOUT       // spin 階段每 1024 次才取一次時鐘
+    if 距離上次檢查 control fd &gt;= 50 ms:
+        if control fd 出現 EOF/HUP: return PEER_LOST
+
+    if notify_mode == POLL or spins &lt; limit:
+        cpu_pause(); spins += 1; continue
+
+    spin_feedback(false, spins)
+    if notify_mode == COND: waiters.store(1, seq_cst)
+    e = epoch.load(acquire)                       // 一定在下面的重新檢查「之前」讀
+    if readable():
+        if COND: waiters.store(0, release)
+        return OK
+    hook(PRE_WAIT)                                // 測試用（§13.3）；位置必須在重新檢查之後、futex_wait 之前
+    slice = min(deadline_ns - now, wait_slice_ms)
+    rc = futex_wait(epoch, e, slice)              // 0 / EAGAIN / EINTR / ETIMEDOUT 都回到 loop
+    if COND: waiters.store(0, release)
+    if rc 是其他 errno: return SYSTEM_ERROR
+    if rc == ETIMEDOUT and readable(): stats.late_ready += 1
+    woke_from_futex = true                        // 供 §9.6 的第二個 histogram 使用
+    spins = 0
+</code></pre>
+<p><code>wait_slice_ms</code> 預設 50，可用 <code>--wait-slice-ms</code> 調整（測試用）。</p>
+<h3 id="73-always">7.3 <code>ALWAYS</code> 的正確性論證</h3>
+<p>發布端：<code>tail.store(release)</code> → <code>epoch.fetch_add(release)</code> → wake。等待端：<code>epoch.load(acquire)</code> → 讀 tail → <code>futex_wait(epoch, e)</code>。</p>
+<ul>
+<li>等待端讀到新的 epoch：依 release / acquire，之前的 tail store 也可見，重新檢查會看到資料。</li>
+<li>等待端讀到舊的 epoch：kernel 比對時若 epoch 已變就回 <code>EAGAIN</code>；若還沒變就入睡，隨後的 <code>FUTEX_WAKE</code> 會叫醒它。</li>
+</ul>
+<h3 id="74-cond">7.4 <code>COND</code> 的協定與論證</h3>
+<p>四個存取必須是 <code>seq_cst</code>：發布端的 <code>tail.store</code> 與 <code>waiters.load</code>；等待端的 <code>waiters.store(1)</code> 與之後對 tail 的讀取。</p>
+<p>在 seq_cst 全序中，下列兩種情況必有其一：</p>
+<ul>
+<li>發布端的 <code>waiters.load</code> 排在等待端的 <code>waiters.store(1)</code> 之後 → 讀到 1 → bump epoch 並 wake。等待端的 epoch 是在 <code>waiters.store(1)</code> 之後、bump 之前讀的，所以 <code>futex_wait</code> 不是回 <code>EAGAIN</code> 就是被 wake。</li>
+<li>發布端的 <code>waiters.load</code> 排在 <code>waiters.store(1)</code> 之前 → <code>tail.store</code> 更早 → 等待端在 <code>waiters.store(1)</code> 之後的重新檢查一定看得到新的 tail，不會入睡。</li>
+</ul>
+<p>head / <code>not_full</code> 方向完全對稱。Controller 改 state 時永遠無條件 bump 兩個 epoch 並 <code>FUTEX_WAKE(INT_MAX)</code>，不看 waiters。</p>
+<h3 id="75-errno">7.5 errno 處理</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>情況</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EAGAIN</code></td>
+<td>epoch 已變，回 loop 重檢（<code>stats.futex_eagain += 1</code>）</td>
+</tr>
+<tr>
+<td><code>EINTR</code></td>
+<td>回 loop；總 deadline 不延長</td>
+</tr>
+<tr>
+<td><code>ETIMEDOUT</code></td>
+<td>只代表切片到期；回 loop</td>
+</tr>
+<tr>
+<td>Spurious wakeup</td>
+<td>一律重新判斷 predicate</td>
+</tr>
+<tr>
+<td>其他 errno</td>
+<td>回 <code>SYSTEM_ERROR</code>，worker 送 <code>FATAL</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="76-spin-endpoint">7.6 Spin 策略（endpoint 私有，不影響正確性）</h3>
+<p><code>--spin N</code>：固定上限 N（預設 0）。<code>--spin auto</code>：自適應，三語言演算法相同：</p>
+<pre><code>狀態：L = 256（上限）；w = 0（等待次數）
+常數：L_MIN = 16；L_MAX = 16384
+
+spin_limit():
+  w += 1
+  return (w % 32 == 0) ? L_MAX : L            // 每 32 次等待做一次長探測
+
+spin_feedback(satisfied, k):                  // k = 這次實際 spin 的次數
+  if satisfied: L = clamp((3 * L + (2 * k + 16)) / 4, L_MIN, L_MAX)
+  else:         L = max(L_MIN, L / 2)
+</code></pre>
+<p>統計檔輸出 <code>spin_limit_final</code>。</p>
+<hr />
+<h2 id="8-lifecycle-controller">8. Lifecycle 與 Controller</h2>
+<h3 id="81">8.1 狀態機</h3>
+<pre><code>INIT → READY → RUNNING → (STOPPING →) DRAINING → STOPPED
+任一非終止狀態 → ABORTED（終止；不可回 RUNNING）
+</code></pre>
+<p>Controller 每次改 state 的固定動作（封裝成一個函式）：<code>state.store(new, release)</code> → 兩個 epoch 各 <code>fetch_add(1, release)</code> → 兩個 epoch 各 <code>FUTEX_WAKE(INT_MAX)</code>。設 <code>ABORTED</code> 前先寫 <code>abort_reason</code>。</p>
+<h3 id="82">8.2 啟動順序</h3>
+<ol>
+<li>Controller 忽略 <code>SIGPIPE</code>；對 <code>SIGINT / SIGTERM</code> 裝 handler（只設旗標）。記錄 <code>fds_at_start</code>。</li>
+<li><code>memfd_create("ipc_lab", MFD_CLOEXEC | MFD_ALLOW_SEALING)</code> → <code>ftruncate</code> → <code>posix_fallocate</code> → <code>fcntl(F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL)</code> → <code>mmap</code>。</li>
+<li>產生 16-byte generation（<code>getrandom</code>）；初始化 header（head = tail = <code>initial_position</code>；兩個 epoch = <code>--initial-epoch</code>，預設 0）；最後 <code>state.store(READY, release)</code>。</li>
+<li>對每個 worker：<code>socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC)</code>。fork 之前，把「子端 socket」與「memfd」各用 <code>fcntl(F_DUPFD_CLOEXEC, 10)</code> 複製到 ≥ 10 的號碼。fork 後子 process 執行 <code>dup2(sock_dup, 3)</code>、<code>dup2(memfd_dup, 4)</code>，再 <code>execv(&lt;worker exe&gt;, argv)</code>。父 process 立刻關閉子端 socket 與兩個暫時的 dup。</li>
+<li><strong>為何要先搬到 ≥ 10</strong>：若原本的 fd 剛好是 3 或 4，直接 <code>dup2</code> 會互相覆蓋，或因「來源等於目的」而不清除 <code>CLOEXEC</code>。</li>
+<li>其他所有 fd（含另一個 worker 的 socket）都必須是 <code>CLOEXEC</code>，否則 worker 死掉時 Controller 收不到 EOF（D10 失效）。</li>
+<li><code>&lt;worker exe&gt;</code> 預設 <code>/proc/self/exe</code>；<code>--producer-exe / --consumer-exe</code> 可指定其他語言的執行檔（§8.8）。</li>
+<li>把 <code>{controller_pid, producer_pid, consumer_pid}</code> 寫入 <code>&lt;out-dir&gt;/live.json</code>（寫暫存檔再 <code>rename</code>）。</li>
+<li>Worker 啟動：<code>prctl(PR_SET_PDEATHSIG, SIGKILL)</code> → 檢查 <code>getppid() == --parent-pid</code>（不符直接 exit 4）→ 忽略 <code>SIGPIPE</code>、裝空的 <code>SIGUSR1</code> handler → 設 CPU affinity → 由 fd 4 attach（§5.3）→ 關閉 fd 4 → 對自己的 <code>*_attached</code> 做 CAS 0→1（失敗回 <code>INVALID_STATE</code>）→ 送 <code>ATTACHED</code>。</li>
+<li>Controller 收齊兩個 <code>ATTACHED</code>（期限 5 s）→ 設 <code>RUNNING</code> → 對兩邊送 <code>START</code>。</li>
+<li>Worker 收到 <code>START</code>（最多等 10 s，逾時 exit 4）且讀到 <code>state == RUNNING</code> 後才進入 data plane。</li>
+</ol>
+<p>Controller 必須維持單執行緒（<code>PR_SET_PDEATHSIG</code> 綁定建立子 process 的那條執行緒）。</p>
+<h3 id="83-frame">8.3 控制 frame</h3>
+<p>固定 16 bytes：<code>u32 type, u32 code, u64 arg</code>（little-endian）。一律 <code>send(..., MSG_NOSIGNAL)</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>名稱</th>
+<th>方向</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ATTACHED</code></td>
+<td>Worker→Controller</td>
+<td>attach 與驗證成功</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>START</code></td>
+<td>Controller→Worker</td>
+<td>可進入 data plane</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>PRODUCER_DONE</code></td>
+<td>Producer→Controller</td>
+<td>之後不會再發布；<code>arg</code> = 已送筆數</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>CONSUMER_DONE</code></td>
+<td>Consumer→Controller</td>
+<td>已收到 END_OF_STREAM；<code>arg</code> = 已收筆數</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>FATAL</code></td>
+<td>Worker→Controller</td>
+<td><code>code</code> = Status；Controller 必須 abort</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="84">8.4 正常結束</h3>
+<ol>
+<li><code>--messages N</code>：Producer 送完 N 筆。<code>--duration-s</code>：Controller 計時到後設 <code>STOPPING</code>，Producer 下一次 <code>claim</code> 得到 <code>SHUTTING_DOWN</code>。</li>
+<li>Producer <code>flush()</code> → 寫統計檔 → 送 <code>PRODUCER_DONE</code> → exit 0。</li>
+<li>Controller 收到 <code>PRODUCER_DONE</code> 才設 <code>DRAINING</code>。</li>
+<li>Consumer 收到 <code>END_OF_STREAM</code> → <code>flush_release()</code> → 寫統計檔 → 送 <code>CONSUMER_DONE</code> → exit 0。</li>
+<li>Controller 設 <code>STOPPED</code>，等兩個 worker 的 socket EOF 並 <code>wait4</code>（取得 rusage），期限 5 s；逾時走 abort（<code>EXIT_TIMEOUT</code>）。任一 worker 的結束狀態不是 exit 0 → 走 abort（D12）。</li>
+<li>寫 <code>controller.json</code>、<code>munmap</code>、關閉 fd、記錄 <code>fds_at_end</code>、exit 0。</li>
+</ol>
+<h3 id="85-abort">8.5 Abort</h3>
+<p>觸發條件與 <code>abort_reason</code>：</p>
+<pre><code>1 WORKER_EXIT      worker 在送出 DONE 之前 socket EOF，或任何時候以非 0 / signal 結束
+2 WORKER_FATAL     收到 FATAL frame
+3 STARTUP_TIMEOUT  5 s 內未收齊 ATTACHED
+4 WATCHDOG         超過 --watchdog-s（預設 0 = 停用；harness 另有外層 timeout）
+5 SIGNAL           Controller 收到 SIGINT / SIGTERM
+6 EXIT_TIMEOUT     STOPPED 後 worker 未在 5 s 內結束
+7 INTERNAL         Controller 自己的 syscall 失敗
+</code></pre>
+<p>流程（可重複呼叫；每個資源只釋放一次）：寫 <code>abort_reason</code> → 設 <code>ABORTED</code>（含 bump + wake）→ 等倖存 worker 自行結束，期限 2 s → 仍存活者 <code>SIGKILL</code> → <code>wait4</code> 全部回收 → 寫 <code>controller.json</code>（<code>result = "ABORTED"</code>）→ 釋放資源 → exit 2。</p>
+<p>Worker 看到 <code>SESSION_ABORTED</code> 或 <code>PEER_LOST</code>：盡力寫統計檔（<code>status</code> 註明），exit 2。</p>
+<h3 id="86-crash">8.6 Crash 行為表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Crash 位置</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Producer 在 flush 之前</td>
+<td>未發布的 slot 無效；session ABORTED</td>
+</tr>
+<tr>
+<td>Producer 在 tail 發布後、wake 前</td>
+<td>Controller 的 abort wake 叫醒 Consumer；session ABORTED</td>
+</tr>
+<tr>
+<td>Consumer 在釋放之前 / 之後</td>
+<td>session ABORTED；卡在 full 的 Producer 被 abort wake 叫醒</td>
+</tr>
+<tr>
+<td>Controller 在任何時間點</td>
+<td>Worker 被 PDEATHSIG 殺掉；memfd 隨最後一個 fd / mapping 消失自動回收，無任何殘留</td>
+</tr>
+</tbody>
+</table></div>
+<p>Abort 之後不保證任何訊息的交付。新的 session 一律是全新的 memfd、generation、mapping。</p>
+<h3 id="87-sessions-k">8.7 <code>--sessions K</code></h3>
+<p>Controller 依序執行 K 個獨立 session；某個 abort 後繼續下一個。所有注入類參數（<code>--crash-at</code>、<code>--crash-at-syscall</code>、<code>--hook</code>、<code>--chaos</code>）只套用在 session 0。最終 exit code：全部 OK 為 0，否則為 2。</p>
+<h3 id="88-worker-argv">8.8 Worker argv 契約與跨語言互通</h3>
+<p>Controller 把 <code>run</code> 收到的<strong>全部</strong>參數原樣轉給 worker，另加：</p>
+<pre><code>worker --role producer|consumer --generation &lt;32 hex&gt; --parent-pid &lt;pid&gt; --session-index &lt;k&gt; &lt;run 的全部參數…&gt;
+</code></pre>
+<p>每個語言的 worker 必須接受完整的 <code>run</code> 參數集（與自己無關的忽略）；<code>--session-index &gt; 0</code> 時忽略注入類參數。統計檔路徑由 <code>--out-dir</code> 與 session index 推得（§9.7）。</p>
+<p>因為 argv、fd 編號、控制 frame、ABI、統計檔 schema 都由本檔固定，任一語言的 Controller 可用 <code>--producer-exe / --consumer-exe</code> 啟動另一語言的 worker。互通只在本平台驗證（§13.5 T040）。<code>PACKED_HOT</code> 與 <code>cache_peer</code> 不參與互通。</p>
+<hr />
+<h2 id="9-worker-workload">9. Worker 的 workload、驗證、統計</h2>
+<h3 id="91-payload">9.1 Payload 格式</h3>
+<pre><code>[0..8)   seq（u64 LE，等於 position）
+[8..16)  timestamp_ns（u64 LE；非 --latency 時為 0）
+[16..len) pattern
+</code></pre>
+<p>所有運算為 64-bit 無號、溢位取模。</p>
+<pre><code>mix(x):  z = x + 0x9E3779B97F4A7C15
+         z = (z ^ (z &gt;&gt; 30)) * 0xBF58476D1CE4E5B9
+         z = (z ^ (z &gt;&gt; 27)) * 0x94D049BB133111EB
+         return z ^ (z &gt;&gt; 31)
+
+base     = mix(seed ^ mix(seq))
+len      = max_payload                                                （預設）
+len      = 16 + mix(base ^ 0x5851F42D4C957F2D) % (max_payload - 15)   （--varlen）
+pattern  : 第 k 個 8-byte 字（k 從 0 起）= mix(base + k)，以 LE 寫入，最後一個字截斷到 len
+</code></pre>
+<p>Golden vectors（<code>timestamp = 0</code>；<code>fnv</code> 為整個 payload 的 FNV-1a 64，offset basis <code>0xcbf29ce484222325</code>、prime <code>0x100000001b3</code>）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>seed</th>
+<th>seq</th>
+<th>max_payload</th>
+<th>varlen</th>
+<th>len</th>
+<th>fnv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>64</td>
+<td>否</td>
+<td>64</td>
+<td><code>183dda66b882c1ec</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>256</td>
+<td>是</td>
+<td>147</td>
+<td><code>d1955f24e0c6e02b</code></td>
+</tr>
+<tr>
+<td>42</td>
+<td>4294967295</td>
+<td>4096</td>
+<td>是</td>
+<td>231</td>
+<td><code>c7045a8bfc0dbc63</code></td>
+</tr>
+<tr>
+<td>3735928559</td>
+<td>123456789</td>
+<td>4096</td>
+<td>否</td>
+<td>4096</td>
+<td><code>9610133b26af54fa</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>65536</td>
+<td>64</td>
+<td>是</td>
+<td>24</td>
+<td><code>370af37d4d8e73bb</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>每個 engine 提供 <code>selftest pattern --seed S --seq N --max-payload P [--varlen]</code>，輸出一行 <code>len=&lt;n&gt; fnv=&lt;16 hex&gt;</code>。<code>scripts/ipc_pattern.py</code> 是 Python 參考實作，必須先通過上表。</p>
+<h3 id="92-profile">9.2 Profile</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th><code>--profile</code></th>
+<th>Producer</th>
+<th>Consumer 驗證</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>correctness</code>（預設）</td>
+<td>每筆產生完整 pattern</td>
+<td>seq、len、全部 bytes</td>
+</tr>
+<tr>
+<td><code>perf</code></td>
+<td>啟動時預先產生一份固定 buffer，每筆只改 seq（與 timestamp）</td>
+<td>只驗 seq 與 len</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="93-api-batch">9.3 <code>--api</code> 與 <code>--batch</code></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>參數</th>
+<th>Producer</th>
+<th>Consumer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--api copy</code>（預設）</td>
+<td>在私有 buffer 產生 payload，再複製進 slot</td>
+<td>複製到私有 buffer 再驗證</td>
+</tr>
+<tr>
+<td><code>--api lease</code></td>
+<td>直接在 <code>claim</code> 取得的 slot 內產生 payload</td>
+<td>複製到私有 buffer 再驗證（§6.5 規則 3）；<code>perf</code> profile 只讀 seq</td>
+</tr>
+<tr>
+<td><code>--batch N</code>（預設 1）</td>
+<td>每 <code>stage</code> 滿 N 筆 <code>flush</code> 一次；遇到 <code>WOULD_BLOCK</code> 時走 <code>wait_writable</code>（會自動 flush）</td>
+<td>每 <code>defer</code> 滿 N 筆 <code>flush_release</code> 一次；遇到 <code>WOULD_BLOCK</code> 時走 <code>wait_readable</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>batch = 1</code> 且 <code>api = copy</code> 時直接用 <code>send_until / recv_until</code>。</p>
+<h3 id="94-consumer">9.4 Consumer 驗證計數</h3>
+<p><code>gaps</code>、<code>dups</code>、<code>corrupt</code>、<code>len_errors</code>。任何一項非 0：送 <code>FATAL(PROTOCOL_ERROR)</code>，exit 3。</p>
+<h3 id="95">9.5 流量控制與量測區間</h3>
+<ul>
+<li><code>--rate R</code>：Producer 以 <code>clock_nanosleep(TIMER_ABSTIME)</code> 依固定時程送出；落後時不補睡，計入 <code>rate_lag</code>。</li>
+<li><code>--burst B --burst-gap-us G</code>：連續送 B 筆後睡 G 微秒。</li>
+<li><code>--producer-delay-us D --producer-delay-every K</code>、<code>--consumer-delay-us D --consumer-delay-every K</code>。</li>
+<li><code>--op-timeout-ms T</code>（預設 10000）：每次等待的期限。逾時計入 <code>op_timeouts</code>，第一次逾時的實際耗時記為 <code>first_timeout_elapsed_ms</code>，然後重試。</li>
+<li><code>bench_phase</code>：Consumer 每收到一筆就 relaxed 讀一次；值改變時取一次時鐘並記錄。只有 phase = 1 期間收到的訊息計入 <code>measure</code>。<code>--messages</code> 模式下 Controller 在 START 前把 phase 設為 1。<code>--duration-s D --warmup-s W</code>：START 後 W 秒設 1，再 D 秒設 2，接著設 <code>STOPPING</code>。</li>
+</ul>
+<h3 id="96-latency-latency">9.6 Latency（<code>--latency</code>）</h3>
+<ul>
+<li>Producer 在 <code>stage</code> 前一刻取時鐘寫入 <code>[8..16)</code>；Consumer 在 <code>peek</code> 成功後、複製前取時鐘。差值為負時記 0 並計入 <code>ts_negative</code>。只記錄 phase = 1 的樣本。Latency run 與 throughput run 分開跑。</li>
+<li>兩個 histogram：<code>latency_hist</code>（全部樣本）；<code>latency_hist_after_wait</code>（該次 <code>peek</code> 之前剛從 <code>futex_wait</code> 返回的樣本）。</li>
+<li>每個 histogram 固定 496 個 bucket，預先配置：</li>
+</ul>
+<pre><code>idx(v):  v &lt; 8 → v
+         否則 e = floor(log2(v))；idx = (e - 3) * 8 + 8 + ((v &gt;&gt; (e - 3)) &amp; 7)
+low(i):  i &lt; 8 → i
+         否則 e = (i - 8) / 8 + 3；low = (8 + (i - 8) % 8) &lt;&lt; (e - 3)
+檢查值：idx(8)=8, idx(15)=15, idx(16)=16, idx(1000)=63, low(63)=960, idx(2^64-1)=495
+</code></pre>
+<h3 id="97-schema">9.7 統計檔 schema</h3>
+<p><code>&lt;out-dir&gt;/producer.s&lt;k&gt;.json</code>、<code>consumer.s&lt;k&gt;.json</code>：</p>
+<pre><code class="language-json">{
+  &quot;engine&quot;: &quot;c&quot;, &quot;role&quot;: &quot;consumer&quot;, &quot;status&quot;: &quot;OK&quot;,
+  &quot;count&quot;: 0, &quot;bytes&quot;: 0, &quot;first_seq&quot;: 0, &quot;last_seq&quot;: 0,
+  &quot;would_block&quot;: 0, &quot;spins&quot;: 0, &quot;spin_limit_final&quot;: 0, &quot;flushes&quot;: 0,
+  &quot;futex_waits&quot;: 0, &quot;futex_wakes&quot;: 0, &quot;futex_eagain&quot;: 0,
+  &quot;slice_timeouts&quot;: 0, &quot;late_ready&quot;: 0, &quot;sys_calls&quot;: 0,
+  &quot;op_timeouts&quot;: 0, &quot;first_timeout_elapsed_ms&quot;: 0, &quot;rate_lag&quot;: 0,
+  &quot;verify&quot;: {&quot;gaps&quot;: 0, &quot;dups&quot;: 0, &quot;corrupt&quot;: 0, &quot;len_errors&quot;: 0},
+  &quot;measure&quot;: {&quot;count&quot;: 0, &quot;bytes&quot;: 0, &quot;t_start_ns&quot;: 0, &quot;t_end_ns&quot;: 0},
+  &quot;latency_hist&quot;: [[63, 12]], &quot;latency_hist_after_wait&quot;: [], &quot;ts_negative&quot;: 0
+}
+</code></pre>
+<p><code>&lt;out-dir&gt;/controller.json</code>（<code>fds_at_start / fds_at_end</code> 是 Controller 在第一個 session 之前與最後一個 session 清理之後 <code>/proc/self/fd</code> 的項目數）：</p>
+<pre><code class="language-json">{
+  &quot;engine&quot;: &quot;c&quot;, &quot;argv&quot;: [], &quot;fds_at_start&quot;: 0, &quot;fds_at_end&quot;: 0, &quot;sys_calls&quot;: 0,
+  &quot;sessions&quot;: [{
+    &quot;index&quot;: 0, &quot;result&quot;: &quot;OK&quot;, &quot;abort_reason&quot;: 0,
+    &quot;capacity&quot;: 1024, &quot;max_payload&quot;: 256, &quot;slot_stride&quot;: 320, &quot;shm_bytes&quot;: 331776,
+    &quot;notify&quot;: &quot;always&quot;, &quot;initial_position&quot;: 0,
+    &quot;head_final&quot;: 0, &quot;tail_final&quot;: 0, &quot;wall_ms&quot;: 0,
+    &quot;producer&quot;: {&quot;pid&quot;: 0, &quot;exe&quot;: &quot;&quot;, &quot;exit_kind&quot;: &quot;exit&quot;, &quot;exit_code&quot;: 0, &quot;signal&quot;: 0,
+                 &quot;utime_us&quot;: 0, &quot;stime_us&quot;: 0, &quot;nvcsw&quot;: 0, &quot;nivcsw&quot;: 0, &quot;maxrss_kb&quot;: 0},
+    &quot;consumer&quot;: {}
+  }]
+}
+</code></pre>
+<hr />
+<h2 id="10-cli">10. CLI</h2>
+<p>每語言一個執行檔：<code>ipc-c</code>、<code>ipc-cpp</code>、<code>ipc-rust</code>。參數錯誤印英文訊息，exit 1。</p>
+<pre><code>ipc-X probe --json
+ipc-X selftest pattern --seed S --seq N --max-payload P [--varlen]
+ipc-X selftest corrupt --seed S --iters N                    # §13.2 U13
+ipc-X run --out-dir DIR
+      [--capacity 1024] [--max-payload 256]
+      [--notify poll|always|cond] [--spin N|auto] [--wait-slice-ms 50]
+      [--api copy|lease] [--batch 1]
+      (--messages N | --duration-s F [--warmup-s F])
+      [--profile correctness|perf] [--varlen] [--seed 1] [--latency]
+      [--rate R] [--burst B --burst-gap-us G]
+      [--producer-delay-us D --producer-delay-every K]
+      [--consumer-delay-us D --consumer-delay-every K]
+      [--op-timeout-ms 10000] [--watchdog-s 0]
+      [--cpu-producer N] [--cpu-consumer N]
+      [--producer-exe PATH] [--consumer-exe PATH]
+      [--sessions 1] [--initial-position P] [--initial-epoch E]
+      [--crash-at ROLE:POINT:N] [--crash-at-syscall ROLE:N] [--chaos SEED]
+      [--hook NAME=VALUE]...
+ipc-X worker ...        # 只給 Controller 用（§8.8）；fd 3 不是 socket 或 fd 4 不是 memfd 時報錯結束
+</code></pre>
+<p>Exit code：</p>
+<pre><code>run    : 0 全部 session OK    1 參數 / 使用錯誤    2 有 session aborted    4 Controller 系統錯誤
+worker : 0 正常結束           2 看到 ABORTED / PEER_LOST    3 資料驗證失敗    4 系統錯誤
+</code></pre>
+<p><code>run</code> 結束時在 stdout 印一行：<code>RESULT status=&lt;OK|ABORTED&gt; sessions=&lt;k&gt; out=&lt;dir&gt;</code>。</p>
+<hr />
+<h2 id="11_1">11. 語言別實作規則</h2>
+<h3 id="111-c11">11.1 C11</h3>
+<ul>
+<li><code>-std=c11 -D_GNU_SOURCE</code>；<code>&lt;stdatomic.h&gt;</code>；欄位為 <code>_Atomic uint32_t / uint64_t</code>。</li>
+<li>Endpoint 內快取指向 head / tail / epoch / waiters 的指標（Phase 10 的 <code>PACKED_HOT</code> 只改這組指標）。</li>
+<li>錯誤路徑用單一 <code>cleanup:</code> 標籤；每個 fd / mapping 的擁有者唯一。</li>
+<li>CPU pause 用 <code>__builtin_ia32_pause()</code>。</li>
+</ul>
+<p>API 外型（名稱固定；C++ / Rust 語意比照）：</p>
+<pre><code class="language-c">int  ipc_session_create(const ipc_config *cfg, ipc_session **out);   /* 完成後 state = READY */
+int  ipc_session_memfd(const ipc_session *s);                        /* 不轉移所有權 */
+void ipc_session_set_state(ipc_session *s, uint32_t state);          /* 含 bump + wake */
+int  ipc_session_abort(ipc_session *s, uint32_t reason);
+void ipc_session_destroy(ipc_session *s);
+
+int  ipc_endpoint_open_fd(int memfd, const uint8_t gen[16], ipc_role role,
+                          const ipc_wait_opts *opts, ipc_endpoint **out);
+int  ipc_endpoint_open_mem(void *base, size_t size, const uint8_t gen[16], ipc_role role,
+                           const ipc_wait_opts *opts, ipc_endpoint **out);   /* D21；不檢查 seals */
+void ipc_endpoint_close(ipc_endpoint *ep);
+
+int  ipc_send_claim(ipc_endpoint *ep, uint8_t **payload);
+int  ipc_send_stage(ipc_endpoint *ep, uint32_t len);
+int  ipc_send_flush(ipc_endpoint *ep);
+int  ipc_send_commit(ipc_endpoint *ep, uint32_t len);
+void ipc_send_cancel(ipc_endpoint *ep);
+int  ipc_recv_peek(ipc_endpoint *ep, const uint8_t **payload, uint32_t *len);
+int  ipc_recv_defer(ipc_endpoint *ep);
+int  ipc_recv_flush(ipc_endpoint *ep);
+int  ipc_recv_release(ipc_endpoint *ep);
+void ipc_recv_unpeek(ipc_endpoint *ep);
+
+int  ipc_try_send(ipc_endpoint *ep, const void *data, uint32_t len);
+int  ipc_try_recv(ipc_endpoint *ep, void *buf, uint32_t cap, uint32_t *len);
+int  ipc_send_until(ipc_endpoint *ep, const void *data, uint32_t len, uint64_t deadline_ns);
+int  ipc_recv_until(ipc_endpoint *ep, void *buf, uint32_t cap, uint32_t *len, uint64_t deadline_ns);
+int  ipc_wait_writable(ipc_endpoint *ep, uint64_t deadline_ns);
+int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
+</code></pre>
+<h3 id="112-c20">11.2 C++20</h3>
+<ul>
+<li>完全獨立重寫，不得 include 或 link C 版。</li>
+<li>Mapping 內欄位宣告為純 <code>std::uint32_t / std::uint64_t</code> 的 standard-layout struct；所有存取經 <code>std::atomic_ref&lt;T&gt;</code>。<code>static_assert</code> 檢查 offset、<code>is_always_lock_free</code>、<code>required_alignment</code>。</li>
+<li>RAII、move-only：<code>UniqueFd</code>、<code>Mapping</code>、<code>Region</code>、<code>Session</code>、<code>Producer</code>、<code>Consumer</code>、<code>SendLease</code>（解構 = cancel）、<code>RecvLease</code>（解構 = defer，不自動 flush）。</li>
+<li><code>enum class Status</code>，回傳值標 <code>[[nodiscard]]</code>；hot path 函式 <code>noexcept</code>，不丟例外。</li>
+<li><code>Region</code> 同樣支援 fd 與呼叫端記憶體兩種來源。</li>
+<li>CPU pause 用 <code>__builtin_ia32_pause()</code>。</li>
+</ul>
+<h3 id="113-ruststableedition-2021">11.3 Rust（stable，edition 2021）</h3>
+<ul>
+<li>執行期唯一相依：<code>libc</code>。<code>Cargo.lock</code> 進版控。參數解析與 JSON 輸出手寫。</li>
+<li><code>#![deny(unsafe_op_in_unsafe_fn)]</code>。<code>unsafe</code> 只允許在 <code>sys.rs</code>、<code>region_mmap.rs</code>、<code>controller.rs</code> 的 <code>pre_exec</code>；每個 <code>unsafe</code> 區塊上方寫 <code>// SAFETY:</code>，說明對齊、生命週期、aliasing、跨程序假設。</li>
+<li><strong><code>Region</code> trait（D20）</strong>：<code>queue.rs</code> 與 <code>wait.rs</code> 對 <code>R: Region</code> 泛型，自身不含 <code>unsafe</code>。</li>
+</ul>
+<p>```
+  mem.rs：#[cfg(not(loom))] 重新匯出 std::sync::atomic::{AtomicU32, AtomicU64, Ordering}
+          #[cfg(loom)]      重新匯出 loom::sync::atomic 的同名型別</p>
+<p>trait Region {
+      fn state(&amp;self) -&gt; &AtomicU32;      fn head(&amp;self) -&gt; &AtomicU64;   fn tail(&amp;self) -&gt; &AtomicU64;
+      fn ne_epoch(&amp;self) -&gt; &AtomicU32;   fn ne_waiters(&amp;self) -&gt; &AtomicU32;
+      fn nf_epoch(&amp;self) -&gt; &AtomicU32;   fn nf_waiters(&amp;self) -&gt; &AtomicU32;
+      fn slot_write<T>(&amp;self, pos: u64, f: impl FnOnce(SlotMut) -&gt; T) -&gt; T;
+      fn slot_read<T>(&amp;self, pos: u64, f: impl FnOnce(SlotRef) -&gt; T) -&gt; T;
+      fn futex_wait(&amp;self, word: &amp;AtomicU32, expected: u32, timeout_ns: u64) -&gt; WaitResult;
+      fn futex_wake(&amp;self, word: &amp;AtomicU32, n: u32);
+  }
+  ```</p>
+<ul>
+<li><code>MmapRegion</code>（正式）：atomic 由對齊正確的 raw pointer 轉成參考；slot 只用 raw pointer 與 <code>ptr::copy_nonoverlapping</code> 存取。</li>
+<li><code>LoomRegion</code>（僅 <code>cfg(loom)</code>）：atomic 為 loom 型別；每個 slot 是 <code>loom::cell::UnsafeCell</code>（loom 會回報未同步的併發存取）；futex 以 loom 的 <code>Mutex + Condvar</code> 模擬（wait：持鎖下比對值，相等才 <code>wait</code>；wake：持鎖 <code>notify_all</code>；不模擬 timeout）。</li>
+<li><code>Producer</code>、<code>Consumer</code> 不實作 <code>Clone</code>、不 <code>Sync</code>；方法取 <code>&amp;mut self</code>。<code>SendLease&lt;'a&gt;</code>：<code>stage(self, len)</code>，Drop = cancel。<code>RecvLease&lt;'a&gt;</code>：Drop = defer。</li>
+<li><strong>Typestate</strong>：creator 端 <code>Session&lt;Ready&gt; → start() → Session&lt;Running&gt; → stop() → Session&lt;Stopping&gt; → drain() → Session&lt;Draining&gt; → finish()</code>；任何狀態皆可 <code>abort(self)</code>。非法轉移在編譯期被擋下。</li>
+<li>Spawn：<code>std::process::Command</code> + <code>CommandExt::pre_exec</code>，其中只做 <code>dup2</code>（async-signal-safe）；fd 先搬到 ≥ 10（§8.2）。</li>
+<li>CPU pause 用 <code>std::hint::spin_loop()</code>；futex 位址用 <code>AtomicU32::as_ptr()</code>。</li>
+<li>檢查：<code>cargo clippy -- -D warnings</code>、<code>cargo test</code>。</li>
+</ul>
+<p><strong>Loom 測試</strong>（<code>rust/tests/loom_spsc.rs</code>，整檔 <code>#![cfg(loom)]</code>；以 <code>RUSTFLAGS="--cfg loom" cargo test --release --test loom_spsc</code> 執行；相依寫在 <code>[target.'cfg(loom)'.dependencies]</code>；自訂 cfg 需在 <code>Cargo.toml</code> 的 <code>check-cfg</code> 宣告）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>內容</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM1</td>
+<td><code>poll</code>，capacity 2，送收 3 筆</td>
+<td>FIFO 正確，無併發存取回報</td>
+</tr>
+<tr>
+<td>LM2</td>
+<td><code>always</code>，capacity 1，送收 2 筆，兩端都可能進入等待</td>
+<td>必定結束（無 deadlock）</td>
+</tr>
+<tr>
+<td>LM3</td>
+<td><code>cond</code>，同 LM2</td>
+<td>必定結束</td>
+</tr>
+<tr>
+<td>LM4</td>
+<td><code>poll</code>，capacity 2，Producer <code>stage</code> 2 筆後 <code>flush</code> 一次</td>
+<td>FIFO 正確</td>
+</tr>
+<tr>
+<td>LM5</td>
+<td>加 <code>--cfg ipc_bug_relaxed_tail</code>（tail 改用 <code>Relaxed</code> store）跑 LM1</td>
+<td><strong>必須失敗</strong></td>
+</tr>
+<tr>
+<td>LM6</td>
+<td>加 <code>--cfg ipc_bug_no_recheck</code>（登記 waiter 後不重新檢查）跑 LM3</td>
+<td><strong>必須失敗</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>scripts/run_loom.py</code> 逐一執行並比對預期；每個測試設 <code>LOOM_MAX_PREEMPTIONS=3</code>，單一測試超過 10 分鐘視為需縮小參數（依 R5 記錄）。兩個 <code>ipc_bug_*</code> cfg 只允許影響 <code>queue.rs / wait.rs</code> 內各一行，且正式 build 不得帶這些 cfg。</p>
+<h3 id="114-build">11.4 Build</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>用途</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>release</code></td>
+<td>測試與 benchmark</td>
+<td>C / C++：<code>-O3 -DNDEBUG -g</code>；Rust：<code>--release</code></td>
+</tr>
+<tr>
+<td><code>asan</code></td>
+<td>scenario、crash、corrupt</td>
+<td>C / C++：<code>-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer</code></td>
+</tr>
+<tr>
+<td><code>tsan</code></td>
+<td>僅單元測試中的雙執行緒 queue 測試</td>
+<td>C / C++：<code>-O1 -g -fsanitize=thread</code></td>
+</tr>
+<tr>
+<td><code>fuzz</code></td>
+<td>僅 C 的 libFuzzer target（Clang）</td>
+<td><code>-O1 -g -fsanitize=fuzzer,address,undefined</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>一律 <code>-Wall -Wextra -Wshadow -Wconversion -Werror</code>。</li>
+<li>不用 <code>-march=native</code>、不開 LTO（三語言一致；寫進 benchmark 報告）。</li>
+<li>產物路徑：<code>build/c/&lt;preset&gt;/ipc-c</code>、<code>build/cpp/&lt;preset&gt;/ipc-cpp</code>、<code>rust/target/release/ipc-rust</code>。</li>
+</ul>
+<hr />
+<h2 id="12">12. 功能相容性與已知陷阱</h2>
+<h3 id="121">12.1 功能隔離方式與組合</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>隔離方式</th>
+<th>可組合</th>
+<th>限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notify=poll / always / cond</code></td>
+<td>header 欄位，session 固定</td>
+<td>全部</td>
+<td><code>poll</code> 忽略 <code>--spin</code></td>
+</tr>
+<tr>
+<td><code>--spin N / auto</code></td>
+<td>endpoint 私有</td>
+<td><code>always</code>、<code>cond</code></td>
+<td>不改變共享狀態</td>
+</tr>
+<tr>
+<td><code>--api lease</code>、<code>--batch N</code></td>
+<td>worker 私有；核心原語相同</td>
+<td>全部</td>
+<td>進入等待前自動 flush（D2）</td>
+</tr>
+<tr>
+<td><code>--latency</code></td>
+<td>worker 私有</td>
+<td>全部</td>
+<td>不與 throughput 數字放同一張表</td>
+</tr>
+<tr>
+<td><code>--crash-at</code>、<code>--crash-at-syscall</code>、<code>--chaos</code>、<code>--hook</code></td>
+<td>執行期參數，預設關閉；hot path 只有一個可預測分支</td>
+<td>全部</td>
+<td>benchmark 不得帶這些參數；只套用 session 0</td>
+</tr>
+<tr>
+<td><code>--producer-exe / --consumer-exe</code></td>
+<td>Controller 參數</td>
+<td>除 <code>packed_hot</code>、<code>cache_peer</code> 外全部</td>
+<td>只在本平台驗證</td>
+</tr>
+<tr>
+<td><code>PACKED_HOT</code>（<code>--hook packed_hot=1</code>）</td>
+<td>header <code>flags</code> bit0</td>
+<td>僅 C 版</td>
+<td>C++ / Rust 拒絕 attach</td>
+</tr>
+<tr>
+<td>cached peer index（<code>--hook cache_peer=1</code>）</td>
+<td>C 版 endpoint 私有</td>
+<td>僅 C 版</td>
+<td>不改 layout</td>
+</tr>
+<tr>
+<td>Fan-in、MPMC</td>
+<td><code>experimental/</code>，各自的 magic 與 controller</td>
+<td>與 SPSC 無共用執行路徑</td>
+<td>只能以 library 方式使用 C 版 L0–L3，不得修改</td>
+</tr>
+<tr>
+<td>Socket baseline、hiccup</td>
+<td><code>experimental/</code>、<code>tools/</code></td>
+<td>無</td>
+<td>不納入語言比較表</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="122">12.2 陷阱清單（實作時逐條檢查）</h3>
+<ol>
+<li>END_OF_STREAM 判斷必須先讀 state 再讀 tail。</li>
+<li><code>epoch.load</code> 必須在重新檢查 predicate 之前；<code>hook(PRE_WAIT)</code> 在重新檢查之後。</li>
+<li>進入等待前先 flush 自己的 staged / deferred；結束前也要 flush。</li>
+<li><code>flush()</code> 不檢查 state（STOPPING 後仍要能發布已 staged 的訊息）。</li>
+<li>等待切片到期不等於 deadline 到期；<code>EINTR</code> 不得延長 deadline。</li>
+<li>fork 前先把要傳給子 process 的 fd 搬到 ≥ 10，再 <code>dup2</code> 到 3 / 4。</li>
+<li>父 process fork 後立刻關掉子端 socket；另一個 worker 的 socket 不得被繼承。</li>
+<li><code>ftruncate</code> → <code>posix_fallocate</code> → 加 seals，順序不可換；seals 加上後不可再 <code>ftruncate</code>。</li>
+<li>Index 與 offset 全程 64-bit；<code>capacity * slot_stride</code> 先轉 64-bit 再乘。</li>
+<li>共享區的欄位在一次操作中只讀一次；複製長度只能用已檢查的區域變數。</li>
+<li>所有等待迴圈每 50 ms 內至少檢查一次 state 與 control fd。</li>
+<li><code>DRAINING</code> 只能在收到 <code>PRODUCER_DONE</code> 之後設定；worker 異常一律走 ABORTED。</li>
+<li>Abort / cleanup 可重複呼叫；<code>munmap</code> 與 <code>close</code> 各只做一次。</li>
+<li><code>FUTEX_PRIVATE_FLAG</code> 不得出現（Gate 以 <code>grep -ri "FUTEX_PRIVATE\|_PRIVATE_FLAG"</code> 驗證為空）。</li>
+<li>Rust 的 <code>Command</code> 會繼承未設 <code>CLOEXEC</code> 的 fd：自行建立的 fd 一律帶 <code>CLOEXEC</code>。</li>
+<li>Controller 寫 <code>controller.json</code> 前必須已 <code>wait4</code> 回收所有 worker。</li>
+<li>所有阻塞 syscall（<code>recv</code>、<code>poll</code>、<code>wait4</code>、<code>clock_nanosleep</code>）都要處理 <code>EINTR</code>：重試，且不重設期限。</li>
+<li>L0 的 syscall 計數不含時鐘讀取；計數與比較放在每個包裝函式的最前面。</li>
+<li>Benchmark 與測試的 worker 用同一份程式碼路徑，只差 <code>--profile</code>。</li>
+<li>Core 階段（Phase 2 / 6a / 7a）的 <code>session_set_state</code> 與 notify 先是空的通知；等待階段補上後，state 矩陣測試（U8）要重跑。</li>
+</ol>
+<hr />
+<h2 id="13">13. 測試</h2>
+<h3 id="131">13.1 測試分層</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>位置</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td><code>model/</code>（Python）</td>
+<td>等待與 EOS 協定的 interleaving 窮舉（§16）</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>各語言原生（CTest / <code>cargo test</code>）</td>
+<td>L0–L3，單一 process 內</td>
+</tr>
+<tr>
+<td>Loom</td>
+<td><code>rust/tests/loom_spsc.rs</code></td>
+<td>Rust 核心在 C11 記憶體模型下的窮舉（§11.3）</td>
+</tr>
+<tr>
+<td>Fuzz</td>
+<td><code>c/fuzz/</code>（libFuzzer）</td>
+<td>attach 與接收路徑面對任意記憶體影像</td>
+</tr>
+<tr>
+<td>Scenario</td>
+<td><code>scripts/test_all.py</code> + <code>tests/scenarios.json</code></td>
+<td>執行 <code>ipc-X run</code>，檢查 exit code 與 JSON</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="132-unit">13.2 Unit 測試（每語言都要有）</h3>
+<ul>
+<li>U1 layout：offset、stride（64 / 256 / 4096 → 128 / 320 / 4160）、total_bytes。</li>
+<li>U2 attach 負面測試：逐一竄改 magic、abi_version、header_size、generation、capacity（非 2 次方、0、超範圍）、max_payload、slot_stride、total_bytes、flags、notify_mode → <code>ABI_MISMATCH</code>；state 不是 READY → <code>INVALID_STATE</code>；未加 seals 的 memfd → <code>ABI_MISMATCH</code>。</li>
+<li>U3 同一 role 第二次 attach → <code>INVALID_STATE</code>。</li>
+<li>U4 Full / Empty：capacity = 4，送 4 筆成功、第 5 筆 <code>WOULD_BLOCK</code>；收 4 筆、第 5 次 <code>WOULD_BLOCK</code>。</li>
+<li>U5 Wraparound：capacity = 4 交錯送收 10,000 筆；另以 <code>initial_position = 2^32 - 5</code> 重跑。</li>
+<li>U6 參數：len = 0、len = max + 1 → <code>INVALID_ARGUMENT</code> 且 queue 不變；接收 buffer 太小 → <code>INVALID_ARGUMENT</code> 且訊息仍在。</li>
+<li>U7 Lease 狀態：重複 claim、未 claim 就 stage、claim 中 flush、重複 peek、未 peek 就 defer、peek 中 flush_release → <code>INVALID_STATE</code>；cancel / unpeek 後可重新取得同一格。</li>
+<li>U8 State 矩陣：依 §6.2 檢查各 state 下 claim / peek 的回傳值；<code>STOPPING</code> 下 <code>flush()</code> 仍成功；<code>DRAINING</code> 時先收完剩餘訊息才得到 <code>END_OF_STREAM</code>。</li>
+<li>U9 Staging：capacity = 4，<code>stage</code> 3 筆未 flush 時對端 peek 得 <code>WOULD_BLOCK</code>；flush 後依序收到 3 筆。<code>stage</code> 4 筆後 claim 得 <code>WOULD_BLOCK</code>。Consumer <code>defer</code> 2 筆未 flush 時 Producer 看不到空位；flush_release 後可再送。</li>
+<li>U10 竄改：slot 的 sequence / length / reserved 改壞 → peek 回 <code>PROTOCOL_ERROR</code>；tail 改成超過 <code>head_local + capacity</code> 或小於 <code>head_local + deferred</code> → peek 回 <code>PROTOCOL_ERROR</code>；head 改成大於 <code>tail_local</code> 或小於 <code>tail_local + staged - capacity</code> → claim 回 <code>PROTOCOL_ERROR</code>。</li>
+<li>U11 Timeout：空 queue 上 <code>recv_until(now + 200 ms)</code> 回 <code>TIMEOUT</code>，實際耗時在 [200, 400] ms。</li>
+<li>U12 自動 flush：capacity = 2，Producer <code>stage</code> 2 筆後呼叫 <code>wait_writable(now + 300 ms)</code>；另一執行緒的 Consumer 此時必須能收到這 2 筆。</li>
+<li>U13 Corrupt（<code>selftest corrupt --seed S --iters N</code>）：在呼叫端提供的記憶體上建立有效影像（capacity 8、payload 64、已發布 5 筆）。每輪從原始影像還原，然後交替兩種模式：(a) 先以 seed 決定的位置與值竄改 1–8 個 byte，再 attach；(b) 先 attach 並設為 RUNNING，再竄改，然後對 Consumer 呼叫 32 次 <code>try_recv</code>、對 Producer 呼叫 32 次 <code>try_send</code>。要求：不 crash、不越界（C / C++ 在 <code>asan</code> 下跑）、每次回傳合法 Status、回傳的 len ≤ buffer 大小、整輪在有限步數內結束。Gate 用 <code>--iters 200000</code>。</li>
+<li>U14 雙執行緒（同一 mapping、一送一收、1,000,000 筆）：<code>poll</code>、<code>always</code>、<code>cond</code> 各一次，另以 <code>batch = 8</code> 一次。C / C++ 另在 <code>tsan</code> preset 下執行且無報告。</li>
+<li>U15 Fork（父子各持一端，capacity 2，200,000 筆，<code>wait_slice_ms = 5000</code>）：<code>always</code> 與 <code>cond</code> 各一次，要求 <code>late_ready == 0</code>。</li>
+<li>U16 Pattern golden vectors 與 histogram 檢查值。</li>
+<li>U17 自適應 spin：以固定的 <code>(satisfied, k)</code> 序列餵 <code>spin_feedback</code>，三語言得到相同的 <code>L</code> 序列（測試向量由 <code>scripts/ipc_pattern.py --spin-vectors</code> 產生）。</li>
+</ul>
+<h3 id="133">13.3 注入機制</h3>
+<p><code>--hook NAME=VALUE</code>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>consumer_pre_wait_sleep_ms</code> / <code>producer_pre_wait_sleep_ms</code></td>
+<td>在 <code>hook(PRE_WAIT)</code> 處睡指定毫秒（只在第一次等待）</td>
+</tr>
+<tr>
+<td><code>producer_start_delay_ms</code> / <code>consumer_start_delay_ms</code></td>
+<td>收到 START 後延遲進入 data plane</td>
+</tr>
+<tr>
+<td><code>cache_peer</code>、<code>packed_hot</code>（僅 C，Phase 10）</td>
+<td>見 §12.1</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--crash-at ROLE:POINT:N</code>：該 role 的訊息計數達到 N（1 起算）且到達 POINT 時 <code>kill(getpid(), SIGKILL)</code>。<code>BEFORE_WAIT</code> 的 N 是第 N 次即將呼叫 <code>futex_wait</code>。Controller 的 N 是到達該點後再等的毫秒數。</p>
+<pre><code>producer:   BEFORE_SLOT_WRITE  BEFORE_TAIL_PUBLISH  AFTER_TAIL_PUBLISH  AFTER_WAKE  BEFORE_WAIT
+consumer:   BEFORE_SLOT_READ   BEFORE_HEAD_RELEASE  AFTER_HEAD_RELEASE  AFTER_WAKE  BEFORE_WAIT
+controller: AFTER_CREATE  AFTER_SPAWN  AFTER_ATTACHED  RUNNING  DRAINING
+</code></pre>
+<p><code>--crash-at-syscall ROLE:N</code>（ROLE 含 <code>controller</code>）：該 process 的 L0 syscall 計數到達 N 時，在發出該 syscall 之前自殺。</p>
+<p><code>--chaos SEED</code>：每個 worker 維護 <code>x = mix(SEED ^ role_id)</code>（producer = 1、consumer = 2）。每經過上表任一 producer / consumer 注入點與 <code>PRE_WAIT</code>：<code>x = mix(x)</code>；若 <code>(x &amp; 63) == 0</code> 則睡 <code>((x &gt;&gt; 8) % 2000)</code> 微秒。Seed 重現的是注入序列，不保證重現 OS 排程。</p>
+<h3 id="134-syscall-scriptssweep_syscallspy">13.4 Syscall 掃描（<code>scripts/sweep_syscalls.py</code>）</h3>
+<ol>
+<li>以小 workload（<code>--capacity 4 --messages 200 --notify always</code>）正常跑一次，從統計檔取得三個 process 的 <code>sys_calls</code> = K_p、K_c、K_k。</li>
+<li>對每個 ROLE，N 從 1 到 K + 5 逐一執行同一 workload 加 <code>--crash-at-syscall ROLE:N</code>（K &gt; 600 時，前 300 個逐一、其餘取等距 300 點）。</li>
+<li>每次執行的判定（worker 的 syscall 次數會隨時序變動，所以兩種結局都合法）：</li>
+<li>exit 0 → 必須符合「乾淨結束」（§13.5）。</li>
+<li>exit 2 → <code>result = ABORTED</code>，總時間 &lt; 5 s，<code>live.json</code> 內的 pid 全部不存在。</li>
+<li>ROLE = controller 且 Controller 被 signal 殺掉 → <code>live.json</code> 內的 worker 在 2 s 內消失。</li>
+<li>其他任何結果（卡住、exit 3 / 4、有存活 process）→ FAIL，印出重跑指令。</li>
+<li><code>notify = cond</code> 再掃一輪。</li>
+</ol>
+<h3 id="135-scenario">13.5 Scenario 清單</h3>
+<p>除特別註明外：<code>--capacity 64 --max-payload 64 --notify always --profile correctness</code>。「乾淨結束」= exit 0、<code>result = OK</code>、<code>producer.count == consumer.count == tail_final - initial_position == head_final - initial_position</code>、verify 全 0、<code>live.json</code> 內的 pid 全部不存在。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>參數重點</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T001</td>
+<td><code>--messages 1</code>；payload 64 / 256 / 4096 各一次</td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T002</td>
+<td><code>--messages</code> = 64、65、129</td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T003</td>
+<td><code>--messages 100000 --varlen</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T004</td>
+<td><code>--messages 20000 --consumer-delay-us 100 --consumer-delay-every 1</code></td>
+<td>乾淨結束；<code>producer.futex_waits &gt; 0</code></td>
+</tr>
+<tr>
+<td>T005</td>
+<td><code>--messages 2000 --producer-delay-us 500 --producer-delay-every 1</code></td>
+<td>乾淨結束；<code>consumer.futex_waits &gt; 0</code></td>
+</tr>
+<tr>
+<td>T006</td>
+<td><code>--notify poll --messages 1000000</code></td>
+<td>乾淨結束；兩端 <code>futex_waits == futex_wakes == 0</code></td>
+</tr>
+<tr>
+<td>T007</td>
+<td><code>--api lease --messages 1000000 --varlen</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T008</td>
+<td><code>--initial-position 4294967291 --messages 100000</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T009</td>
+<td><code>--messages 10 --wait-slice-ms 5000 --hook consumer_pre_wait_sleep_ms=300 --hook producer_start_delay_ms=100</code></td>
+<td>乾淨結束；<code>consumer.futex_eagain ≥ 1</code>；<code>late_ready == 0</code>；總時間 &lt; 2 s</td>
+</tr>
+<tr>
+<td>T010</td>
+<td><code>--messages 10 --op-timeout-ms 1000 --hook producer_start_delay_ms=3000</code>；harness 在 <code>live.json</code> 出現後 500 ms 起、持續 2 s，每 10 ms 對 consumer 送 <code>SIGUSR1</code>（太早送會在 handler 安裝前殺掉 worker）</td>
+<td>乾淨結束；<code>consumer.op_timeouts ≥ 1</code>；<code>first_timeout_elapsed_ms</code> 在 [1000, 1300]</td>
+</tr>
+<tr>
+<td>T011</td>
+<td><code>--initial-epoch 4294967280 --messages 100000</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T012</td>
+<td><code>--duration-s 2 --warmup-s 0.5 --profile perf</code>，<code>always</code> 與 <code>poll</code> 各一次</td>
+<td>乾淨結束；<code>measure.count &gt; 0</code>；<code>t_end_ns - t_start_ns</code> 在 [1.9 s, 2.3 s]</td>
+</tr>
+<tr>
+<td>T013</td>
+<td><code>--messages 100000 --burst 256 --burst-gap-us 1000</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T014</td>
+<td><code>--capacity 4 --messages 50000</code>，<code>--spin 1000</code> 與 <code>--spin auto</code> 各一次</td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T015</td>
+<td>同時啟動兩個 <code>run</code>（不同 seed、各 200,000 筆）</td>
+<td>兩個都乾淨結束</td>
+</tr>
+<tr>
+<td>T016</td>
+<td><code>--sessions 100 --messages 1000</code></td>
+<td>exit 0；100 個 session 皆 OK；<code>fds_at_end == fds_at_start</code></td>
+</tr>
+<tr>
+<td>T017</td>
+<td><code>--messages 1000000 --varlen</code>，<code>--batch 8</code>、<code>--batch 64</code> 各一次；另 <code>--capacity 4 --batch 8</code>（batch 大於 capacity）；另 <code>--api lease --batch 8</code></td>
+<td>乾淨結束；<code>flushes &lt; count</code></td>
+</tr>
+<tr>
+<td>T018</td>
+<td><code>--batch 16 --messages 1003</code>（筆數不是 batch 的倍數）</td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T020</td>
+<td>Producer 5 個 crash 點 ×（N = 1、N = 1000）；<code>--messages 100000</code>。<code>BEFORE_WAIT</code> 只用 N = 1，並加 <code>--capacity 4 --consumer-delay-us 200 --consumer-delay-every 1</code></td>
+<td>exit 2；<code>abort_reason = 1</code>；總時間 &lt; 5 s；無存活 worker</td>
+</tr>
+<tr>
+<td>T021</td>
+<td>Consumer 5 個 crash 點 ×（N = 1、N = 1000）；<code>--capacity 4</code>。<code>BEFORE_WAIT</code> 只用 N = 1，並加 <code>--producer-delay-us 200 --producer-delay-every 1</code></td>
+<td>同 T020</td>
+</tr>
+<tr>
+<td>T022</td>
+<td>Controller <code>AFTER_CREATE</code>、<code>AFTER_SPAWN</code>、<code>AFTER_ATTACHED</code>、<code>RUNNING:200</code>、<code>DRAINING</code></td>
+<td>Controller 被 signal 殺掉；<code>live.json</code> 內的 worker 在 2 s 內消失</td>
+</tr>
+<tr>
+<td>T023</td>
+<td><code>--batch 8 --crash-at producer:AFTER_TAIL_PUBLISH:1000</code> 與 <code>consumer:AFTER_HEAD_RELEASE:1000</code></td>
+<td>同 T020</td>
+</tr>
+<tr>
+<td>T024</td>
+<td><code>--sessions 3 --crash-at producer:AFTER_TAIL_PUBLISH:500</code></td>
+<td>exit 2；session 0 為 ABORTED；session 1、2 為 OK 且計數正確</td>
+</tr>
+<tr>
+<td>T025</td>
+<td>執行中對 Controller 送 <code>SIGINT</code></td>
+<td>exit 2；<code>abort_reason = 5</code>；無存活 worker</td>
+</tr>
+<tr>
+<td>T026</td>
+<td><code>--watchdog-s 2 --messages 1000000000 --rate 10</code></td>
+<td>exit 2；<code>abort_reason = 4</code></td>
+</tr>
+<tr>
+<td>T030</td>
+<td>Stress：1,000,000 筆 ×（capacity 64 / 1024）×（payload 64 / 256 / 4096）× <code>--varlen</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T031</td>
+<td>Stress：10,000,000 筆，capacity 1024，payload 64，<code>always</code> 與 <code>poll</code></td>
+<td>乾淨結束</td>
+</tr>
+<tr>
+<td>T032</td>
+<td>Lost-wakeup 競爭：<code>--capacity 2 --messages 2000000 --wait-slice-ms 5000 --profile perf</code></td>
+<td>乾淨結束；兩端 <code>late_ready == 0</code>；總時間 &lt; 120 s</td>
+</tr>
+<tr>
+<td>T033</td>
+<td>Large：capacity 65536，payload 4096，1,000,000 筆</td>
+<td>乾淨結束，或因記憶體不足 <code>SKIPPED</code></td>
+</tr>
+<tr>
+<td>T034</td>
+<td>Soak：<code>--duration-s 300 --varlen</code>；harness 每 10 s 取樣 worker 的 fd 數與 PSS</td>
+<td>乾淨結束；fd 數不變；PSS 後半段不持續成長</td>
+</tr>
+<tr>
+<td>T035</td>
+<td>Chaos：<code>--chaos S</code>，S = 1 … 50；<code>--capacity 2 --messages 200000 --wait-slice-ms 5000</code>；S 為奇數時加 <code>--batch 4</code></td>
+<td>乾淨結束；<code>late_ready == 0</code></td>
+</tr>
+<tr>
+<td>T036</td>
+<td>Syscall 掃描（§13.4）</td>
+<td>全部符合判定</td>
+</tr>
+<tr>
+<td>T040</td>
+<td>互通：producer / consumer 執行檔的 9 種組合（Controller 用 producer 那個語言）× {T003、T004、T017 的 <code>--batch 8</code>、T021 的 <code>consumer:BEFORE_HEAD_RELEASE:1000</code>} × <code>always</code> / <code>cond</code></td>
+<td>與原 scenario 相同的預期</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cond</code> 變體：T003、T004、T005、T009、T014、T017、T020、T021、T030、T032、T035 另以 <code>--notify cond</code> 各跑一次（ID 加後綴 <code>c</code>）。</p>
+<h3 id="136-suites">13.6 Suites</h3>
+<pre><code>smoke    : T001 T002 T003 T006 T007 T012 T017(batch 8)       （每 engine &lt; 1 分鐘）
+scenario : T001–T018（含 c 後綴）
+crash    : T020–T026（含 c 後綴）
+stress   : T030–T032 T035（含 c 後綴）
+sweep    : T036
+large    : T033
+soak     : T034
+interop  : T040
+</code></pre>
+<p><code>scripts/test_all.py --engine c|cpp|rust|all --suite &lt;name&gt; [--preset release|asan]</code>。每個 scenario 有獨立 <code>out-dir</code>（<code>test-out/&lt;engine&gt;/&lt;id&gt;/</code>），失敗時保留並印出重跑指令。Harness 對每個 scenario 設外層 timeout，逾時視為 FAIL 並 kill 整個 process group。</p>
+<h3 id="137-libfuzzer-target-c">13.7 libFuzzer target（僅 C）</h3>
+<p><code>c/fuzz/fuzz_attach_recv.c</code>：把輸入位元組覆蓋到一份有效影像（capacity 8、payload 64）上，以 <code>ipc_endpoint_open_mem</code> attach；若成功，把 state 設為輸入指定的值，再對 Consumer 呼叫 32 次 <code>try_recv</code>、對 Producer 呼叫 32 次 <code>try_send</code>。Gate：先以 U13 的影像當 corpus 種子，執行 <code>-max_total_time=120</code>，無 crash、無 sanitizer 報告。Clang 沒有 libFuzzer runtime 時 <code>SKIPPED</code>（U13 仍是必過）。</p>
+<hr />
+<h2 id="14-benchmark">14. Benchmark</h2>
+<h3 id="141">14.1 共同條件</h3>
+<ul>
+<li><code>release</code> preset；<code>--profile perf</code>；<code>--duration-s 5 --warmup-s 1</code>；每組 5 runs；engine 順序每輪隨機。</li>
+<li><code>scripts/bench_all.py</code> 用 <code>lscpu -p=CPU,CORE</code> 選兩顆不同 core 的 CPU 做 pinning；有第 3 顆不同 core 的 CPU 時給 hiccup 偵測用。</li>
+<li>每個 run 中途由 Python 讀一次 <code>/proc/&lt;pid&gt;/smaps_rollup</code> 取 PSS（pid 來自 <code>live.json</code>；讀不到就留空）。</li>
+<li>每筆結果記錄：run id、git commit、engine、完整參數、compiler / rustc 版本與 flags、kernel、CPU 型號、nproc、pinning。</li>
+</ul>
+<h3 id="142-engine-api-copy-batch-1-spin-0">14.2 核心語言比較（三 engine，<code>--api copy --batch 1 --spin 0</code>）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>capacity</th>
+<th>payload</th>
+<th>notify</th>
+<th>其他</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>1024</td>
+<td>64</td>
+<td>always</td>
+<td></td>
+</tr>
+<tr>
+<td>B2</td>
+<td>1024</td>
+<td>256</td>
+<td>always</td>
+<td></td>
+</tr>
+<tr>
+<td>B3</td>
+<td>1024</td>
+<td>4096</td>
+<td>always</td>
+<td></td>
+</tr>
+<tr>
+<td>B4</td>
+<td>1024</td>
+<td>64</td>
+<td>poll</td>
+<td></td>
+</tr>
+<tr>
+<td>B5</td>
+<td>1024</td>
+<td>4096</td>
+<td>poll</td>
+<td></td>
+</tr>
+<tr>
+<td>B6</td>
+<td>64</td>
+<td>64</td>
+<td>always</td>
+<td></td>
+</tr>
+<tr>
+<td>B7</td>
+<td>65536</td>
+<td>64</td>
+<td>always</td>
+<td></td>
+</tr>
+<tr>
+<td>B8</td>
+<td>1024</td>
+<td>64</td>
+<td>always</td>
+<td><code>--latency --rate 100000</code></td>
+</tr>
+<tr>
+<td>B9</td>
+<td>1024</td>
+<td>64</td>
+<td>poll</td>
+<td><code>--latency --rate 100000</code></td>
+</tr>
+<tr>
+<td>B10</td>
+<td>64</td>
+<td>256</td>
+<td>always</td>
+<td><code>--consumer-delay-us 50 --consumer-delay-every 1</code></td>
+</tr>
+<tr>
+<td>B11</td>
+<td>1024</td>
+<td>256</td>
+<td>always</td>
+<td><code>--burst 512 --burst-gap-us 2000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>11 組 × 3 engine × 5 runs，約 20 分鐘。<code>--profile smoke</code>：B1、B4、B8，各 1 run、<code>--duration-s 1</code>。</p>
+<h3 id="143-ab-142">14.3 A/B 實驗（各自獨立成表，不混入 14.2）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>組</th>
+<th>內容</th>
+<th>Engine</th>
+<th>Phase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X1</td>
+<td>B8 搭配 <code>--spin 0 / 100 / 1000 / 10000 / auto</code></td>
+<td>三者</td>
+<td>9</td>
+</tr>
+<tr>
+<td>X2</td>
+<td>B3、B5 的 <code>--api copy</code> 對 <code>lease</code></td>
+<td>三者</td>
+<td>9</td>
+</tr>
+<tr>
+<td>X3</td>
+<td>B1、B3、B8、B10 的 <code>always</code> 對 <code>cond</code></td>
+<td>三者</td>
+<td>9</td>
+</tr>
+<tr>
+<td>X4</td>
+<td>B1、B4、B8 的 <code>--batch 1 / 8 / 64</code></td>
+<td>三者</td>
+<td>9</td>
+</tr>
+<tr>
+<td>X5</td>
+<td>B4 的 padded 對 <code>PACKED_HOT</code></td>
+<td>C</td>
+<td>10</td>
+</tr>
+<tr>
+<td>X6</td>
+<td>B4 的 cached peer index 開 / 關</td>
+<td>C</td>
+<td>10</td>
+</tr>
+<tr>
+<td>X7</td>
+<td>Unix socket baseline 對應 B1–B3</td>
+<td>C</td>
+<td>10</td>
+</tr>
+<tr>
+<td>X8</td>
+<td>N 個 producer 對 1 個 consumer（N = 2、4）：fan-in 對 MPMC</td>
+<td>C</td>
+<td>11</td>
+</tr>
+<tr>
+<td>X9</td>
+<td>MPMC：1P1C、2P2C、4P4C</td>
+<td>C</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="144">14.4 指標定義</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Throughput</td>
+<td><code>consumer.measure.count / ((t_end_ns - t_start_ns) / 1e9)</code></td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td><code>consumer.measure.bytes / 秒</code>（MiB/s，只算 payload）</td>
+</tr>
+<tr>
+<td>Latency P50 / P95 / P99 / P99.9</td>
+<td>由 <code>latency_hist</code> 計算，回報 bucket 上界；<code>latency_hist_after_wait</code> 另列一欄</td>
+</tr>
+<tr>
+<td>平台 hiccup P99 / max</td>
+<td>同一時段 <code>tools/hiccup</code> 的輸出，列在 latency 旁邊</td>
+</tr>
+<tr>
+<td>CPU-sec per million msgs</td>
+<td>兩個 worker 的 <code>(utime + stime)</code> 總和 / <code>(consumer.count / 1e6)</code>（分子分母都取整個 session）</td>
+</tr>
+<tr>
+<td>Context switches</td>
+<td>兩個 worker 的 <code>nvcsw + nivcsw</code></td>
+</tr>
+<tr>
+<td>Futex 次數</td>
+<td>兩端 <code>futex_waits</code>、<code>futex_wakes</code></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>shm_bytes</code> 與取樣到的 PSS</td>
+</tr>
+</tbody>
+</table></div>
+<p>彙整：每組取 5 runs 的中位數、最小、最大、變異係數。任何 run 的 <code>result != OK</code> 或 verify 非 0，該組標為 INVALID。</p>
+<h3 id="145-hiccup-toolshiccupc">14.5 Hiccup 偵測（<code>tools/hiccup.c</code>）</h3>
+<p><code>hiccup --cpu N --duration-s F --out FILE</code>：pin 在指定 CPU，忙迴圈連續讀 <code>CLOCK_MONOTONIC</code>，把相鄰兩次讀數的差值（ns）記入 §9.6 格式的 histogram，輸出 JSON（含 <code>max_ns</code>）。<code>bench_all.py</code> 在每個 latency run（B8、B9、X1）期間同時執行。沒有第 3 顆 CPU 時 <code>SKIPPED</code>。用途：把 WSL2 hypervisor 造成的停頓與 IPC 本身的延遲分開呈現。</p>
+<h3 id="146-scriptsbench_comparepy">14.6 回歸比較（<code>scripts/bench_compare.py</code>）</h3>
+<p><code>bench_compare.py --base DIR_A --new DIR_B</code>：對每個（組別、engine）的 throughput，以 Mann-Whitney U 的精確檢定（n ≤ 8 時列舉全部排列；stdlib 實作）比較兩批 runs。判定為回歸：兩尾 p &lt; 0.05 且中位數下降超過 5%。輸出表格；有回歸時 exit 1。Phase 10 的 Gate 用它確認 C 版的 B1、B4 相對 <code>bench/baseline/</code> 沒有回歸。</p>
+<h3 id="147">14.7 報告</h3>
+<p><code>scripts/analyze_results.py --input bench/results --output bench/report</code> 產生 <code>report.md</code>、<code>summary.csv</code>，有 matplotlib 時另出 PNG。固定包含：</p>
+<ul>
+<li>環境與方法；「WSL2 數值只代表本機相對比較」的聲明。</li>
+<li>§14.2 的表與各 A/B 表。</li>
+<li>工程成本表：每語言的 LOC（<code>src</code> 與 tests 分列）、Rust <code>unsafe</code> 區塊數、開發過程實際修掉的缺陷數（取自 git log / <code>docs/deviations.md</code>）。</li>
+<li>驗證覆蓋表：model、loom、corrupt、fuzz、sweep、chaos 各自跑了什麼、結果如何。</li>
+</ul>
+<hr />
+<h2 id="15">15. 分階段計畫</h2>
+<h3 id="phase-0">Phase 0 — 環境與骨架</h3>
+<p><strong>讀</strong>：§0–§4、§9.1、§9.6、§18、§19。
+<strong>建立</strong>：repo 結構、<code>CLAUDE.md</code>、<code>PROGRESS.md</code>、<code>docs/PLAN.md</code>（本檔）、<code>.gitignore</code>、<code>scripts/probe_environment.py</code>（§3.1 檢查與版本蒐集 → <code>reports/environment.json</code>）、<code>scripts/ipc_pattern.py</code>（pattern、histogram、spin 測試向量；含 <code>--selftest</code>）。
+<strong>Gate</strong>：</p>
+<pre><code>python3 scripts/probe_environment.py          # exit 0，否則 BLOCKED 並印安裝指令
+python3 scripts/ipc_pattern.py --selftest
+</code></pre>
+<h3 id="phase-1-interleaving-model">Phase 1 — Interleaving model</h3>
+<p><strong>讀</strong>：§6.2、§7、§8.4、§16。
+<strong>建立</strong>：<code>model/check.py</code>、<code>model/README.md</code>。
+<strong>Gate</strong>：<code>python3 model/check.py --all</code> 的每個結論與 §16.4 一致。若某個預期 PASS 的變體 FAIL：代表本檔的協定有錯，依 R5 處理，<strong>不得</strong>進入 Phase 2。</p>
+<h3 id="phase-2-csyslayoutregionsessionlease">Phase 2 — C：sys、layout、region、session、lease 核心</h3>
+<p><strong>讀</strong>：§5、§6、§11.1、§11.4、§12.2、§13.2。
+<strong>建立</strong>：C 的 L0–L2（含 syscall 計數、memfd + seals、兩種 region 來源）、<code>probe</code>、<code>selftest pattern</code>、<code>selftest corrupt</code>、CMake 的 <code>release / asan / tsan</code> preset、U1–U10、U13、U16；U14 先只做 <code>poll</code>。此階段 notify 是空函式。
+<strong>Gate</strong>：</p>
+<pre><code>python3 scripts/build_all.py --engine c --preset release,asan,tsan
+ctest：release 與 asan 全過；tsan 跑 U14(poll) 無報告
+build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000
+build/c/release/ipc-c probe --json            # 必要 capability 全為 true
+</code></pre>
+<h3 id="phase-3-c">Phase 3 — C：等待與通知</h3>
+<p><strong>讀</strong>：§7、§13.3。
+<strong>建立</strong>：L3（<code>poll / always / cond</code>）、<code>*_until</code>、<code>wait_*</code>（含自動 flush）、<code>--spin N|auto</code>、<code>wait_slice_ms</code>、PRE_WAIT hook、chaos、統計計數。補 U8 重跑、U11、U12、U14（全部模式）、U15、U17。
+<strong>Gate</strong>：ctest 三個 preset 全過；陷阱 14 的 <code>grep</code> 為空。</p>
+<h3 id="phase-4-ccontrollerworkercli">Phase 4 — C：Controller、worker、CLI</h3>
+<p><strong>讀</strong>：§8、§9、§10、§12.2。
+<strong>建立</strong>：L4–L6 全部；統計檔與 <code>controller.json</code>；<code>--crash-at</code>、<code>--crash-at-syscall</code>；<code>--sessions</code>；<code>--producer-exe / --consumer-exe</code>。
+<strong>Gate</strong>（結果寫進報告）：</p>
+<pre><code>ipc-c run --messages 100000 --varlen --out-dir /tmp/p4a                        # exit 0
+ipc-c run --messages 100000 --varlen --batch 8 --notify cond --out-dir /tmp/p4b
+ipc-c run --duration-s 2 --warmup-s 0.5 --profile perf --out-dir /tmp/p4c
+ipc-c run --messages 100000 --crash-at producer:AFTER_TAIL_PUBLISH:500 --out-dir /tmp/p4d   # exit 2
+</code></pre>
+<h3 id="phase-5-harnessc">Phase 5 — Harness、C 全套驗證、規格凍結</h3>
+<p><strong>讀</strong>：§13.4–§13.7。
+<strong>建立</strong>：<code>tests/scenarios.json</code>、<code>scripts/test_all.py</code>、<code>scripts/sweep_syscalls.py</code>、<code>scripts/build_all.py</code> 完整版、<code>c/fuzz/</code>。
+<strong>Gate</strong>：</p>
+<pre><code>python3 scripts/test_all.py --engine c --suite smoke,scenario,crash,stress
+python3 scripts/test_all.py --engine c --suite scenario,crash --preset asan
+python3 scripts/test_all.py --engine c --suite sweep
+python3 scripts/test_all.py --engine c --suite large,soak        # large 可 SKIPPED（註明原因）
+libFuzzer 120 秒（或 SKIPPED）
+</code></pre>
+<p>通過後打 tag <code>spec-freeze-v1</code>。之後若需改 §5–§10 的行為，必須先寫 <code>docs/deviations.md</code> 並同步改三語言。</p>
+<h3 id="phase-6-c20">Phase 6 — C++20 獨立實作</h3>
+<p><strong>讀</strong>：§11.2 加 Phase 2–4 的章節。
+<strong>分三步，每步跑對應的 unit test</strong>：6a 核心（比照 Phase 2）→ 6b 等待（比照 Phase 3）→ 6c runtime（比照 Phase 4）。
+<strong>Gate</strong>：Phase 5 的指令改 <code>--engine cpp</code>（不含 libFuzzer）；<code>selftest corrupt</code> 在 asan 下通過；<code>grep</code> 確認 <code>cpp/</code> 沒有任何對 <code>c/</code> 的 include / link。</p>
+<h3 id="phase-7-rust-loom">Phase 7 — Rust 獨立實作與 loom</h3>
+<p><strong>讀</strong>：§11.3 加 Phase 2–4 的章節。
+<strong>分四步</strong>：7a <code>Region</code> trait、<code>MmapRegion</code>、核心、typestate → 7b 等待 → 7c runtime → 7d <code>LoomRegion</code> 與 LM1–LM6。
+<strong>Gate</strong>：</p>
+<pre><code>cargo build --release &amp;&amp; cargo test &amp;&amp; cargo clippy -- -D warnings
+target/release/ipc-rust selftest corrupt --seed 1 --iters 200000
+python3 scripts/test_all.py --engine rust --suite smoke,scenario,crash,stress,sweep,large,soak
+python3 scripts/run_loom.py                    # LM1–LM4 通過；LM5、LM6 如預期失敗
+</code></pre>
+<p>報告另列每個 <code>unsafe</code> 區塊的位置與 SAFETY 摘要。Loom 若因工具限制無法表達某個測試：該項 <code>SKIPPED</code> 並說明，其餘照常。</p>
+<h3 id="phase-8">Phase 8 — 跨語言互通</h3>
+<p><strong>讀</strong>：§8.8、§13.5 的 T040。
+<strong>建立</strong>：<code>test_all.py</code> 的 interop suite。不得為了互通而修改任何語言的核心；發現不一致時，以本檔為準修正偏離的那一方。
+<strong>Gate</strong>：<code>python3 scripts/test_all.py --suite interop</code> 全過。</p>
+<h3 id="phase-9-benchmark">Phase 9 — Benchmark 與報告</h3>
+<p><strong>讀</strong>：§14。
+<strong>建立</strong>：<code>scripts/bench_all.py</code>、<code>scripts/analyze_results.py</code>、<code>scripts/bench_compare.py</code>、<code>tools/hiccup.c</code>、<code>bench/workload.json</code>（§14.2、X1–X4）。
+<strong>Gate</strong>：</p>
+<pre><code>python3 scripts/bench_all.py --profile smoke
+python3 scripts/bench_all.py --profile standard
+python3 scripts/analyze_results.py --input bench/results --output bench/report
+python3 scripts/bench_compare.py --base &lt;同一批&gt; --new &lt;同一批&gt;      # 自我比較必須無回歸（檢查工具本身）
+</code></pre>
+<p><code>report.md</code> 內沒有 INVALID 的組別；變異係數超過 15% 的組別註明並重跑一次。把本批結果另存為 <code>bench/baseline/</code>。</p>
+<h3 id="phase-10-c-packed_hotcached-peer-indexsocket-baseline">Phase 10 — C 版實驗：PACKED_HOT、cached peer index、socket baseline</h3>
+<p><strong>建立</strong>：
+- <code>flags</code> bit0 與對應的指標表；<code>--hook packed_hot=1</code>。
+- <code>--hook cache_peer=1</code>：Producer 快取 head、Consumer 快取 tail，只有在快取值顯示 full / empty 時才重新 acquire 讀取；範圍檢查只在重新讀取時做。
+- <code>experimental/socket_baseline/</code>：單一 C 程式，父 process fork 出 producer 與 consumer，以 <code>socketpair(AF_UNIX, SOCK_SEQPACKET)</code> 傳相同格式的 payload，支援 <code>--max-payload</code>、<code>--duration-s</code>、<code>--warmup-s</code>、<code>--messages</code>，輸出同 schema 的統計檔（只填適用欄位）。</p>
+<p><strong>Gate</strong>：C 的 smoke + scenario + crash 重跑全過；T003、T017、T030 另以 <code>packed_hot=1</code>、<code>cache_peer=1</code> 各跑一次通過；X5–X7 產出；<code>bench_compare.py</code> 對 <code>bench/baseline/</code> 的 B1、B4（C）無回歸。</p>
+<h3 id="phase-11-c-worker-fan-in-mpmc">Phase 11 — C 版多 worker 拓樸：fan-in 與 MPMC</h3>
+<p><strong>讀</strong>：§17。
+<strong>建立順序</strong>：<code>experimental/common/</code>（多 worker controller）→ <code>experimental/fanin/</code> → <code>experimental/mpmc/</code>。
+<strong>Gate</strong>：§17.3 與 §17.7。任一項失敗或無法穩定：程式碼留在 <code>experimental/</code>，報告標示未通過，主線不受影響。</p>
+<h3 id="phase-12-genmc">Phase 12 — GenMC（選配，限時）</h3>
+<p><strong>讀</strong>：R11。
+<strong>建立</strong>：<code>c/verify/genmc_spsc.c</code>：兩條 pthread 在靜態陣列上經 <code>ipc_endpoint_open_mem</code> 以 <code>poll</code> 模式送收 3 筆（capacity 2），斷言 FIFO 與內容。另一個變體把 tail 的 store 改成 relaxed，預期被檢出。
+<strong>規則</strong>：先確認 GenMC 能在本機以現有 LLVM 建置並支援所需的 C11 atomics；任何一步卡住超過一個 session 的工作量，就標 <code>SKIPPED</code> 並記錄原因。不得為了遷就工具而修改 <code>c/src/</code>。
+<strong>Gate</strong>：正確版本通過且錯誤變體被檢出；或有原因的 <code>SKIPPED</code>。</p>
+<h3 id="phase-13">Phase 13 — 收尾</h3>
+<p><strong>建立</strong>：<code>README.md</code>（可執行的 quick start、指令總表、§20.2 的負面保證、已知限制）、<code>docs/design-notes.md</code>（依實作寫出的 memory-ordering 論證、各語言差異、驗證覆蓋）、更新 <code>bench/report</code>。
+<strong>Gate</strong>：全新 clone → 依 README 指令 build → <code>test_all.py --engine all --suite smoke</code> 通過。</p>
+<hr />
+<h2 id="16-interleaving-modelphase-1">16. Interleaving model（Phase 1）</h2>
+<h3 id="161">16.1 目的</h3>
+<p>在寫任何等待程式碼之前，窮舉驗證 §7 的等待協定、§6.2 的 EOS 判斷順序、D2 的自動 flush，並證明 checker 抓得到錯誤的變體。Python stdlib，<code>model/check.py</code> 加 <code>model/README.md</code>。</p>
+<h3 id="162">16.2 模型</h3>
+<ul>
+<li>三條 thread：</li>
+<li>P：送 M 筆（可設定每 B 筆 flush 一次），滿了就走 <code>wait_writable</code>；送完後 flush，設共享旗標 <code>p_done = 1</code>，結束。</li>
+<li>C：重複 peek → release；空了就走 <code>wait_readable</code>；收到 END_OF_STREAM 後結束。</li>
+<li>K：等到 <code>p_done == 1</code> 後執行 <code>state = DRAINING</code> → bump <code>ne_epoch</code> → wake，結束。</li>
+<li>參數組：<code>(capacity, M, B)</code> = (1, 2, 1)、(2, 3, 1)、(2, 3, 2)。</li>
+<li>共享變數：<code>state</code>、<code>head</code>、<code>tail</code>、<code>ne_epoch</code>、<code>nf_epoch</code>、<code>ne_waiters</code>、<code>nf_waiters</code>、<code>slots[]</code>、<code>p_done</code>。</li>
+<li>每條 thread 是 program counter 驅動的步驟序列，每步最多一次共享存取。</li>
+<li>記憶體模型：</li>
+<li><code>SC</code>：每次存取立即生效。</li>
+<li><code>TSO</code>：每條 thread 有 FIFO store buffer。一般 store 進 buffer；「flush 最舊一筆」是可在任意時刻被排程的獨立步驟；load 先看自己的 buffer。<code>seq_cst store</code> 與 <code>fetch_add</code> 為「先清空自己的 buffer 再原子執行」。進入 futex 操作前清空自己的 buffer。</li>
+<li><code>futex_wait(word, expected)</code>：原子步驟；值相等則進入 SLEEPING，否則繼續。<strong>模型中沒有 timeout。</strong></li>
+<li><code>futex_wake(word)</code>：喚醒睡在該 word 上的 thread。</li>
+<li>BFS 或 DFS 走訪所有可達狀態（狀態可 hash、去重）。</li>
+</ul>
+<h3 id="163">16.3 檢查的性質</h3>
+<ul>
+<li>無 deadlock：不存在「沒有任何可執行步驟、且不是三條 thread 都已結束」的狀態。</li>
+<li>完整交付：C 結束時收到的序列恰為 <code>0 … M-1</code>。</li>
+<li>C 只讀已發布的 slot；P 只寫已釋放的 slot。</li>
+</ul>
+<h3 id="164">16.4 變體與預期結論</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>變體</th>
+<th>記憶體模型</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>always</code></td>
+<td>SC、TSO</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>cond_seqcst</code>（§7.4）</td>
+<td>SC、TSO</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>always</code>、<code>cond_seqcst</code> 搭配 B = 2</td>
+<td>SC、TSO</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>cond_plain_store</code>（tail / head / waiters 用一般 store）</td>
+<td>TSO</td>
+<td><strong>FAIL</strong></td>
+</tr>
+<tr>
+<td><code>cond_no_recheck</code>（登記 waiter 後不重新檢查）</td>
+<td>SC</td>
+<td><strong>FAIL</strong></td>
+</tr>
+<tr>
+<td><code>always_epoch_after_recheck</code>（先重新檢查再讀 epoch）</td>
+<td>SC</td>
+<td><strong>FAIL</strong></td>
+</tr>
+<tr>
+<td><code>eos_tail_then_state</code>（Consumer 先讀 tail 再讀 state）</td>
+<td>SC</td>
+<td><strong>FAIL</strong>（訊息未完整交付）</td>
+</tr>
+<tr>
+<td><code>no_autoflush</code>（等待前不 flush；capacity 1、M 2、B 2）</td>
+<td>SC</td>
+<td><strong>FAIL</strong>（deadlock）</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>check.py --all</code> 逐一輸出：變體、模型、參數、走訪狀態數、結論；預期 FAIL 的變體要印出反例 trace。任何結論與上表不符，整體 exit 非 0。</p>
+<hr />
+<h2 id="17-worker-phase-11c-only">17. 多 worker 拓樸（Phase 11，C only）</h2>
+<h3 id="171-worker-controllerexperimentalcommon">17.1 共用的多 worker controller（<code>experimental/common/</code>）</h3>
+<ul>
+<li>以原始碼方式使用 C 版 L0–L4（不修改 <code>c/</code> 下任何檔案）。</li>
+<li>管理 P 個 producer 與 C 個 consumer（各 1–8）；啟動、狀態轉移、abort 流程沿用 §8，差異只有：</li>
+<li><code>DRAINING</code> 在<strong>全部</strong> producer 送出 DONE 後才設定。</li>
+<li>任何 worker 異常結束 → 整個 session ABORTED。</li>
+<li>Worker 的 fd：3 = control；4 起為該 worker 需要的 memfd（數量由拓樸決定，以 argv 告知）。</li>
+<li>統計檔：<code>producer&lt;i&gt;.json</code>、<code>consumer&lt;i&gt;.json</code>，schema 沿用 §9.7 並加 <code>worker_index</code>。</li>
+</ul>
+<h3 id="172-fan-inn-spsc-1-consumerexperimentalfanin">17.2 Fan-in：N 條 SPSC → 1 個 consumer（<code>experimental/fanin/</code>）</h3>
+<ul>
+<li>N（1–8）個 producer 各自擁有一條標準 SPSC session（ABI v1，<code>notify = always</code> 或 <code>poll</code>）。Producer i 的 fd 4 是自己的 memfd；Consumer 的 fd 4 … 4+N-1 是全部 N 個 memfd。</li>
+<li>Consumer 迴圈：從上次的下一條開始輪詢（round-robin）各 queue 的 <code>try_recv</code>。全部回 <code>WOULD_BLOCK</code> 時：
+  <code>對每條 queue：e[i] = ne_epoch[i].load(acquire)
+  重新檢查每條 queue 是否 readable；有任何一條 → 回到輪詢
+  futex_waitv(waiters = {uaddr = &amp;ne_epoch[i], val = e[i], flags = FUTEX_32}, N,
+              timeout = 現在 + wait_slice（CLOCK_MONOTONIC 絕對時間）)
+  回傳值是被喚醒的 index 或 EAGAIN / ETIMEDOUT / EINTR：一律回到輪詢</code>
+  <code>futex_waitv</code> 的 timeout 是<strong>絕對時間</strong>，與 <code>FUTEX_WAIT</code> 的相對時間不同；flags 不得帶 private。<code>ENOSYS</code> → 整個 fan-in <code>SKIPPED</code>。</li>
+<li>全部 queue 都回 <code>END_OF_STREAM</code> 才結束。</li>
+<li>驗證：每條 queue 各自做 §9.4 的檢查（seed = 基礎 seed + i）。</li>
+</ul>
+<h3 id="173-fan-in-gate">17.3 Fan-in Gate</h3>
+<pre><code>N = 2、4、8 × 每個 producer 1,000,000 筆 × capacity 64 × always / poll：每條 queue 計數正確、verify 全 0
+N = 4、capacity 2、wait_slice_ms 5000、每個 producer 200,000 筆：late_ready == 0
+N = 4：其中一個 producer 在 AFTER_TAIL_PUBLISH 自殺 → session ABORTED，5 s 內全部結束
+ASan preset 重跑 N = 4
+</code></pre>
+<h3 id="174-bounded-mpmcexperimentalmpmc">17.4 Bounded MPMC（<code>experimental/mpmc/</code>）</h3>
+<p>獨立 header layout（magic <code>"SIPCMPM1"</code>；<code>enq_pos</code>、<code>deq_pos</code>、兩個 epoch 各佔獨立 cache line）、單一 memfd、所有 worker 的 fd 4 都是它。</p>
+<pre><code>cell { atomic u64 seq; u32 len; u32 producer_id; payload[max_payload] }    // stride 對齊 64
+初始化：cell[i].seq = i；enq_pos = deq_pos = 0
+
+try_enqueue:
+  pos = enq_pos.load(relaxed)
+  loop:
+    c = &amp;cell[pos &amp; mask]; seq = c.seq.load(acquire)
+    dif = (int64)(seq - pos)
+    if dif == 0:  if enq_pos.compare_exchange_weak(pos, pos + 1, relaxed): break
+    elif dif &lt; 0: return WOULD_BLOCK
+    else:         pos = enq_pos.load(relaxed)
+  寫 len、producer_id、payload
+  c.seq.store(pos + 1, release)
+
+try_dequeue:
+  pos = deq_pos.load(relaxed)
+  loop:
+    c = &amp;cell[pos &amp; mask]; seq = c.seq.load(acquire)
+    dif = (int64)(seq - (pos + 1))
+    if dif == 0:  if deq_pos.compare_exchange_weak(pos, pos + 1, relaxed): break
+    elif dif &lt; 0: return WOULD_BLOCK
+    else:         pos = deq_pos.load(relaxed)
+  len 只讀一次並檢查範圍；複製 payload
+  c.seq.store(pos + capacity, release)
+</code></pre>
+<h3 id="175-mpmc">17.5 MPMC 的等待與結束</h3>
+<ul>
+<li>等待：只支援 <code>poll</code> 與 <code>always</code>（每次成功操作 bump 對應 epoch 並 <code>FUTEX_WAKE(1)</code>）；等待迴圈沿用 §7.2（無 staging）。</li>
+<li>Consumer 在 <code>DRAINING</code> 且 dequeue 得到 <code>WOULD_BLOCK</code> 時：重讀 state 後再試一次 dequeue，仍為空才視為 END_OF_STREAM。</li>
+<li>不嘗試修復「已保留未發布」的 cell；持有它的 producer 死掉 → session ABORTED。</li>
+</ul>
+<h3 id="176-mpmc">17.6 MPMC 的驗證</h3>
+<ul>
+<li>Payload：<code>[0..8)</code> = 該 producer 的區域序號，<code>[8..16)</code> = producer_id，其餘為 §9.1 pattern（seed = 基礎 seed + producer_id）。</li>
+<li>每個 consumer 對每個 producer 維護：收到筆數、序號總和、上一個序號（必須嚴格遞增）。</li>
+<li>Python 檢查：對每個 producer，所有 consumer 的筆數總和 = 送出數；序號總和 = <code>n(n-1)/2</code>；無遞減違規；無 corrupt。</li>
+</ul>
+<h3 id="177-mpmc-gate">17.7 MPMC Gate</h3>
+<pre><code>1P1C、2P2C、4P4C、4P1C、1P4C × capacity 4 / 1024 × 每個 producer 1,000,000 筆 × poll / always：通過 §17.6
+2P2C、capacity 2、wait_slice_ms 5000、每個 producer 500,000 筆：late_ready == 0
+producer 在 CAS 成功後、seq 發布前自殺 → session ABORTED，5 s 內全部結束
+ASan preset 重跑 2P2C
+Benchmark X8、X9 產出
+</code></pre>
+<p>README 必須寫明：此 MPMC 的 try 操作不使用 lock，但單一 dequeuer 可能因某個 enqueuer 停在「已保留未發布」而無法前進，因此不宣稱 lock-free，也不宣稱 crash-safe。</p>
+<hr />
+<h2 id="18-repository">18. Repository 結構</h2>
+<pre><code>shm-ipc/
+├── CLAUDE.md
+├── PROGRESS.md
+├── README.md                     # Phase 13
+├── docs/
+│   ├── PLAN.md                   # 本檔
+│   ├── deviations.md             # 有偏離才建立
+│   └── design-notes.md           # Phase 13
+├── model/    check.py  README.md                 # Phase 1
+├── c/        CMakeLists.txt  include/  src/  tests/  fuzz/  verify/
+├── cpp/      CMakeLists.txt  include/  src/  tests/
+├── rust/     Cargo.toml  Cargo.lock  src/  tests/
+├── scripts/
+│   ├── probe_environment.py  ipc_pattern.py
+│   ├── build_all.py  test_all.py  sweep_syscalls.py  run_loom.py
+│   └── bench_all.py  analyze_results.py  bench_compare.py
+├── tests/    scenarios.json
+├── tools/    hiccup.c                             # Phase 9
+├── experimental/
+│   ├── socket_baseline/                           # Phase 10
+│   ├── common/  fanin/  mpmc/                     # Phase 11
+├── bench/    workload.json  results/  baseline/  report/
+└── reports/  environment.json  phase-&lt;N&gt;.json
+</code></pre>
+<p><code>.gitignore</code>：<code>build/</code>、<code>rust/target/</code>、<code>test-out/</code>、<code>bench/results/</code>（<code>bench/baseline/</code> 與 <code>bench/report/</code> 進版控）。</p>
+<hr />
+<h2 id="19-claude-code">19. 給 Claude Code 的檔案與指令</h2>
+<h3 id="191-claudemd-phase-0">19.1 <code>CLAUDE.md</code> 內容（Phase 0 建立）</h3>
+<pre><code class="language-markdown"># shm-ipc
+
+權威規格：docs/PLAN.md。進度：PROGRESS.md。
+
+## 每次開工
+1. 讀 PROGRESS.md 找第一個未完成的 Phase。
+2. 讀 docs/PLAN.md 的 §0、§15 該 Phase、以及該 Phase「讀」列出的章節。
+3. 只做該 Phase。跑 Gate。寫 reports/phase-&lt;N&gt;.json。更新 PROGRESS.md。commit + tag。
+
+## 不可違反
+- 不做 storage / network / broker / kernel module / eBPF / perf PMU（PLAN §1.2）。
+- C、C++、Rust 核心互不依賴。
+- PLAN §2 的決策 D1–D25 不得改回。
+- 所有 syscall 經過 L0 sys 模組。
+- 協定檢查不用 assert()。不用 FUTEX_PRIVATE_FLAG。
+- 共享記憶體的欄位一次操作只讀一次，檢查後才用。
+- 進入等待前先 flush staged / deferred。
+- 測試失敗先找 root cause；不靠調 sleep / timeout 過關。
+- 沒跑過的測試不寫 PASS；規格做不到時寫 docs/deviations.md。
+- 輸出與 log 用英文；註解與文件用台灣繁體中文。
+
+## 常用指令
+python3 scripts/build_all.py --engine all --preset release
+python3 scripts/test_all.py --engine all --suite smoke
+python3 model/check.py --all
+</code></pre>
+<h3 id="192">19.2 啟動指令（第一次）</h3>
+<pre><code>請讀 docs/PLAN.md 的 §0–§4 與 §15 的 Phase 0。
+依 §19.1 建立 CLAUDE.md，建立 PROGRESS.md，然後只執行 Phase 0。
+執行 Gate 指令，把實際輸出寫進 reports/phase-0.json 後回報。
+缺套件時印出安裝指令並標記 BLOCKED，不要自行使用 sudo。
+</code></pre>
+<h3 id="193-phase">19.3 後續每個 Phase</h3>
+<pre><code>依 CLAUDE.md 的「每次開工」流程，執行下一個尚未完成的 Phase。
+開始前先列出：本 Phase 會動到的檔案、相關的 Invariant（PLAN §6.1）與陷阱（PLAN §12.2）。
+完成後回報：修改的檔案、實際執行的指令與結果、Gate 狀態、已知限制。
+Gate 未過不得進入下一個 Phase。
+</code></pre>
+<h3 id="194-session">19.4 Session 切分</h3>
+<p>每個 Phase 一個 Claude Code session；Phase 6 依 6a / 6b / 6c、Phase 7 依 7a / 7b / 7c / 7d、Phase 11 依 common / fanin / mpmc 各開一個 session。換 session 不需要重貼規格。</p>
+<hr />
+<h2 id="20">20. 完成定義</h2>
+<h3 id="201-phase-09">20.1 主線完成（Phase 0–9）</h3>
+<ul>
+<li>Model 的結論與 §16.4 一致。</li>
+<li>三語言各自可 build / run / 正常結束 / abort 清理，互不依賴。</li>
+<li>三語言的 U1–U17 與 T001–T036 全部 PASS（<code>large</code> 允許有原因的 SKIPPED）。</li>
+<li>C / C++ 的 scenario、crash、corrupt 在 ASan + UBSan 下通過；U14 在 TSan 下無報告。</li>
+<li>Rust 的 LM1–LM4 通過、LM5–LM6 如預期失敗（或有原因的 SKIPPED）。</li>
+<li>T040 互通全過。</li>
+<li>Benchmark 報告含 §14.2 全部組別、X1–X4、工程成本表、驗證覆蓋表。</li>
+</ul>
+<h3 id="202-readme">20.2 README 必須寫明的負面保證</h3>
+<ul>
+<li>Crash 後不保證任何訊息交付，不提供 exactly-once，不修復舊 session。</li>
+<li>只支援 x86-64 Linux；跨語言互通只在本機驗證。</li>
+<li>對不可信對端的保證範圍如 §6.5；不保證惡意對端下的 liveness。</li>
+<li>Model 與 loom 的結論只涵蓋它們實際窮舉的小參數與所模擬的記憶體模型；C / C++ 的 memory ordering 除了選配的 GenMC 外，沒有工具層級的弱序驗證。</li>
+<li><code>ALWAYS</code> 模式每次發布含一次 <code>futex_wake</code> syscall；只有 <code>POLL</code> 模式的 try 路徑是純 user space。阻塞 API 不是 lock-free。</li>
+<li>WSL2 上的數字只適用於同一環境內的相對比較。</li>
+</ul>
+<h3 id="203">20.3 進階項目的處置</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Phase</th>
+<th>未通過時</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PACKED_HOT、cached peer index、socket baseline</td>
+<td>10</td>
+<td>移除該 hook 或保留為已知失敗，主線不變</td>
+</tr>
+<tr>
+<td>Fan-in、MPMC</td>
+<td>11</td>
+<td>留在 <code>experimental/</code>，標示未通過</td>
+</tr>
+<tr>
+<td>GenMC</td>
+<td>12</td>
+<td><code>SKIPPED</code> 並記錄原因</td>
+</tr>
+</tbody>
+</table></div></main></body></html>

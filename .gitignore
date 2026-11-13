@@ -1,0 +1,26 @@
+# 本機框架狀態、來源路徑與回復紀錄
+.agf/
+.agents/skills/
+.claude/skills/
+
+# 建置、測試與原始量測
+build/
+rust/target/
+test-out/
+bench/results/
+__pycache__/
+*.py[cod]
+.venv/
+
+# 各宿主的個人設定與登入資料
+.claude/settings.local.json
+opencode.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 編輯器暫存
+*.swp
+*~

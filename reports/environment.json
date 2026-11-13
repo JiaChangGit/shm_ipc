@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-13T11:28:31.993406+00:00",
+  "status": "PASS",
+  "failed_requirements": [],
+  "scope": "Phase 0 environment preflight; not engine capability verification",
+  "host": {
+    "kernel_release": "6.18.33.2-microsoft-standard-WSL2",
+    "kernel_version": "#1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026",
+    "wsl_detected": true,
+    "os_release": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo\n",
+    "logical_cpus": 16
+  },
+  "checks": [
+    {
+      "id": "linux",
+      "required": true,
+      "status": "PASS",
+      "actual": "Linux",
+      "expected": "Linux"
+    },
+    {
+      "id": "architecture",
+      "required": true,
+      "status": "PASS",
+      "actual": "x86_64",
+      "expected": "x86_64"
+    },
+    {
+      "id": "byte_order",
+      "required": true,
+      "status": "PASS",
+      "actual": "little",
+      "expected": "little"
+    },
+    {
+      "id": "page_size",
+      "required": true,
+      "status": "PASS",
+      "actual": 4096,
+      "expected": 4096
+    },
+    {
+      "id": "usable_cpus",
+      "required": true,
+      "status": "PASS",
+      "actual": 16,
+      "expected": ">= 2"
+    },
+    {
+      "id": "available_memory",
+      "required": true,
+      "status": "PASS",
+      "actual": 6434607104,
+      "expected": ">= 2147483648 bytes"
+    },
+    {
+      "id": "repo_linux_filesystem",
+      "required": true,
+      "status": "PASS",
+      "actual": {
+        "path": "/home/user/src/shm_ipc",
+        "mount": {
+          "mountpoint": "/",
+          "filesystem": "ext4",
+          "source": "/dev/sdd"
+        }
+      },
+      "expected": "native Linux filesystem, outside /mnt/<drive>"
+    }
+  ],
+  "tools": {
+    "gcc": {
+      "required": true,
+      "path": "/usr/bin/gcc",
+      "resolution": "PATH",
+      "minimum_version": [
+        12,
+        0,
+        0
+      ],
+      "status": "PASS",
+      "version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "parsed_version": [
+        15,
+        2,
+        0
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/gcc",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "g++": {
+      "required": true,
+      "path": "/usr/bin/g++",
+      "resolution": "PATH",
+      "minimum_version": [
+        12,
+        0,
+        0
+      ],
+      "status": "PASS",
+      "version": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "parsed_version": [
+        15,
+        2,
+        0
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/g++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "cmake": {
+      "required": true,
+      "path": "/usr/bin/cmake",
+      "resolution": "PATH",
+      "minimum_version": [
+        3,
+        22,
+        0
+      ],
+      "status": "PASS",
+      "version": "cmake version 4.2.3",
+      "parsed_version": [
+        4,
+        2,
+        3
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/cmake",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "cmake version 4.2.3\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "rustc": {
+      "required": true,
+      "path": "/home/user/.cargo/bin/rustc",
+      "resolution": "HOME/.cargo/bin fallback",
+      "minimum_version": [
+        1,
+        75,
+        0
+      ],
+      "status": "PASS",
+      "version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "parsed_version": [
+        1,
+        99,
+        1
+      ],
+      "stable_required": true,
+      "command": {
+        "argv": [
+          "/home/user/.cargo/bin/rustc",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "cargo": {
+      "required": true,
+      "path": "/home/user/.cargo/bin/cargo",
+      "resolution": "HOME/.cargo/bin fallback",
+      "minimum_version": null,
+      "status": "PASS",
+      "version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "parsed_version": [
+        1,
+        99,
+        1
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/home/user/.cargo/bin/cargo",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "python3": {
+      "required": true,
+      "status": "PASS",
+      "path": "/usr/bin/python3",
+      "version": "3.14.4",
+      "minimum_version": [
+        3,
+        10,
+        0
+      ],
+      "resolution": "running interpreter"
+    }
+  },
+  "optional_tools": {
+    "clang": {
+      "required": false,
+      "path": "/usr/bin/clang",
+      "resolution": "PATH",
+      "minimum_version": null,
+      "status": "PASS",
+      "version": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+      "parsed_version": [
+        21,
+        1,
+        8
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/clang",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "ninja": {
+      "required": false,
+      "path": "/usr/bin/ninja",
+      "resolution": "PATH",
+      "minimum_version": null,
+      "status": "PASS",
+      "version": "1.13.2",
+      "parsed_version": [
+        1,
+        13,
+        2
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/ninja",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "1.13.2",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "gdb": {
+      "required": false,
+      "path": "/usr/bin/gdb",
+      "resolution": "PATH",
+      "minimum_version": null,
+      "status": "PASS",
+      "version": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+      "parsed_version": [
+        17,
+        1,
+        0
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/gdb",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "strace": {
+      "required": false,
+      "path": "/usr/bin/strace",
+      "resolution": "PATH",
+      "minimum_version": null,
+      "status": "PASS",
+      "version": "strace -- version 6.19",
+      "parsed_version": [
+        6,
+        19,
+        0
+      ],
+      "stable_required": false,
+      "command": {
+        "argv": [
+          "/usr/bin/strace",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "strace -- version 6.19\nCopyright (c) 1991-2026 The strace developers <https://strace.io>.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nOptional features enabled: stack-trace=libunwind stack-demangle m32-mpers mx32-mpers",
+        "stderr": ""
+      },
+      "reason": "version command and requirements satisfied"
+    },
+    "libfuzzer": {
+      "required": false,
+      "status": "PASS",
+      "reason": "minimal target linked successfully",
+      "command": {
+        "argv": [
+          "/usr/bin/clang",
+          "-fsanitize=fuzzer",
+          "/tmp/shm-ipc-fuzzer-probe-co75488t/probe.c",
+          "-o",
+          "/tmp/shm-ipc-fuzzer-probe-co75488t/probe"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "documentation": "https://llvm.org/docs/LibFuzzer.html#fuzzer-usage"
+    },
+    "matplotlib": {
+      "required": false,
+      "status": "SKIPPED",
+      "reason": "module not found"
+    },
+    "genmc": {
+      "required": false,
+      "status": "SKIPPED",
+      "path": null,
+      "reason": "Phase 12 compatibility is not checked in Phase 0"
+    }
+  },
+  "warnings": [],
+  "limits": {
+    "build_jobs_max": 4,
+    "test_execution": "sequential by default",
+    "sessions_max": 2
+  },
+  "not_run": [
+    "per-engine memfd/seals and cross-process mapping probes",
+    "per-engine lock-free atomic and shared futex probes",
+    "affinity and futex_waitv capability probes",
+    "IPC tests and benchmarks",
+    "loom and GenMC model checks"
+  ],
+  "installation_commands": [],
+  "installation_note": "Commands are suggestions only; this script never installs packages or runs sudo."
+}

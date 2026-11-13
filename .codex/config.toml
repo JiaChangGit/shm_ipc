@@ -1,0 +1,4 @@
+# 專案規則與技能入口見 AGENTS.md、SKILLS.md。
+# 模型、核准方式與沙箱設定沿用執行中的 Codex 環境。
+# 本專案目前沒有額外的 MCP server；此空表不移除使用者或組織的設定。
+[mcp_servers]

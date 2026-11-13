@@ -1,0 +1,202 @@
+[
+  {
+    "test": "windows_dev_full_argv",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      ".agf/review/argv.py",
+      "plain",
+      "two words",
+      "say \"hi\"",
+      "*.md",
+      "$SHM_REVIEW_UNSET",
+      "$(printf marker)",
+      "back\\slash",
+      "",
+      "繁體中文"
+    ],
+    "exit": 0,
+    "stdout": "[\"plain\", \"two words\", \"say \\\"hi\\\"\", \"*.md\", \"$SHM_REVIEW_UNSET\", \"$(printf marker)\", \"back\\\\slash\", \"\", \"\\u7e41\\u9ad4\\u4e2d\\u6587\"]\n",
+    "stderr": ""
+  },
+  {
+    "test": "isolated_git_init",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "git",
+      "init",
+      "--bare",
+      "/home/user/src/shm_ipc/.agf/review/git-index"
+    ],
+    "exit": 0,
+    "stdout": "Initialized empty Git repository in /home/user/src/shm_ipc/.agf/review/git-index/\n",
+    "stderr": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: will change to \"main\" in Git 3.0. To configure the initial branch name\nhint: to use in all of your new repositories, which will suppress this warning,\nhint: call:\nhint:\nhint: \tgit config --global init.defaultBranch <name>\nhint:\nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint:\nhint: \tgit branch -m <name>\nhint:\nhint: Disable this message with \"git config set advice.defaultBranchName false\"\n"
+  },
+  {
+    "test": "isolated_git_index",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "git",
+      "--git-dir=/home/user/src/shm_ipc/.agf/review/git-index",
+      "--work-tree=/home/user/src/shm_ipc",
+      "add",
+      "-A"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "test": "tracked_generated_skills",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "git",
+      "--git-dir=/home/user/src/shm_ipc/.agf/review/git-index",
+      "--work-tree=/home/user/src/shm_ipc",
+      "ls-files",
+      ".agents/skills",
+      ".claude/skills"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "test": "fresh_clone_file_list",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "git",
+      "--git-dir=/home/user/src/shm_ipc/.agf/review/git-index",
+      "--work-tree=/home/user/src/shm_ipc",
+      "ls-files",
+      "--cached"
+    ],
+    "exit": 0,
+    "stdout": ".claude/settings.json\n.codex/config.toml\n.gitattributes\n.gitignore\n.mcp.json\nAGENTS.md\nCLAUDE.md\nPROGRESS.md\nREADME.md\nREFERENCE.md\nSCRIPTS.md\nSHM_IPC_Implementation_Plan_FINAL_zhTW.html\nSHM_IPC_Implementation_Plan_FINAL_zhTW.md\nSKILLS.md\ndocs/PLAN.md\ndocs/development/README.md\ndocs/development/hosts-and-mcp.md\ndocs/framework/AGF-LICENSE.txt\ndocs/framework/README.md\ndocs/framework/observations.json\ndocs/learning/README.md\ndocs/learning/phase-0.md\nopencode.json\nreports/environment.json\nreports/workspace.json\nscripts/check_workspace.py\nscripts/dev.py\nscripts/framework.py\nscripts/ipc_pattern.py\nscripts/probe_environment.py\ntests/test_launchers.py\ntests/test_phase0_tools.py\n",
+    "stderr": ""
+  },
+  {
+    "test": "fresh_clone_plan",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      "-B",
+      "/home/user/src/shm_ipc/.agf/review/fixed-clone/scripts/framework.py",
+      "plan",
+      "--source",
+      "/home/user/src/ai-general-framework"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"command\": \"project\",\n  \"target\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone\",\n  \"source\": \"/home/user/src/ai-general-framework\",\n  \"mode\": \"install\",\n  \"hosts\": [\n    \"claude\",\n    \"codex\",\n    \"opencode\"\n  ],\n  \"applied\": false,\n  \"tools_mode\": \"shared\",\n  \"previous_tools_mode\": null,\n  \"refresh_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"review-change\",\n    \"trace-code\"\n  ],\n  \"available_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"read-research\",\n    \"review-change\",\n    \"review-sql\",\n    \"trace-code\"\n  ],\n  \"operations\": [\n    {\n      \"path\": \".agents/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/methods.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".agents/skills/review-change/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    },\n    {\n      \"path\": \".agf/managed/guides/delivery.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/delivery.md\",\n      \"sha256\": \"63909f19a509193bdeacf4c0870253dcf09d51e6bbcf87e21e87576f8cc55258\"\n    },\n    {\n      \"path\": \".agf/managed/guides/tools.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/tools.md\",\n      \"sha256\": \"ff021ff095a93039096bd7a7b2c399d410d221aabcc94eec781b612882cbeaa7\"\n    },\n    {\n      \"path\": \".agf/managed/guides/workflow.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/workflow.md\",\n      \"sha256\": \"14c6dbd5c5cf1dd50f5c07c7a55573791eedceaa8d59bfa6af644200a334f118\"\n    },\n    {\n      \"path\": \".agf/managed/guides/writing.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/writing.md\",\n      \"sha256\": \"80fd763d45a74bd5f849272559e69f088533fe4eb85fba1d501bf9a5760e56da\"\n    },\n    {\n      \"path\": \".agf/managed/project-rules.md\",\n      \"action\": \"create\",\n      \"source\": \"templates/project-rules.md\",\n      \"sha256\": \"c287c3ebba90e0778b3a120c882b1b6f4c040aa81bb1f6cda168cbaeb3281d0f\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/methods.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".claude/skills/review-change/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    }\n  ],\n  \"drift\": [],\n  \"conflicts\": [],\n  \"notices\": [\n    \"Preserved existing AGENTS.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\",\n    \"Preserved existing CLAUDE.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\"\n  ],\n  \"ready\": true,\n  \"scope\": \"Managed rules, skills and guides; shared references the source tools, copy includes a Python tools snapshot. No external dependencies, hooks, credentials or native settings are installed.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "test": "fresh_clone_install",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      "-B",
+      "/home/user/src/shm_ipc/.agf/review/fixed-clone/scripts/framework.py",
+      "install",
+      "--source",
+      "/home/user/src/ai-general-framework",
+      "--apply"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"command\": \"project\",\n  \"target\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone\",\n  \"source\": \"/home/user/src/ai-general-framework\",\n  \"mode\": \"install\",\n  \"hosts\": [\n    \"claude\",\n    \"codex\",\n    \"opencode\"\n  ],\n  \"applied\": true,\n  \"tools_mode\": \"shared\",\n  \"previous_tools_mode\": null,\n  \"refresh_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"review-change\",\n    \"trace-code\"\n  ],\n  \"available_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"read-research\",\n    \"review-change\",\n    \"review-sql\",\n    \"trace-code\"\n  ],\n  \"operations\": [\n    {\n      \"path\": \".agents/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/methods.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".agents/skills/review-change/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    },\n    {\n      \"path\": \".agf/managed/guides/delivery.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/delivery.md\",\n      \"sha256\": \"63909f19a509193bdeacf4c0870253dcf09d51e6bbcf87e21e87576f8cc55258\"\n    },\n    {\n      \"path\": \".agf/managed/guides/tools.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/tools.md\",\n      \"sha256\": \"ff021ff095a93039096bd7a7b2c399d410d221aabcc94eec781b612882cbeaa7\"\n    },\n    {\n      \"path\": \".agf/managed/guides/workflow.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/workflow.md\",\n      \"sha256\": \"14c6dbd5c5cf1dd50f5c07c7a55573791eedceaa8d59bfa6af644200a334f118\"\n    },\n    {\n      \"path\": \".agf/managed/guides/writing.md\",\n      \"action\": \"create\",\n      \"source\": \"docs/writing.md\",\n      \"sha256\": \"80fd763d45a74bd5f849272559e69f088533fe4eb85fba1d501bf9a5760e56da\"\n    },\n    {\n      \"path\": \".agf/managed/project-rules.md\",\n      \"action\": \"create\",\n      \"source\": \"templates/project-rules.md\",\n      \"sha256\": \"c287c3ebba90e0778b3a120c882b1b6f4c040aa81bb1f6cda168cbaeb3281d0f\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/methods.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".claude/skills/review-change/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/SKILL.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"create\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    }\n  ],\n  \"drift\": [],\n  \"conflicts\": [],\n  \"notices\": [\n    \"Preserved existing AGENTS.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\",\n    \"Preserved existing CLAUDE.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\"\n  ],\n  \"ready\": true,\n  \"scope\": \"Managed rules, skills and guides; shared references the source tools, copy includes a Python tools snapshot. No external dependencies, hooks, credentials or native settings are installed.\",\n  \"transaction\": \"e89babc73cc94a63b9f9e14fa55579df\",\n  \"manifest\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone/.agf/manifest.json\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "test": "fresh_clone_status",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      "-B",
+      "/home/user/src/shm_ipc/.agf/review/fixed-clone/scripts/framework.py",
+      "status",
+      "--source",
+      "/home/user/src/ai-general-framework"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"command\": \"project status\",\n  \"target\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone\",\n  \"installed\": true,\n  \"hosts\": [\n    \"claude\",\n    \"codex\",\n    \"opencode\"\n  ],\n  \"managed_files\": 23,\n  \"drift\": [],\n  \"clean\": true,\n  \"tools_mode\": \"shared\",\n  \"tools_available\": true,\n  \"ready\": true,\n  \"skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"review-change\",\n    \"trace-code\"\n  ],\n  \"source\": \"/home/user/src/ai-general-framework\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "test": "moved_source_plan_override",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      "-B",
+      "/home/user/src/shm_ipc/.agf/review/fixed-clone/scripts/framework.py",
+      "plan",
+      "--source",
+      "/home/user/src/ai-general-framework"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"command\": \"project\",\n  \"target\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone\",\n  \"source\": \"/home/user/src/ai-general-framework\",\n  \"mode\": \"update\",\n  \"hosts\": [\n    \"claude\",\n    \"codex\",\n    \"opencode\"\n  ],\n  \"applied\": false,\n  \"tools_mode\": \"shared\",\n  \"previous_tools_mode\": \"shared\",\n  \"refresh_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"review-change\",\n    \"trace-code\"\n  ],\n  \"available_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"read-research\",\n    \"review-change\",\n    \"review-sql\",\n    \"trace-code\"\n  ],\n  \"operations\": [\n    {\n      \"path\": \".agents/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/methods.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".agents/skills/review-change/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    },\n    {\n      \"path\": \".agf/managed/guides/delivery.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/delivery.md\",\n      \"sha256\": \"63909f19a509193bdeacf4c0870253dcf09d51e6bbcf87e21e87576f8cc55258\"\n    },\n    {\n      \"path\": \".agf/managed/guides/tools.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/tools.md\",\n      \"sha256\": \"ff021ff095a93039096bd7a7b2c399d410d221aabcc94eec781b612882cbeaa7\"\n    },\n    {\n      \"path\": \".agf/managed/guides/workflow.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/workflow.md\",\n      \"sha256\": \"14c6dbd5c5cf1dd50f5c07c7a55573791eedceaa8d59bfa6af644200a334f118\"\n    },\n    {\n      \"path\": \".agf/managed/guides/writing.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/writing.md\",\n      \"sha256\": \"80fd763d45a74bd5f849272559e69f088533fe4eb85fba1d501bf9a5760e56da\"\n    },\n    {\n      \"path\": \".agf/managed/project-rules.md\",\n      \"action\": \"keep\",\n      \"source\": \"templates/project-rules.md\",\n      \"sha256\": \"c287c3ebba90e0778b3a120c882b1b6f4c040aa81bb1f6cda168cbaeb3281d0f\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/methods.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".claude/skills/review-change/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    }\n  ],\n  \"drift\": [],\n  \"conflicts\": [],\n  \"notices\": [\n    \"Preserved existing AGENTS.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\",\n    \"Preserved existing CLAUDE.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\"\n  ],\n  \"ready\": true,\n  \"scope\": \"Managed rules, skills and guides; shared references the source tools, copy includes a Python tools snapshot. No external dependencies, hooks, credentials or native settings are installed.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "test": "moved_source_update_override",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      "-B",
+      "/home/user/src/shm_ipc/.agf/review/fixed-clone/scripts/framework.py",
+      "update",
+      "--source",
+      "/home/user/src/ai-general-framework",
+      "--apply"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"command\": \"project\",\n  \"target\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone\",\n  \"source\": \"/home/user/src/ai-general-framework\",\n  \"mode\": \"update\",\n  \"hosts\": [\n    \"claude\",\n    \"codex\",\n    \"opencode\"\n  ],\n  \"applied\": true,\n  \"tools_mode\": \"shared\",\n  \"previous_tools_mode\": \"shared\",\n  \"refresh_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"review-change\",\n    \"trace-code\"\n  ],\n  \"available_skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"read-research\",\n    \"review-change\",\n    \"review-sql\",\n    \"trace-code\"\n  ],\n  \"operations\": [\n    {\n      \"path\": \".agents/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".agents/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/methods.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".agents/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".agents/skills/review-change/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".agents/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    },\n    {\n      \"path\": \".agf/managed/guides/delivery.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/delivery.md\",\n      \"sha256\": \"63909f19a509193bdeacf4c0870253dcf09d51e6bbcf87e21e87576f8cc55258\"\n    },\n    {\n      \"path\": \".agf/managed/guides/tools.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/tools.md\",\n      \"sha256\": \"ff021ff095a93039096bd7a7b2c399d410d221aabcc94eec781b612882cbeaa7\"\n    },\n    {\n      \"path\": \".agf/managed/guides/workflow.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/workflow.md\",\n      \"sha256\": \"14c6dbd5c5cf1dd50f5c07c7a55573791eedceaa8d59bfa6af644200a334f118\"\n    },\n    {\n      \"path\": \".agf/managed/guides/writing.md\",\n      \"action\": \"keep\",\n      \"source\": \"docs/writing.md\",\n      \"sha256\": \"80fd763d45a74bd5f849272559e69f088533fe4eb85fba1d501bf9a5760e56da\"\n    },\n    {\n      \"path\": \".agf/managed/project-rules.md\",\n      \"action\": \"keep\",\n      \"source\": \"templates/project-rules.md\",\n      \"sha256\": \"c287c3ebba90e0778b3a120c882b1b6f4c040aa81bb1f6cda168cbaeb3281d0f\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/SKILL.md\",\n      \"sha256\": \"c85cff84f8e033d06ad94d506539c5920a403eeb993c1ce7d0a1e1ef16017045\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/infra.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/infra.md\",\n      \"sha256\": \"e241ea3d0fe1b65c0df8da5c8a248bb2852546d1a5c631aca341b0f2cb2b7862\"\n    },\n    {\n      \"path\": \".claude/skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/debug-root-cause/references/kernel-and-gdb.md\",\n      \"sha256\": \"1d7e4d37c3d0d1a6c234dce5a9a50ead3e6320b414442af85e21d6bd00d46856\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/SKILL.md\",\n      \"sha256\": \"a219cbe611794dde8e9eb69dba3d3d52236c05243f8194a3ae507052ff5035a2\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/methods.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/methods.md\",\n      \"sha256\": \"1c678c20fd5467f6d0bde33bc68a82f5e77cbb4d951211995eecae1b7a6cdfbf\"\n    },\n    {\n      \"path\": \".claude/skills/guide-learning/references/repo-and-tools.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/guide-learning/references/repo-and-tools.md\",\n      \"sha256\": \"7e096c97c28ba3bcbb0426e28ace1b55b0acfdacca7ab0a1d5ef110ea12f9b1e\"\n    },\n    {\n      \"path\": \".claude/skills/review-change/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/review-change/SKILL.md\",\n      \"sha256\": \"6ec41c24f59b49a1b628e0e11b99c851d902779d744b5191724a2a291fabfe50\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/SKILL.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/SKILL.md\",\n      \"sha256\": \"7597585689affa524495ce5d8a0aa828042a77d26fa83bb4312db7b85aa5feeb\"\n    },\n    {\n      \"path\": \".claude/skills/trace-code/references/trace-contract.md\",\n      \"action\": \"keep\",\n      \"source\": \"skills/trace-code/references/trace-contract.md\",\n      \"sha256\": \"7f530ae3faba5ddbb486aa2da1d809d632a2d64635ae0990db3f7d179e933f7a\"\n    }\n  ],\n  \"drift\": [],\n  \"conflicts\": [],\n  \"notices\": [\n    \"Preserved existing AGENTS.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\",\n    \"Preserved existing CLAUDE.md. Review .agf/managed/project-rules.md and add an appropriate reference manually if wanted; existing instructions are not rewritten.\"\n  ],\n  \"ready\": true,\n  \"scope\": \"Managed rules, skills and guides; shared references the source tools, copy includes a Python tools snapshot. No external dependencies, hooks, credentials or native settings are installed.\",\n  \"transaction\": \"509c322e4e964478b56311dab48ca55d\",\n  \"manifest\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone/.agf/manifest.json\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "test": "moved_source_status",
+    "command": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "\\\\wsl.localhost\\Ubuntu-26.04\\home\\user\\src\\shm_ipc\\scripts\\dev.py",
+      "python3",
+      "-B",
+      "/home/user/src/shm_ipc/.agf/review/fixed-clone/scripts/framework.py",
+      "status",
+      "--source",
+      "/home/user/src/ai-general-framework"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"command\": \"project status\",\n  \"target\": \"/home/user/src/shm_ipc/.agf/review/fixed-clone\",\n  \"installed\": true,\n  \"hosts\": [\n    \"claude\",\n    \"codex\",\n    \"opencode\"\n  ],\n  \"managed_files\": 23,\n  \"drift\": [],\n  \"clean\": true,\n  \"tools_mode\": \"shared\",\n  \"tools_available\": true,\n  \"ready\": true,\n  \"skills\": [\n    \"debug-root-cause\",\n    \"guide-learning\",\n    \"review-change\",\n    \"trace-code\"\n  ],\n  \"source\": \"/home/user/src/ai-general-framework\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "test": "reviewed_file_hash",
+    "path": "scripts/dev.py",
+    "sha256": "2a0ec74372d68d6f25de598c7b658c91e05f4ba6ba0c1ef63caf08f5e4c2aa52"
+  },
+  {
+    "test": "reviewed_file_hash",
+    "path": "scripts/framework.py",
+    "sha256": "020331adfe9be07d5e8d0a18a5d656663cd25363ec5107c7945d3a004a5d775d"
+  }
+]
