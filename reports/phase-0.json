@@ -1,0 +1,105 @@
+{
+  "phase": 0,
+  "status": "PASS",
+  "git_commit": "442fb442372d42f9010bc25a2aa9641b9c429455",
+  "recorded_at": "2026-11-13T11:34:25.529222+00:00",
+  "version_note": "git_commit identifies the implementation tested; phase-0 tags the later evidence commit to avoid a self-referential report hash.",
+  "commands": [
+    {
+      "cmd": "python3 scripts/probe_environment.py",
+      "argv": [
+        "python3",
+        "scripts/probe_environment.py"
+      ],
+      "exit": 0,
+      "summary": "PASS Phase 0 environment preflight",
+      "output": "reports/phase-0/environment.txt"
+    },
+    {
+      "cmd": "python3 scripts/ipc_pattern.py --selftest",
+      "argv": [
+        "python3",
+        "scripts/ipc_pattern.py",
+        "--selftest"
+      ],
+      "exit": 0,
+      "summary": "PASS golden_vectors=5 histogram_buckets=496 spin_vectors=64",
+      "output": "reports/phase-0/reference-vectors.txt"
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "summary": "Ran 11 tests in 0.119s; OK",
+      "output": "reports/phase-0/unittest.txt"
+    },
+    {
+      "cmd": "python3 -B scripts/framework.py status",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/framework.py",
+        "status"
+      ],
+      "exit": 0,
+      "summary": "installed=True, clean=True, tools_available=True, ready=True",
+      "output": "reports/phase-0/framework-status.txt"
+    },
+    {
+      "cmd": "python3 -B scripts/check_workspace.py",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/check_workspace.py"
+      ],
+      "exit": 0,
+      "summary": "{\"status\": \"PASS\", \"checks\": 50, \"failed\": [], \"skipped\": [], \"report\": \"reports/workspace.json\"}",
+      "output": "reports/phase-0/workspace.txt"
+    }
+  ],
+  "tests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": []
+  },
+  "known_limitations": [
+    "No IPC engine or per-language memfd/atomic/futex capability probes have been implemented or run.",
+    "No benchmarks, loom or GenMC model checks have run.",
+    "matplotlib and GenMC are optional and absent; no packages were installed.",
+    "Skill file configuration is verified; native loading in a new Codex/Claude Code/OpenCode session is unverified.",
+    "No additional external MCP server was configured or connected.",
+    "Learner outcomes and matched token/time improvements are unmeasured."
+  ],
+  "deviations": [],
+  "additional_validation": {
+    "windows_launcher_tests": {
+      "passed": 3,
+      "exit": 0,
+      "report": "reports/windows-launchers.json"
+    },
+    "host_and_fresh_clone_regression": "reports/tooling.json",
+    "framework_read_only_source": "reports/framework-source-check.json",
+    "skill_structure": {
+      "skills": [
+        "guide-learning",
+        "trace-code",
+        "debug-root-cause",
+        "review-change"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "command_pattern": "python3 -B /mnt/c/Users/user/.codex/skills/.system/skill-creator/scripts/quick_validate.py .agents/skills/<skill>",
+      "output_per_skill": "Skill is valid!",
+      "scope": "Skill frontmatter, naming and scaffold validation; not native host discovery or behavioral benefit"
+    }
+  }
+}

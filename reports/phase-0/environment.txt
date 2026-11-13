@@ -1,0 +1,23 @@
+PASS Phase 0 environment preflight
+PASS required linux: Linux
+PASS required architecture: x86_64
+PASS required byte_order: little
+PASS required page_size: 4096
+PASS required usable_cpus: 16
+PASS required available_memory: 6427840512
+PASS required repo_linux_filesystem: {'path': '/home/user/src/shm_ipc', 'mount': {'mountpoint': '/', 'filesystem': 'ext4', 'source': '/dev/sdd'}}
+PASS required gcc: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+PASS required g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+PASS required cmake: cmake version 4.2.3
+PASS required rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+PASS required cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+PASS required python3: 3.14.4
+PASS optional clang: Ubuntu clang version 21.1.8 (6ubuntu1)
+PASS optional ninja: 1.13.2
+PASS optional gdb: GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1
+PASS optional strace: strace -- version 6.19
+PASS optional libfuzzer: minimal target linked successfully
+SKIPPED optional matplotlib: module not found
+SKIPPED optional genmc: Phase 12 compatibility is not checked in Phase 0
+Report: /home/user/src/shm_ipc/reports/environment.json
+NOT_RUN engine capability probes, IPC tests, and benchmarks

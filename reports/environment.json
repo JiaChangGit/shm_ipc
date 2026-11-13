@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-11-13T11:28:31.993406+00:00",
+  "generated_at_utc": "2026-11-13T11:34:26.182908+00:00",
   "status": "PASS",
   "failed_requirements": [],
   "scope": "Phase 0 environment preflight; not engine capability verification",
@@ -51,7 +51,7 @@
       "id": "available_memory",
       "required": true,
       "status": "PASS",
-      "actual": 6434607104,
+      "actual": 6427840512,
       "expected": ">= 2147483648 bytes"
     },
     {
@@ -324,9 +324,9 @@
         "argv": [
           "/usr/bin/clang",
           "-fsanitize=fuzzer",
-          "/tmp/shm-ipc-fuzzer-probe-co75488t/probe.c",
+          "/tmp/shm-ipc-fuzzer-probe-95pg6y4v/probe.c",
           "-o",
-          "/tmp/shm-ipc-fuzzer-probe-co75488t/probe"
+          "/tmp/shm-ipc-fuzzer-probe-95pg6y4v/probe"
         ],
         "exit_code": 0,
         "stdout": "",

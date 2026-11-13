@@ -1,0 +1,23 @@
+{
+  "command": "project status",
+  "target": "/home/user/src/shm_ipc",
+  "installed": true,
+  "hosts": [
+    "claude",
+    "codex",
+    "opencode"
+  ],
+  "managed_files": 23,
+  "drift": [],
+  "clean": true,
+  "tools_mode": "shared",
+  "tools_available": true,
+  "ready": true,
+  "skills": [
+    "debug-root-cause",
+    "guide-learning",
+    "review-change",
+    "trace-code"
+  ],
+  "source": "/home/user/src/ai-general-framework"
+}

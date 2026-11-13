@@ -1,0 +1,16 @@
+test_explicit_source_replaces_stale_manifest_source (test_launchers.LauncherTests.test_explicit_source_replaces_stale_manifest_source) ... ok
+test_launch_keeps_arguments_literal_and_exit_status (test_launchers.LauncherTests.test_launch_keeps_arguments_literal_and_exit_status) ... ok
+test_wsl_checkout_and_windows_drive_are_distinct (test_launchers.LauncherTests.test_wsl_checkout_and_windows_drive_are_distinct) ... ok
+test_memory_is_available_not_total (test_phase0_tools.EnvironmentParsingTests.test_memory_is_available_not_total) ... ok
+test_missing_required_and_optional_tools_have_distinct_status (test_phase0_tools.EnvironmentParsingTests.test_missing_required_and_optional_tools_have_distinct_status) ... ok
+test_nested_windows_mount_cannot_pass_as_linux_root (test_phase0_tools.EnvironmentParsingTests.test_nested_windows_mount_cannot_pass_as_linux_root) ... ok
+test_old_and_nightly_rust_do_not_satisfy_stable_requirement (test_phase0_tools.EnvironmentParsingTests.test_old_and_nightly_rust_do_not_satisfy_stable_requirement) ... ok
+test_rust_fallback_preserves_rustup_proxy_name (test_phase0_tools.EnvironmentParsingTests.test_rust_fallback_preserves_rustup_proxy_name) ... ok
+test_unknown_mount_is_not_assumed_native (test_phase0_tools.EnvironmentParsingTests.test_unknown_mount_is_not_assumed_native) ... ok
+test_invalid_reference_inputs_are_rejected (test_phase0_tools.ReferenceBoundaryTests.test_invalid_reference_inputs_are_rejected) ... ok
+test_sequence_and_timestamp_are_little_endian (test_phase0_tools.ReferenceBoundaryTests.test_sequence_and_timestamp_are_little_endian) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.119s
+
+OK

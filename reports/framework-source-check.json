@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-11-13T11:35:25.423712+00:00",
+  "source": "../ai-general-framework",
+  "scope": "Content hashes outside .git and Git worktree status; snapshots taken after initial framework installation and at final verification",
+  "files_compared": 286,
+  "added": [],
+  "removed": [],
+  "changed": [],
+  "git_worktree_status_unchanged": true,
+  "content_manifest_sha256": "1f1db12ab631ffb8c746696dfca22c2503e3b0670564a6bc4f529b86804748ec",
+  "limits": "Does not compare .git internals or claim an OS-enforced read-only mount."
+}

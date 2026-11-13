@@ -2,7 +2,7 @@
 
 這個專案從 Linux user space 的跨程序通訊出發，研究有界 SPSC ring、記憶體順序、futex 等待與行程生命週期。C11、C++20、Rust 各自實作同一份協定，再以共同測試和量測方法比較。
 
-目前正在準備 Phase 0。資料傳輸核心尚未實作；完整設計與後續驗收見 [PLAN](docs/PLAN.md)，各階段狀態見 [PROGRESS](PROGRESS.md)。
+Phase 0 已通過：環境檢查、共用測試向量、開發入口與教學已就緒。資料傳輸核心尚未實作；完整設計與後續驗收見 [PLAN](docs/PLAN.md)，各階段狀態見 [PROGRESS](PROGRESS.md)，實際命令與結果見 [Phase 0 報告](reports/phase-0.json)。
 
 ## 從這裡開始
 

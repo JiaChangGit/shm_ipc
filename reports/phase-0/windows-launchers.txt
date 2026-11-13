@@ -1,0 +1,8 @@
+test_explicit_source_replaces_stale_manifest_source (test_launchers.LauncherTests.test_explicit_source_replaces_stale_manifest_source) ... ok
+test_launch_keeps_arguments_literal_and_exit_status (test_launchers.LauncherTests.test_launch_keeps_arguments_literal_and_exit_status) ... ok
+test_wsl_checkout_and_windows_drive_are_distinct (test_launchers.LauncherTests.test_wsl_checkout_and_windows_drive_are_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.360s
+
+OK
