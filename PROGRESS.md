@@ -3,7 +3,7 @@
 | Phase | 內容 | 狀態 | commit | 報告 |
 |---|---|---|---|---|
 | 0 | 環境與骨架 | PASS | 442fb44 | [phase-0.json](reports/phase-0.json) |
-| 1 | 等待協定模型 | NOT_STARTED | — | — |
+| 1 | 等待協定模型 | IN_PROGRESS | — | — |
 | 2 | C 核心 | NOT_STARTED | — | — |
 | 3 | C 等待與通知 | NOT_STARTED | — | — |
 | 4 | C Controller、worker、CLI | NOT_STARTED | — | — |

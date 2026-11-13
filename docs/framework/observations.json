@@ -69,6 +69,28 @@
       "limits": "The issue was in this project's wrapper; the read-only framework was not changed."
     },
     {
+      "id": "F008",
+      "areas": ["debugging", "tool_reliability"],
+      "situation": "Independent Phase 1 review used a custom EOS case outside the reference matrix",
+      "observation": "The model found incomplete delivery, but the CLI initially treated a missing expected result as successful validation.",
+      "action": "Require an actual PASS when no expectation exists; known negative cases and --expect FAIL use an explicit result match. Preserve a regression that checks both forms.",
+      "evidence": ["model/check.py", "tests/test_model.py", "reports/phase-1.json"],
+      "status": "regression_verified",
+      "proposal": "Review result aggregation separately from the underlying algorithm. Include an unlisted failing input when testing a validation tool's exit status.",
+      "limits": "This was a project CLI defect, not a demonstrated defect in the shared framework."
+    },
+    {
+      "id": "F009",
+      "areas": ["cross_host_handoff", "context_reuse"],
+      "situation": "Resume the project for Phase 1",
+      "observation": "The Codex host catalog exposed all four project skill names and their local paths; guide-learning was explicitly read for the teaching task.",
+      "action": "Record catalog discovery and actual instruction reads separately from skill selection quality or learner outcomes.",
+      "evidence": ["docs/development/hosts-and-mcp.md", "SKILLS.md"],
+      "status": "codex_catalog_observed",
+      "proposal": "Keep native discovery evidence distinct from file installation and from claims about improved work quality.",
+      "limits": "Does not establish automatic invocation of every skill, Claude Code/OpenCode loading, learner benefit or token savings."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",

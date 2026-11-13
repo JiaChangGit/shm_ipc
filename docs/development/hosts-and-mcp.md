@@ -67,7 +67,7 @@ Phase 0 的工作是讀寫專案檔案、執行本機 Python 與蒐集工具版�
 
 | 項目 | 觀察與限制 |
 |---|---|
-| Windows Codex CLI | `codex.exe --version` 回報 `codex-cli 0.167.0-alpha.4.1`；不代表本專案技能已由新工作階段載入 |
+| Codex | Windows CLI 回報 `codex-cli 0.167.0-alpha.4.1`。Phase 1 的宿主技能清單已列出本專案四個技能，本輪也實際讀取 `guide-learning/SKILL.md`；其他技能的自動選用與跨宿主行為仍未驗收 |
 | WSL Claude Code | `which claude` 回傳 1；目前非互動 WSL PATH 未找到執行檔，未驗證宿主載入 |
 | WSL OpenCode | `which opencode` 回傳 1；目前非互動 WSL PATH 未找到執行檔，未驗證宿主載入 |
 | 共用設定 | JSON／TOML 的語法驗證由本機解析器檢查；沒有將語法通過寫成宿主行為驗收 |
