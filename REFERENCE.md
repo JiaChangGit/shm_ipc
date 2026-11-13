@@ -7,6 +7,7 @@
 - [Phase 0 帶讀](docs/learning/phase-0.md)：環境探測與共用測試向量的程式解說。
 - [等待協定模型](model/README.md)：狀態、SC／TSO 與反例的使用方式；模型結果不代替後續語言實作的驗證。
 - [環境報告](reports/environment.json)、[Phase 0 報告](reports/phase-0.json)：實際命令與當時結果；硬體、工具或程式改變後需重跑。
+- [Phase 1 報告](reports/phase-1.json)、[模型完整結果](reports/phase-1-model.json)：各組參數的狀態數、預期比對、反例與最後狀態。
 
 ## 原始資料
 

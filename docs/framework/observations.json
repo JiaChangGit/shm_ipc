@@ -91,6 +91,17 @@
       "limits": "Does not establish automatic invocation of every skill, Claude Code/OpenCode loading, learner benefit or token savings."
     },
     {
+      "id": "F010",
+      "areas": ["tool_reliability", "context_reuse", "time_cost", "token_cost"],
+      "situation": "Capture the Phase 1 model gate, regression tests and reference vectors",
+      "observation": "The existing shared-framework run helper saved complete raw output and exit metadata while returning bounded summaries. The model gate summary was truncated, but its 19342 raw stdout bytes were captured completely.",
+      "action": "Reuse run --output-dir instead of adding another output-capture wrapper; inspect capture_complete and the model JSON before accepting the gate.",
+      "evidence": ["reports/phase-1/gate/result.json", "reports/phase-1/gate/stdout.bin", "reports/phase-1.json"],
+      "status": "verified_locally",
+      "proposal": "Keep summary truncation separate from capture truncation, and preserve raw command output without rerunning only to recover diagnostics.",
+      "limits": "This confirms helper behavior for these commands; no matched token or elapsed-time savings have been measured."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",

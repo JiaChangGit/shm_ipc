@@ -1,0 +1,67 @@
+{
+  "phase": 1,
+  "status": "PASS",
+  "git_commit": "31d9f36d70f11250d07c93f1862da2e2abb05ca8",
+  "recorded_at": "2026-11-13T11:49:25.296624+00:00",
+  "version_note": "git_commit identifies the tested implementation; phase-1 tags the later evidence commit",
+  "commands": [
+    {
+      "cmd": "python3 -B model/check.py --all --output reports/phase-1-model.json",
+      "exit": 0,
+      "summary": "25/25 model expectations matched",
+      "evidence": "reports/phase-1/gate/result.json",
+      "duration_seconds": 0.652,
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "exit": 0,
+      "summary": "22 tests passed",
+      "evidence": "reports/phase-1/unittest/result.json",
+      "duration_seconds": 0.652,
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B scripts/ipc_pattern.py --selftest",
+      "exit": 0,
+      "summary": "PASS golden_vectors=5 histogram_buckets=496 spin_vectors=64",
+      "evidence": "reports/phase-1/reference-vectors/result.json",
+      "duration_seconds": 0.043,
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B scripts/check_workspace.py",
+      "exit": 0,
+      "summary": "61 local syntax/link/skill-copy checks passed",
+      "evidence": "reports/workspace.json"
+    }
+  ],
+  "tests": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": []
+  },
+  "model_cases": {
+    "total": 25,
+    "positive_exhaustive_pass": 12,
+    "negative_counterexamples": 13,
+    "matched": 25,
+    "maximum_positive_states": 10964,
+    "details": "reports/phase-1-model.json"
+  },
+  "known_limitations": [
+    "Only the specified bounded SC/FIFO-TSO cases are exhaustive; no universal or scheduler-fairness/livelock proof.",
+    "No real Linux futex, memfd, process lifecycle, payload bytes, crash or syscall-failure behavior is executed.",
+    "Consumer releases each message; deferred batch behavior is not exhaustively modeled.",
+    "DFS counterexamples are valid paths but are not necessarily shortest paths.",
+    "This does not validate C11/C++20/Rust language memory models or their future implementations.",
+    "Native skill discovery was observed in this Codex catalog; Claude Code/OpenCode loading and token/learner benefits remain unverified."
+  ],
+  "deviations": [],
+  "additional_validation": {
+    "read_only_framework": "reports/phase-1/framework-source-check.json",
+    "counterexample_replay_and_negative_controls": "tests/test_model.py",
+    "evidence_capture": "Shared framework run helper; summaries may be truncated, raw stdout/stderr are complete",
+    "workspace": "reports/workspace.json"
+  }
+}

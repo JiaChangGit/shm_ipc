@@ -13,6 +13,8 @@ python3 -B model/check.py --all --output reports/phase-1-model.json
 
 `--all` 執行 25 組案例：`always`、`cond_seqcst` 各在 SC／TSO 下窮舉三組 `(capacity, M, B)`，再對四種錯誤變體各跑三組參數，最後檢查 `no_autoflush` 的 `(1, 2, 2)`。案例依次執行；沒有抽樣或隨機排程。
 
+本階段的[驗收報告](../reports/phase-1.json)與[完整模型結果](../reports/phase-1-model.json)保留實際參數、狀態數和反例。修改模型後需重跑，舊報告不代表新版本已通過。
+
 查看單一反例：
 
 ```bash

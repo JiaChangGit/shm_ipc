@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-13T11:35:25.938632+00:00",
+  "recorded_at": "2026-11-13T11:50:03.233890+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -148,6 +148,18 @@
       "status": "PASS"
     },
     {
+      "path": "docs/learning/phase-1.md",
+      "status": "PASS"
+    },
+    {
+      "path": "model/README.md",
+      "status": "PASS"
+    },
+    {
+      "path": "model/check.py",
+      "status": "PASS"
+    },
+    {
       "path": "opencode.json",
       "status": "PASS"
     },
@@ -161,6 +173,30 @@
     },
     {
       "path": "reports/phase-0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-1/framework-source-check.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-1/gate/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-1/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-1/unittest/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-1-model.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-1.json",
       "status": "PASS"
     },
     {
@@ -197,6 +233,10 @@
     },
     {
       "path": "tests/test_launchers.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_model.py",
       "status": "PASS"
     },
     {
