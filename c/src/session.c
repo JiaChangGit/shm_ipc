@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -87,8 +88,11 @@ void ipc_session_set_state(ipc_session *session, uint32_t state)
     if (session != NULL && session->base != NULL) {
         ipc_header *header = session->base;
         atomic_store_explicit(&header->lifecycle_state, state, memory_order_release);
+        (void)atomic_fetch_add_explicit(&header->not_empty_epoch, 1U, memory_order_release);
+        (void)atomic_fetch_add_explicit(&header->not_full_epoch, 1U, memory_order_release);
+        (void)ipc_sys_futex_wake(&header->not_empty_epoch, INT_MAX);
+        (void)ipc_sys_futex_wake(&header->not_full_epoch, INT_MAX);
     }
-    /* Phase 2 不通知；Phase 3 才補上兩個方向的 epoch 與 wake。 */
 }
 
 int ipc_session_abort(ipc_session *session, uint32_t reason)

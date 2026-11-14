@@ -3,6 +3,7 @@
 
 #include <poll.h>
 #include <sched.h>
+#include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdatomic.h>
@@ -33,6 +34,8 @@ int ipc_sys_poll(struct pollfd *fds, nfds_t count, int timeout_ms);
 int ipc_sys_sched_getaffinity(pid_t pid, size_t size, cpu_set_t *set);
 int ipc_sys_sched_setaffinity(pid_t pid, size_t size, const cpu_set_t *set);
 int ipc_sys_sched_yield(void);
+int ipc_sys_kill(pid_t pid, int signal_number);
+int ipc_sys_sigaction(int signal_number, const struct sigaction *action, struct sigaction *previous);
 int ipc_sys_clock_gettime(clockid_t clock, struct timespec *time_value);
 int ipc_sys_clock_nanosleep(clockid_t clock, int flags, const struct timespec *request,
                             struct timespec *remaining);

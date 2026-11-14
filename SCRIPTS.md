@@ -9,9 +9,12 @@
 | 等待協定模型 Gate | `python3 model/check.py --all` | 正確變體通過；錯誤變體產生反例；全部符合預期才 exit 0 |
 | 保存模型結果 | `python3 model/check.py --all --output reports/phase-1-model.json` | 每個 case 的參數、實際結論、狀態數及反例 |
 | C 建置 | `python3 scripts/build_all.py --engine c --preset release,asan,tsan` | 三個獨立 build 目錄；平行度最多 4 |
-| C Release 單元測試 | `ctest --test-dir build/c/release --output-on-failure` | U1–U10、U13、U14(poll)、U16 |
+| C Release 單元測試 | `ctest --test-dir build/c/release --output-on-failure` | U1–U17，加上 wait_edges、state_wait，共 19 項 |
 | C ASan／UBSan | `ctest --test-dir build/c/asan --output-on-failure` | 同一組測試，含記憶體與未定義行為檢查 |
-| C TSan | `ctest --test-dir build/c/tsan --output-on-failure -R '^U14$'` | poll 下雙執行緒，每輪 100 萬筆、copy 與 batch 8 |
+| C TSan | `ctest --test-dir build/c/tsan --output-on-failure -R '^U14$'` | 三模式各跑 copy 與 batch 8，每輪 100 萬筆；只驗單一程序雙執行緒 |
+| C 跨程序等待 | `build/c/release/ipc-unit U15` | ALWAYS／COND 各 20 萬筆；5 秒切片，要求 late_ready=0 |
+| C 等待邊界 | `build/c/release/ipc-wait-edges` | 控制 frame、signal、無資料喚醒、chaos 序列 |
+| C 狀態通知 | `build/c/release/ipc-state-wait` | DRAINING／STOPPING／ABORTED、雙 epoch 與 waiter 清除 |
 | C 竄改 Gate | `build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000` | attach 前／後交替竄改、合法 Status、buffer 邊界與有限步數 |
 | C 能力探測 | `build/c/release/ipc-c probe --json` | 必要能力全部為 true；waitv 為選配 |
 | 腳本回歸 | `python3 -B -m unittest discover -s tests -v` | 有關錯誤輸入與邊界行為的檢查 |

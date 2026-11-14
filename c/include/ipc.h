@@ -59,7 +59,26 @@ typedef struct ipc_config {
 typedef struct ipc_wait_opts {
     uint32_t spin_limit;
     uint32_t wait_slice_ms;
+    bool spin_auto;
+    int control_fd;
+    uint32_t pre_wait_sleep_ms;
+    bool chaos_enabled;
+    uint64_t chaos_seed;
 } ipc_wait_opts;
+
+typedef struct ipc_wait_stats {
+    uint64_t spins;
+    uint64_t flushes;
+    uint64_t futex_waits;
+    uint64_t futex_wakes;
+    uint64_t futex_eagain;
+    uint64_t futex_eintr;
+    uint64_t slice_timeouts;
+    uint64_t late_ready;
+    uint64_t op_timeouts;
+    uint32_t spin_limit_final;
+    bool woke_from_futex;
+} ipc_wait_stats;
 
 typedef struct ipc_session ipc_session;
 typedef struct ipc_endpoint ipc_endpoint;
@@ -72,12 +91,15 @@ int ipc_region_initialize(void *base, size_t size, const ipc_config *cfg,
 int ipc_session_create(const ipc_config *cfg, ipc_session **out);
 int ipc_session_memfd(const ipc_session *session);
 int ipc_session_get_generation(const ipc_session *session, uint8_t generation[16]);
-/* Phase 2 只發布 state；通知在 Phase 3 補齊。 */
 void ipc_session_set_state(ipc_session *session, uint32_t state);
 int ipc_session_abort(ipc_session *session, uint32_t reason);
 void ipc_session_destroy(ipc_session *session);
 
-/* fd 由呼叫端持有；endpoint 只擁有自己建立的 mapping。opts 可為 NULL。 */
+/* fd 由呼叫端持有；endpoint 只擁有自己建立的 mapping。
+ * opts 為 NULL 時採 spin=0、slice=50ms、control_fd=-1。
+ * 自訂 opts 的 control_fd=-1 表示不監看；非負值借用一個控制 socket。
+ * wait_slice_ms=0 使用預設 50ms；啟用 control fd 時每次等待切片最多 50ms。
+ */
 int ipc_endpoint_open_fd(int memfd, const uint8_t generation[16], ipc_role role,
                          const ipc_wait_opts *opts, ipc_endpoint **out);
 int ipc_endpoint_open_mem(void *base, size_t size, const uint8_t generation[16], ipc_role role,
@@ -102,6 +124,18 @@ void ipc_recv_unpeek(ipc_endpoint *endpoint);
 int ipc_try_send(ipc_endpoint *endpoint, const void *data, uint32_t len);
 int ipc_try_recv(ipc_endpoint *endpoint, void *buffer, uint32_t capacity, uint32_t *len);
 
-/* 阻塞、deadline 與通知介面於 Phase 3 實作，此階段不提供 stub。 */
+/* deadline_ns 為 CLOCK_MONOTONIC 絕對時間；等待前會發布 staged/deferred。
+ * wait_* 的 OK 表示可再嘗試資料介面，EOS/ABORT/協定錯誤由該次操作回報。
+ */
+int ipc_wait_writable(ipc_endpoint *endpoint, uint64_t deadline_ns);
+int ipc_wait_readable(ipc_endpoint *endpoint, uint64_t deadline_ns);
+int ipc_send_until(ipc_endpoint *endpoint, const void *data, uint32_t len, uint64_t deadline_ns);
+int ipc_recv_until(ipc_endpoint *endpoint, void *buffer, uint32_t capacity,
+                    uint32_t *len, uint64_t deadline_ns);
+
+/* Endpoint 僅由一條執行緒操作；讀取統計也須在同一 owner 或停止操作後進行。 */
+int ipc_endpoint_get_wait_stats(const ipc_endpoint *endpoint, ipc_wait_stats *out);
+/* 成功 peek 後消耗此標記，避免下一筆 fast-path 樣本被誤算為 futex 返回樣本。 */
+bool ipc_endpoint_take_wait_wake(ipc_endpoint *endpoint);
 
 #endif

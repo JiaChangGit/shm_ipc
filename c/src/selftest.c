@@ -133,6 +133,49 @@ static bool legal_status(int status)
     return status >= IPC_OK && status <= IPC_PEER_LOST;
 }
 
+int ipc_selftest_spin(void)
+{
+    /* 由已驗證的 Python --spin-vectors 取得，避免用同一個 C 公式算預期值。 */
+    static const uint32_t first_after[] = {128, 64, 32, 16};
+    static const uint32_t growth_after[] = {8208, 10160, 12624, 15472, 16384, 16384};
+    static const uint32_t growth_k[] = {16384, 8000, 10000, 12000, 15000, 16384};
+    static const uint32_t decline_after[] = {8192, 4096, 2048, 1024, 512, 256, 128, 64, 32, 16};
+    ipc_spin_state spin;
+    ipc_spin_init(&spin);
+    if (spin.limit != 256U || spin.waits != 0) {
+        fprintf(stderr, "FAIL spin initial state\n");
+        return 1;
+    }
+    for (uint32_t i = 0; i < 64U; ++i) {
+        const uint32_t before = spin.limit;
+        const uint32_t expected_limit = (i + 1U) % 32U == 0 ? 16384U : before;
+        const uint32_t limit = ipc_spin_limit(&spin);
+        bool satisfied = false;
+        uint32_t k = 0;
+        uint32_t expected_after = 16;
+        if (i < 4U) {
+            expected_after = first_after[i];
+        } else if (i >= 31U && i <= 36U) {
+            satisfied = true;
+            k = growth_k[i - 31U];
+            expected_after = growth_after[i - 31U];
+        } else if (i >= 37U && i <= 46U) {
+            expected_after = decline_after[i - 37U];
+        } else if (i == 63U) {
+            satisfied = true;
+        }
+        ipc_spin_feedback(&spin, satisfied, k);
+        if (limit != expected_limit || spin.waits != (uint64_t)i + 1U || spin.limit != expected_after) {
+            fprintf(stderr, "FAIL spin vector wait=%" PRIu32 " limit=%" PRIu32
+                    " expected_limit=%" PRIu32 " after=%" PRIu32 " expected_after=%" PRIu32 "\n",
+                    i + 1U, limit, expected_limit, spin.limit, expected_after);
+            return 1;
+        }
+    }
+    printf("PASS spin_vectors=64 probe_waits=32,64 final_limit=%" PRIu32 "\n", spin.limit);
+    return 0;
+}
+
 static void mutate(uint8_t *image, size_t size, uint64_t *random_state)
 {
     *random_state = mix(*random_state);

@@ -4,12 +4,16 @@
 #include "selftest.h"
 
 #include <fcntl.h>
+#include <errno.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/wait.h>
 
 typedef struct fixture {
     void *memory;
@@ -21,6 +25,7 @@ typedef struct fixture {
 } fixture;
 
 static const uint8_t generation[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+static uint64_t monotonic_ns(void);
 
 static void fixture_close(fixture *f)
 {
@@ -28,6 +33,21 @@ static void fixture_close(fixture *f)
     ipc_endpoint_close(f->producer);
     free(f->memory);
     memset(f, 0, sizeof(*f));
+}
+
+static int fixture_attach(fixture *f, uint32_t mode, const ipc_wait_opts *options)
+{
+    f->config.notify_mode = mode;
+    ((ipc_header *)f->memory)->notify_mode = mode;
+    if (ipc_endpoint_open_mem(f->memory, f->size, generation, IPC_ROLE_PRODUCER,
+                              options, &f->producer) != IPC_OK
+        || ipc_endpoint_open_mem(f->memory, f->size, generation, IPC_ROLE_CONSUMER,
+                                 options, &f->consumer) != IPC_OK) {
+        return 1;
+    }
+    atomic_store_explicit(&((ipc_header *)f->memory)->lifecycle_state, IPC_STATE_RUNNING,
+                          memory_order_release);
+    return 0;
 }
 
 static int fixture_open(fixture *f, uint32_t capacity, uint64_t initial_position, bool attach)
@@ -42,14 +62,7 @@ static int fixture_open(fixture *f, uint32_t capacity, uint64_t initial_position
         return 1;
     }
     if (attach) {
-        if (ipc_endpoint_open_mem(f->memory, f->size, generation, IPC_ROLE_PRODUCER,
-                                  NULL, &f->producer) != IPC_OK
-            || ipc_endpoint_open_mem(f->memory, f->size, generation, IPC_ROLE_CONSUMER,
-                                     NULL, &f->consumer) != IPC_OK) {
-            return 1;
-        }
-        atomic_store_explicit(&((ipc_header *)f->memory)->lifecycle_state, IPC_STATE_RUNNING,
-                              memory_order_release);
+        return fixture_attach(f, IPC_NOTIFY_POLL, NULL);
     }
     return 0;
 }
@@ -322,6 +335,7 @@ static int unit_leases(void)
     STATUS(ipc_send_claim(f.producer, &write_pointer), IPC_OK);
     STATUS(ipc_send_claim(f.producer, &same_write), IPC_INVALID_STATE);
     STATUS(ipc_send_flush(f.producer), IPC_INVALID_STATE);
+    STATUS(ipc_wait_writable(f.producer, UINT64_MAX), IPC_INVALID_STATE);
     ipc_send_cancel(f.producer);
     STATUS(ipc_send_claim(f.producer, &same_write), IPC_OK);
     CHECK(write_pointer == same_write);
@@ -330,6 +344,7 @@ static int unit_leases(void)
     STATUS(ipc_recv_peek(f.consumer, &read_pointer, &length), IPC_OK);
     STATUS(ipc_recv_peek(f.consumer, &same_read, &length), IPC_INVALID_STATE);
     STATUS(ipc_recv_flush(f.consumer), IPC_INVALID_STATE);
+    STATUS(ipc_wait_readable(f.consumer, UINT64_MAX), IPC_INVALID_STATE);
     ipc_recv_unpeek(f.consumer);
     STATUS(ipc_recv_peek(f.consumer, &same_read, &length), IPC_OK);
     CHECK(read_pointer == same_read && length == 8U);
@@ -482,6 +497,139 @@ cleanup:
     return failed;
 }
 
+static int unit_timeout(void)
+{
+    int failed = 0;
+    fixture f = {0};
+    const ipc_wait_opts options = {.spin_limit = 0, .wait_slice_ms = 50, .control_fd = -1};
+    for (uint32_t mode = IPC_NOTIFY_POLL; mode <= IPC_NOTIFY_COND; ++mode) {
+        uint64_t received = 0;
+        uint32_t length = 0;
+        ipc_wait_stats stats;
+        CHECK(fixture_open(&f, 2, 0, false) == 0);
+        CHECK(fixture_attach(&f, mode, &options) == 0);
+        const uint64_t started = monotonic_ns();
+        CHECK(started != 0);
+        STATUS(ipc_recv_until(f.consumer, &received, sizeof(received), &length,
+                              started + UINT64_C(200000000)), IPC_TIMEOUT);
+        const uint64_t finished = monotonic_ns();
+        CHECK(finished >= started);
+        const uint64_t elapsed = finished - started;
+        CHECK(elapsed >= UINT64_C(200000000) && elapsed <= UINT64_C(400000000));
+        CHECK(length == 0);
+        STATUS(ipc_endpoint_get_wait_stats(f.consumer, &stats), IPC_OK);
+        CHECK(stats.op_timeouts == 1 && stats.late_ready == 0);
+        CHECK(atomic_load_explicit(&((ipc_header *)f.memory)->not_empty_waiters,
+                                   memory_order_acquire) == 0);
+        CHECK(mode == IPC_NOTIFY_POLL ? stats.futex_waits == 0 : stats.futex_waits > 0);
+        printf("U11 mode=%" PRIu32 " elapsed_ns=%" PRIu64 " futex_waits=%" PRIu64 "\n",
+               mode, elapsed, stats.futex_waits);
+        fixture_close(&f);
+    }
+cleanup:
+    fixture_close(&f);
+    return failed;
+}
+
+typedef struct pair_transfer {
+    ipc_endpoint *endpoint;
+    uint64_t deadline;
+    uint64_t first;
+    bool sending;
+    int status;
+    uint32_t completed;
+} pair_transfer;
+
+static void *transfer_two(void *argument)
+{
+    pair_transfer *context = argument;
+    context->status = IPC_OK;
+    for (uint64_t i = 0; i < 2U; ++i) {
+        uint64_t value = context->first + i;
+        if (context->sending) {
+            context->status = ipc_send_until(context->endpoint, &value, sizeof(value),
+                                             context->deadline);
+        } else {
+            uint32_t length = 0;
+            context->status = ipc_recv_until(context->endpoint, &value, sizeof(value), &length,
+                                             context->deadline);
+            if (context->status == IPC_OK &&
+                (length != sizeof(value) || value != context->first + i)) {
+                context->status = IPC_PROTOCOL_ERROR;
+            }
+        }
+        if (context->status != IPC_OK) {
+            break;
+        }
+        context->completed += 1U;
+    }
+    return NULL;
+}
+
+static int unit_autoflush(void)
+{
+    int failed = 0;
+    fixture f = {0};
+    pthread_t helper;
+    bool helper_started = false;
+    pair_transfer context = {0};
+    const ipc_wait_opts options = {.wait_slice_ms = 50, .control_fd = -1};
+    for (uint32_t mode = IPC_NOTIFY_POLL; mode <= IPC_NOTIFY_COND; ++mode) {
+        CHECK(fixture_open(&f, 2, 0, false) == 0);
+        CHECK(fixture_attach(&f, mode, &options) == 0);
+        STATUS(stage_word(f.producer, 0), IPC_OK);
+        STATUS(stage_word(f.producer, 1), IPC_OK);
+        CHECK(atomic_load_explicit(&((ipc_header *)f.memory)->tail, memory_order_acquire) == 0);
+        context = (pair_transfer){.endpoint = f.consumer, .deadline = monotonic_ns() + UINT64_C(300000000),
+                                  .first = 0, .sending = false};
+        CHECK(pthread_create(&helper, NULL, transfer_two, &context) == 0);
+        helper_started = true;
+        STATUS(ipc_wait_writable(f.producer, context.deadline), IPC_OK);
+        CHECK(pthread_join(helper, NULL) == 0);
+        helper_started = false;
+        CHECK(context.status == IPC_OK && context.completed == 2U);
+        CHECK(f.producer->staged == 0);
+        CHECK(atomic_load_explicit(&((ipc_header *)f.memory)->tail, memory_order_acquire) == 2);
+        CHECK(atomic_load_explicit(&((ipc_header *)f.memory)->head, memory_order_acquire) == 2);
+        fixture_close(&f);
+
+        /* 對稱方向：Consumer 未釋放的格子必須在 wait_readable 前發布。 */
+        CHECK(fixture_open(&f, 2, 0, false) == 0);
+        CHECK(fixture_attach(&f, mode, &options) == 0);
+        for (uint64_t i = 0; i < 2U; ++i) {
+            const uint8_t *payload = NULL;
+            uint32_t length = 0;
+            STATUS(ipc_try_send(f.producer, &i, sizeof(i)), IPC_OK);
+            STATUS(ipc_recv_peek(f.consumer, &payload, &length), IPC_OK);
+            STATUS(ipc_recv_defer(f.consumer), IPC_OK);
+        }
+        CHECK(atomic_load_explicit(&((ipc_header *)f.memory)->head, memory_order_acquire) == 0);
+        context = (pair_transfer){.endpoint = f.producer, .deadline = monotonic_ns() + UINT64_C(300000000),
+                                  .first = 2, .sending = true};
+        CHECK(pthread_create(&helper, NULL, transfer_two, &context) == 0);
+        helper_started = true;
+        STATUS(ipc_wait_readable(f.consumer, context.deadline), IPC_OK);
+        CHECK(pthread_join(helper, NULL) == 0);
+        helper_started = false;
+        CHECK(context.status == IPC_OK && context.completed == 2U);
+        CHECK(f.consumer->deferred == 0);
+        for (uint64_t i = 2; i < 4U; ++i) {
+            uint64_t received = 0;
+            uint32_t length = 0;
+            STATUS(ipc_try_recv(f.consumer, &received, sizeof(received), &length), IPC_OK);
+            CHECK(length == sizeof(received) && received == i);
+        }
+        printf("U12 mode=%" PRIu32 " producer_and_consumer_autoflush=PASS\n", mode);
+        fixture_close(&f);
+    }
+cleanup:
+    if (helper_started) {
+        (void)pthread_join(helper, NULL);
+    }
+    fixture_close(&f);
+    return failed;
+}
+
 typedef struct threaded_context {
     ipc_endpoint *producer;
     ipc_endpoint *consumer;
@@ -491,6 +639,18 @@ typedef struct threaded_context {
     int status[2];
     uint64_t completed[2];
 } threaded_context;
+
+static void fail_threads(threaded_context *context)
+{
+    if (!atomic_exchange_explicit(&context->failed, true, memory_order_relaxed)) {
+        /* 僅供測試失敗清理：讓另一條仍在 futex 裡的執行緒立即離開。 */
+        atomic_store_explicit(context->producer->state, IPC_STATE_ABORTED, memory_order_release);
+        (void)atomic_fetch_add_explicit(context->producer->ne_epoch, 1, memory_order_release);
+        (void)atomic_fetch_add_explicit(context->producer->nf_epoch, 1, memory_order_release);
+        (void)ipc_sys_futex_wake(context->producer->ne_epoch, INT_MAX);
+        (void)ipc_sys_futex_wake(context->producer->nf_epoch, INT_MAX);
+    }
+}
 
 static uint64_t monotonic_ns(void)
 {
@@ -509,7 +669,7 @@ static bool stop_thread(threaded_context *context, uint64_t steps)
     if ((steps & UINT64_C(4095)) == 0) {
         const uint64_t now = monotonic_ns();
         if (now == 0 || now >= context->deadline) {
-            atomic_store_explicit(&context->failed, true, memory_order_relaxed);
+            fail_threads(context);
             return true;
         }
     }
@@ -539,11 +699,10 @@ static void *thread_producer(void *argument)
                 status = ipc_send_flush(context->producer);
             }
         } else if (status == IPC_WOULD_BLOCK) {
-            status = ipc_send_flush(context->producer);
-            __builtin_ia32_pause();
+            status = ipc_wait_writable(context->producer, context->deadline);
         }
         if (status != IPC_OK) {
-            atomic_store_explicit(&context->failed, true, memory_order_relaxed);
+            fail_threads(context);
             break;
         }
     }
@@ -586,11 +745,10 @@ static void *thread_consumer(void *argument)
                 }
             }
         } else if (status == IPC_WOULD_BLOCK) {
-            status = ipc_recv_flush(context->consumer);
-            __builtin_ia32_pause();
+            status = ipc_wait_readable(context->consumer, context->deadline);
         }
         if (status != IPC_OK) {
-            atomic_store_explicit(&context->failed, true, memory_order_relaxed);
+            fail_threads(context);
             break;
         }
     }
@@ -614,8 +772,14 @@ static int unit_threads(void)
     threaded_context context;
     memset(&context, 0, sizeof(context));
     atomic_init(&context.failed, false);
-    for (size_t run = 0; run < sizeof(batches) / sizeof(batches[0]); ++run) {
-        CHECK(fixture_open(&f, 64, 0, true) == 0);
+    for (uint32_t mode = IPC_NOTIFY_POLL; mode <= IPC_NOTIFY_COND; ++mode) {
+      for (size_t run = 0; run < sizeof(batches) / sizeof(batches[0]); ++run) {
+        ipc_wait_opts options = {.spin_limit = 64, .wait_slice_ms = 50,
+                                 .spin_auto = run != 0U, .control_fd = -1};
+        ipc_wait_stats producer_stats;
+        ipc_wait_stats consumer_stats;
+        CHECK(fixture_open(&f, 64, 0, false) == 0);
+        CHECK(fixture_attach(&f, mode, &options) == 0);
         context.producer = f.producer;
         context.consumer = f.consumer;
         const uint64_t now = monotonic_ns();
@@ -639,16 +803,29 @@ static int unit_threads(void)
             || context.status[0] != IPC_OK || context.status[1] != IPC_OK
             || context.completed[0] != UINT64_C(1000000)
             || context.completed[1] != UINT64_C(1000000)) {
-            fprintf(stderr, "FAIL U14 batch=%" PRIu32 " producer=%" PRIu64 "/%d consumer=%" PRIu64 "/%d\n",
-                    context.batch, context.completed[0], context.status[0],
+            fprintf(stderr, "FAIL U14 mode=%" PRIu32 " batch=%" PRIu32 " producer=%" PRIu64 "/%d consumer=%" PRIu64 "/%d\n",
+                    mode, context.batch, context.completed[0], context.status[0],
                     context.completed[1], context.status[1]);
             failed = 1;
             goto cleanup;
         }
+        STATUS(ipc_endpoint_get_wait_stats(f.producer, &producer_stats), IPC_OK);
+        STATUS(ipc_endpoint_get_wait_stats(f.consumer, &consumer_stats), IPC_OK);
+        if (mode == IPC_NOTIFY_POLL) {
+            CHECK(producer_stats.futex_waits == 0 && consumer_stats.futex_waits == 0);
+            CHECK(producer_stats.futex_wakes == 0 && consumer_stats.futex_wakes == 0);
+        }
+        printf("U14 mode=%" PRIu32 " batch=%" PRIu32 " count=1000000 futex_waits=%" PRIu64 "/%" PRIu64 "\n",
+               mode, context.batch, producer_stats.futex_waits, consumer_stats.futex_waits);
         fixture_close(&f);
+      }
     }
 cleanup:
-    atomic_store_explicit(&context.failed, true, memory_order_relaxed);
+    if (producer_started || consumer_started) {
+        fail_threads(&context);
+    } else {
+        atomic_store_explicit(&context.failed, true, memory_order_relaxed);
+    }
     if (producer_started) {
         (void)pthread_join(producer_thread, NULL);
     }
@@ -659,16 +836,160 @@ cleanup:
     return failed;
 }
 
+typedef struct fork_observation {
+    _Atomic uint64_t received;
+    _Atomic uint64_t late_ready;
+    _Atomic uint64_t futex_waits;
+    _Atomic uint64_t futex_eagain;
+    _Atomic uint64_t slice_timeouts;
+    _Atomic int status;
+} fork_observation;
+
+static int fork_consume(ipc_endpoint *consumer, fork_observation *observation, uint64_t deadline)
+{
+    uint64_t position = 0;
+    int status = IPC_OK;
+    ipc_wait_stats stats = {0};
+    while (position < UINT64_C(200000)) {
+        uint64_t received = UINT64_MAX;
+        uint32_t length = 0;
+        status = ipc_recv_until(consumer, &received, sizeof(received), &length, deadline);
+        if (status != IPC_OK) {
+            break;
+        }
+        if (length != sizeof(received) || received != position) {
+            status = IPC_PROTOCOL_ERROR;
+            break;
+        }
+        ++position;
+    }
+    if (ipc_endpoint_get_wait_stats(consumer, &stats) != IPC_OK) {
+        status = IPC_SYSTEM_ERROR;
+    }
+    atomic_store_explicit(&observation->received, position, memory_order_relaxed);
+    atomic_store_explicit(&observation->late_ready, stats.late_ready, memory_order_relaxed);
+    atomic_store_explicit(&observation->futex_waits, stats.futex_waits, memory_order_relaxed);
+    atomic_store_explicit(&observation->futex_eagain, stats.futex_eagain, memory_order_relaxed);
+    atomic_store_explicit(&observation->slice_timeouts, stats.slice_timeouts, memory_order_relaxed);
+    atomic_store_explicit(&observation->status, status, memory_order_release);
+    return status == IPC_OK && position == UINT64_C(200000) ? 0 : 1;
+}
+
+static int unit_fork(void)
+{
+    int failed = 0;
+    ipc_session *session = NULL;
+    ipc_endpoint *producer = NULL;
+    ipc_endpoint *consumer = NULL;
+    fork_observation *observation = MAP_FAILED;
+    pid_t child = -1;
+    int child_status = 0;
+    const ipc_wait_opts options = {.spin_limit = 0, .wait_slice_ms = 5000,
+                                   .control_fd = -1, .pre_wait_sleep_ms = 20};
+    const uint64_t started = monotonic_ns();
+    CHECK(started != 0);
+    /* 兩種模式共用一次 30 秒上限，保留 CTest 40 秒以前的 child 清理時間。 */
+    const uint64_t deadline = started + UINT64_C(30000000000);
+    for (uint32_t mode = IPC_NOTIFY_ALWAYS; mode <= IPC_NOTIFY_COND; ++mode) {
+        const ipc_config config = {2, 64, mode, 0, 0};
+        uint8_t session_generation[16];
+        ipc_wait_stats producer_stats;
+        observation = ipc_sys_mmap(NULL, IPC_HEADER_SIZE, PROT_READ | PROT_WRITE,
+                                   MAP_SHARED | MAP_ANONYMOUS | MAP_POPULATE, -1, 0);
+        CHECK(observation != MAP_FAILED);
+        atomic_init(&observation->received, 0);
+        atomic_init(&observation->late_ready, 0);
+        atomic_init(&observation->futex_waits, 0);
+        atomic_init(&observation->futex_eagain, 0);
+        atomic_init(&observation->slice_timeouts, 0);
+        atomic_init(&observation->status, IPC_INVALID_STATE);
+        STATUS(ipc_session_create(&config, &session), IPC_OK);
+        STATUS(ipc_session_get_generation(session, session_generation), IPC_OK);
+        STATUS(ipc_endpoint_open_fd(ipc_session_memfd(session), session_generation,
+                                    IPC_ROLE_PRODUCER, &options, &producer), IPC_OK);
+        STATUS(ipc_endpoint_open_fd(ipc_session_memfd(session), session_generation,
+                                    IPC_ROLE_CONSUMER, &options, &consumer), IPC_OK);
+        ipc_session_set_state(session, IPC_STATE_RUNNING);
+        CHECK(fflush(NULL) == 0);
+        child = ipc_sys_fork();
+        CHECK(child >= 0);
+        if (child == 0) {
+            int result;
+            ipc_endpoint_close(producer);
+            producer = NULL;
+            ipc_session_destroy(session);
+            session = NULL;
+            result = fork_consume(consumer, observation, deadline);
+            ipc_endpoint_close(consumer);
+            (void)ipc_sys_munmap(observation, IPC_HEADER_SIZE);
+            /* fork 前已 flush stdio；正常 exit 也讓 ASan 執行子程序清理檢查。 */
+            exit(result);
+        }
+        ipc_endpoint_close(consumer);
+        consumer = NULL;
+        for (uint64_t position = 0; position < UINT64_C(200000); ++position) {
+            STATUS(ipc_send_until(producer, &position, sizeof(position), deadline), IPC_OK);
+        }
+        for (;;) {
+            const pid_t waited = ipc_sys_wait4(child, &child_status, WNOHANG, NULL);
+            if (waited == child) {
+                child = -1;
+                break;
+            }
+            CHECK(waited == 0);
+            const uint64_t now = monotonic_ns();
+            CHECK(now != 0 && now < deadline);
+            (void)ipc_sys_sched_yield();
+        }
+        CHECK(WIFEXITED(child_status) && WEXITSTATUS(child_status) == 0);
+        CHECK(atomic_load_explicit(&observation->status, memory_order_acquire) == IPC_OK);
+        CHECK(atomic_load_explicit(&observation->received, memory_order_relaxed) == UINT64_C(200000));
+        STATUS(ipc_endpoint_get_wait_stats(producer, &producer_stats), IPC_OK);
+        const uint64_t consumer_late = atomic_load_explicit(&observation->late_ready, memory_order_relaxed);
+        CHECK(producer_stats.late_ready == 0 && consumer_late == 0);
+        printf("U15 mode=%" PRIu32 " count=200000 late_ready=%" PRIu64 "/%" PRIu64
+               " futex_waits=%" PRIu64 "/%" PRIu64 " eagain=%" PRIu64 "/%" PRIu64
+               " slice_timeouts=%" PRIu64 "/%" PRIu64 "\n",
+               mode, producer_stats.late_ready, consumer_late,
+               producer_stats.futex_waits, atomic_load_explicit(&observation->futex_waits, memory_order_relaxed),
+               producer_stats.futex_eagain, atomic_load_explicit(&observation->futex_eagain, memory_order_relaxed),
+               producer_stats.slice_timeouts, atomic_load_explicit(&observation->slice_timeouts, memory_order_relaxed));
+        ipc_endpoint_close(producer);
+        producer = NULL;
+        ipc_session_destroy(session);
+        session = NULL;
+        CHECK(ipc_sys_munmap(observation, IPC_HEADER_SIZE) == 0);
+        observation = MAP_FAILED;
+    }
+cleanup:
+    if (child > 0) {
+        if (session != NULL) {
+            (void)ipc_session_abort(session, 9);
+        }
+        (void)ipc_sys_kill(child, SIGKILL);
+        (void)ipc_sys_wait4(child, &child_status, 0, NULL);
+    }
+    ipc_endpoint_close(consumer);
+    ipc_endpoint_close(producer);
+    ipc_session_destroy(session);
+    if (observation != MAP_FAILED) {
+        (void)ipc_sys_munmap(observation, IPC_HEADER_SIZE);
+    }
+    return failed;
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; int (*run)(void); } tests[] = {
         {"U1", unit_layout}, {"U2", unit_attach}, {"U3", unit_role},
         {"U4", unit_full_empty}, {"U5", unit_wraparound}, {"U6", unit_arguments},
         {"U7", unit_leases}, {"U8", unit_states}, {"U9", unit_staging},
-        {"U10", unit_tamper}, {"U14", unit_threads}, {"U16", ipc_selftest_vectors}
+        {"U10", unit_tamper}, {"U11", unit_timeout}, {"U12", unit_autoflush},
+        {"U14", unit_threads}, {"U15", unit_fork}, {"U16", ipc_selftest_vectors},
+        {"U17", ipc_selftest_spin}
     };
     if (argc != 2) {
-        fprintf(stderr, "Usage: ipc-unit U1|U2|U3|U4|U5|U6|U7|U8|U9|U10|U13|U14|U16\n");
+        fprintf(stderr, "Usage: ipc-unit U1|U2|U3|U4|U5|U6|U7|U8|U9|U10|U11|U12|U13|U14|U15|U16|U17\n");
         return 2;
     }
     if (strcmp(argv[1], "U13") == 0) {

@@ -9,7 +9,8 @@
 | Phase 0 | [環境、共用測試向量與驗證紀錄](phase-0.md) | 工具版本與執行能力有何差別；如何確認三語言日後採用相同的資料與統計規則 |
 | Phase 1 | [等待協定的窮舉模型](phase-1.md) | 用交錯、FIFO store buffer 與實際反例解釋 lost wakeup、EOS 與等待前 flush；說明有限模型的保證邊界 |
 | Phase 2 | [C 共享記憶體核心](phase-2.md) | 從 ABI、資源歸屬與 lease 追到資料發布/釋放；解釋單讀快取、範圍檢查與 sanitizer 證據 |
-| Phase 3 之後 | 隨各階段的實作補上 | 以當時的程式、測試與反例說明，避免先把設計稿當成完成結果 |
+| Phase 3 | [等待、通知與 deadline](phase-3.md) | 解釋 epoch／recheck／futex 的握手、自動 flush、條件通知、時間切片、控制 fd 與測試證據 |
+| Phase 4 之後 | 隨各階段的實作補上 | 以當時的程式、測試與反例說明，避免先把設計稿當成完成結果 |
 
 專案的行為定義以 [PLAN.md](../PLAN.md) 為準，完成狀態看 [PROGRESS.md](../../PROGRESS.md)，實際執行證據放在 [reports/](../../reports/)。教材中的預期輸出只用來協助判讀；某次執行是否通過，仍需回到該次報告與命令結果。
 

@@ -200,6 +200,18 @@ int ipc_sys_sched_yield(void)
     return sched_yield();
 }
 
+int ipc_sys_kill(pid_t pid, int signal_number)
+{
+    count_call();
+    return kill(pid, signal_number);
+}
+
+int ipc_sys_sigaction(int signal_number, const struct sigaction *action, struct sigaction *previous)
+{
+    count_call();
+    return sigaction(signal_number, action, previous);
+}
+
 int ipc_sys_clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *request,
                             struct timespec *remaining)
 {

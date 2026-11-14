@@ -68,6 +68,23 @@ struct ipc_session {
     uint8_t generation[16];
 };
 
+typedef struct ipc_spin_state {
+    uint32_t limit;
+    uint64_t waits;
+} ipc_spin_state;
+
+typedef enum ipc_hook_point {
+    IPC_HOOK_BEFORE_SLOT_WRITE,
+    IPC_HOOK_BEFORE_TAIL_PUBLISH,
+    IPC_HOOK_AFTER_TAIL_PUBLISH,
+    IPC_HOOK_AFTER_WAKE,
+    IPC_HOOK_BEFORE_WAIT,
+    IPC_HOOK_BEFORE_SLOT_READ,
+    IPC_HOOK_BEFORE_HEAD_RELEASE,
+    IPC_HOOK_AFTER_HEAD_RELEASE,
+    IPC_HOOK_PRE_WAIT
+} ipc_hook_point;
+
 struct ipc_endpoint {
     struct ipc_region region;
     ipc_role role;
@@ -85,7 +102,19 @@ struct ipc_endpoint {
     _Atomic uint32_t *nf_epoch;
     _Atomic uint32_t *ne_waiters;
     _Atomic uint32_t *nf_waiters;
+    ipc_spin_state spin;
+    ipc_wait_stats wait_stats;
+    uint64_t chaos_state;
+    bool pre_wait_sleep_done;
 };
+
+void ipc_spin_init(ipc_spin_state *spin);
+void ipc_wait_initialize(ipc_endpoint *endpoint);
+uint32_t ipc_spin_limit(ipc_spin_state *spin);
+void ipc_spin_feedback(ipc_spin_state *spin, bool satisfied, uint32_t spins);
+void ipc_hook(ipc_endpoint *endpoint, ipc_hook_point point);
+int ipc_notify_not_empty(ipc_endpoint *endpoint);
+int ipc_notify_not_full(ipc_endpoint *endpoint);
 
 int ipc_region_open_fd(int fd, const uint8_t generation[16], struct ipc_region *out);
 int ipc_region_open_mem(void *base, size_t size, const uint8_t generation[16], struct ipc_region *out);

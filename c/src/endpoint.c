@@ -18,7 +18,7 @@ static int endpoint_open(bool from_fd, int fd, void *base, size_t size,
     *out = NULL;
     if (generation == NULL ||
         (role != IPC_ROLE_PRODUCER && role != IPC_ROLE_CONSUMER) ||
-        (from_fd && fd < 0)) {
+        (from_fd && fd < 0) || (opts != NULL && opts->control_fd < -1)) {
         return IPC_INVALID_ARGUMENT;
     }
 
@@ -38,7 +38,13 @@ static int endpoint_open(bool from_fd, int fd, void *base, size_t size,
 
     header = endpoint->region.base;
     endpoint->role = role;
-    endpoint->opts = opts != NULL ? *opts : (ipc_wait_opts){0, 50};
+    endpoint->opts = opts != NULL ? *opts : (ipc_wait_opts){
+        .spin_limit = 0, .wait_slice_ms = 50, .control_fd = -1
+    };
+    if (endpoint->opts.wait_slice_ms == 0) {
+        endpoint->opts.wait_slice_ms = 50;
+    }
+    ipc_wait_initialize(endpoint);
     endpoint->tail_local = endpoint->region.config.initial_position;
     endpoint->head_local = endpoint->region.config.initial_position;
     endpoint->head = &header->head;

@@ -12,17 +12,6 @@ static uint8_t *slot_address(const ipc_endpoint *endpoint, uint64_t position)
     return (uint8_t *)endpoint->region.base + (size_t)offset;
 }
 
-static void notify_not_empty(ipc_endpoint *endpoint)
-{
-    /* Phase 2 只處理資料發布；等待與通知在 Phase 3 接入。 */
-    (void)endpoint;
-}
-
-static void notify_not_full(ipc_endpoint *endpoint)
-{
-    (void)endpoint;
-}
-
 int ipc_send_claim(ipc_endpoint *endpoint, uint8_t **payload)
 {
     uint32_t state;
@@ -61,6 +50,7 @@ int ipc_send_claim(ipc_endpoint *endpoint, uint8_t **payload)
     }
 
     endpoint->claimed = true;
+    ipc_hook(endpoint, IPC_HOOK_BEFORE_SLOT_WRITE);
     *payload = slot_address(endpoint, position) + IPC_SLOT_HEADER_BYTES;
     return IPC_OK;
 }
@@ -106,6 +96,7 @@ int ipc_send_flush(ipc_endpoint *endpoint)
 
     /* 不檢查 state：STOPPING 後仍須發布已完成的 staged 訊息。 */
     published = endpoint->tail_local + (uint64_t)endpoint->staged;
+    ipc_hook(endpoint, IPC_HOOK_BEFORE_TAIL_PUBLISH);
     /* 以常數呼叫 atomic：GCC 會把執行期的 memory_order 提升為 seq_cst。 */
     if (endpoint->region.config.notify_mode == IPC_NOTIFY_COND) {
         atomic_store_explicit(endpoint->tail, published, memory_order_seq_cst);
@@ -114,8 +105,8 @@ int ipc_send_flush(ipc_endpoint *endpoint)
     }
     endpoint->tail_local = published;
     endpoint->staged = 0;
-    notify_not_empty(endpoint);
-    return IPC_OK;
+    ipc_hook(endpoint, IPC_HOOK_AFTER_TAIL_PUBLISH);
+    return ipc_notify_not_empty(endpoint);
 }
 
 int ipc_send_commit(ipc_endpoint *endpoint, uint32_t len)
@@ -174,6 +165,7 @@ int ipc_recv_peek(ipc_endpoint *endpoint, const uint8_t **payload, uint32_t *len
     }
 
     address = slot_address(endpoint, position);
+    ipc_hook(endpoint, IPC_HOOK_BEFORE_SLOT_READ);
     slot = (const volatile ipc_slot_header *)address;
     /* volatile 限制欄位只取一次；跨執行緒可見性仍由 tail 的 acquire 保護。 */
     sequence = slot->sequence;
@@ -218,6 +210,7 @@ int ipc_recv_flush(ipc_endpoint *endpoint)
     }
 
     released = endpoint->head_local + (uint64_t)endpoint->deferred;
+    ipc_hook(endpoint, IPC_HOOK_BEFORE_HEAD_RELEASE);
     if (endpoint->region.config.notify_mode == IPC_NOTIFY_COND) {
         atomic_store_explicit(endpoint->head, released, memory_order_seq_cst);
     } else {
@@ -225,8 +218,8 @@ int ipc_recv_flush(ipc_endpoint *endpoint)
     }
     endpoint->head_local = released;
     endpoint->deferred = 0;
-    notify_not_full(endpoint);
-    return IPC_OK;
+    ipc_hook(endpoint, IPC_HOOK_AFTER_HEAD_RELEASE);
+    return ipc_notify_not_full(endpoint);
 }
 
 int ipc_recv_release(ipc_endpoint *endpoint)

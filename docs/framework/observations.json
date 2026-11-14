@@ -151,6 +151,30 @@
       "limits": "Successful local capture alone does not guarantee that another checkout receives the evidence."
     },
     {
+      "id": "F015",
+      "recorded_on": "2026-11-14",
+      "areas": ["debugging", "tool_reliability", "teaching"],
+      "situation": "Review control-socket monitoring inside the Phase 3 wait loop",
+      "observation": "A preliminary peek-based check treated a zero-length SOCK_SEQPACKET record as EOF. The final implementation leaves all records untouched and uses HUP/RDHUP/error events to detect peer loss.",
+      "action": "Keep ordinary and zero-length records queued during timeout, then verify asynchronous close detection while a 5-second slice is configured.",
+      "evidence": ["c/src/wait.c", "c/tests/wait_edges.c", "reports/phase-3.json"],
+      "status": "native_regression_verified",
+      "proposal": "Choose a counterexample that distinguishes an event notification from the protocol conclusion drawn from it; do not equate readable or a zero-sized record with connection death.",
+      "limits": "Verified for the Linux control-socket interface used here; this is not a universal EOF rule for every file type."
+    },
+    {
+      "id": "F016",
+      "recorded_on": "2026-11-14",
+      "areas": ["debugging", "tool_reliability", "teaching"],
+      "situation": "Validate wait-loop progress beyond a successful transfer count",
+      "observation": "The gate combines long-slice process transfers, true signal interruptions, wake-without-data, state transitions and synthetic syscall failures. Each observation answers a different question.",
+      "action": "Record actual wait/EAGAIN/late-ready counters, keep the absolute deadline under signals, replay focused error cases and state the TSan process boundary explicitly.",
+      "evidence": ["c/tests/unit.c", "c/tests/wait_edges.c", "c/tests/state_wait.c", "reports/phase-3/review.json", "reports/phase-3.json"],
+      "status": "scoped_evidence_verified",
+      "proposal": "For concurrency work, pair each claimed property with a discriminating observation; increasing timeouts or counting successful messages alone is insufficient.",
+      "limits": "No arbitrary-scheduling or weak-memory proof, learner assessment, or matched token-cost improvement is implied."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",
