@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.654,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "",
+  "stdout_bytes": 0,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "test_invalid_numeric_inputs_cannot_become_successful_noops (test_c_cli.CCommandTests.test_invalid_numeric_inputs_cannot_become_successful_noops) ... ok\ntest_pattern_cli_matches_python_reference (test_c_cli.CCommandTests.test_pattern_cli_matches_python_reference) ... ok\ntest_explicit_source_replaces_stale_manifest_source (test_launchers.LauncherTests.test_explicit_source_replaces_stale_manifest_source) ... ok\ntest_launch_keeps_arguments_literal_and_exit_status (test_launchers.LauncherTests.test_launch_keeps_arguments_literal_and_exit_status) ... ok\ntest_wsl_checkout_and_windows_drive_are_distinct (test_launchers.LauncherTests.test_wsl_checkout_and_windows_drive_are_distinct) ... ok\ntest_controls_do_not_fail_just_because_of_variant_name (test_model.ExplorationTests.test_controls_do_not_fail_just_because_of_variant_name) ... ok\ntest_early_consumer_end_is_checked_before_other_actors_end (test_model.ExplorationTests.test_early_consumer_end_is_checked_before_other_actors_end) ... ok\ntest_negative_witnesses_replay_as_real_transitions (test_model.ExplorationTests.test_negative_witnesses_replay_as_real_transitions) ... ok\ntest_state_budget_is_incomplete_even_if_pass_was_expected (test_model.ExplorationTests.test_state_budget_is_incomplete_even_if_pass_was_expected) ... ok\ntest_barrier_operations_wait_for_independent_drains (test_model.MemorySemanticsTests.test_barrier_operations_wait_for_independent_drains) ... ok\ntest_controller_await_does_not_hide_two_sleeping_workers (test_model.MemorySemanticsTests.test_controller_await_does_not_hide_two_sleeping_workers) ... ok\ntest_ended_actors_with_pending_stores_are_not_terminal (test_model.MemorySemanticsTests.test_ended_actors_with_pending_stores_are_not_terminal) ... ok\ntest_load_forwards_latest_same_address_only_to_its_owner (test_mo",
+  "stderr_bytes": 3652,
+  "stderr_truncated": true,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-3/python-tests",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-3/python-tests/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-3/python-tests/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-3/python-tests/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

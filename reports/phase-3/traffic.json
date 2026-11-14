@@ -1,0 +1,213 @@
+{
+  "ctest-release": {
+    "threads": [
+      {
+        "mode": 0,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 0,
+        "consumer_futex_calls": 0
+      },
+      {
+        "mode": 0,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 0,
+        "consumer_futex_calls": 0
+      },
+      {
+        "mode": 1,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 16204,
+        "consumer_futex_calls": 6629
+      },
+      {
+        "mode": 1,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 6355,
+        "consumer_futex_calls": 8228
+      },
+      {
+        "mode": 2,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 43,
+        "consumer_futex_calls": 41
+      },
+      {
+        "mode": 2,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 213,
+        "consumer_futex_calls": 322
+      }
+    ],
+    "processes": [
+      {
+        "mode": 1,
+        "messages": 200000,
+        "wait_slice_ms": 5000,
+        "producer": {
+          "late_ready": 0,
+          "futex_calls": 42779,
+          "eagain": 35428,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "late_ready": 0,
+          "futex_calls": 46521,
+          "eagain": 39350,
+          "slice_timeouts": 0
+        }
+      },
+      {
+        "mode": 2,
+        "messages": 200000,
+        "wait_slice_ms": 5000,
+        "producer": {
+          "late_ready": 0,
+          "futex_calls": 46879,
+          "eagain": 20876,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "late_ready": 0,
+          "futex_calls": 45446,
+          "eagain": 19740,
+          "slice_timeouts": 0
+        }
+      }
+    ]
+  },
+  "ctest-asan": {
+    "threads": [
+      {
+        "mode": 0,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 0,
+        "consumer_futex_calls": 0
+      },
+      {
+        "mode": 0,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 0,
+        "consumer_futex_calls": 0
+      },
+      {
+        "mode": 1,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 551,
+        "consumer_futex_calls": 381
+      },
+      {
+        "mode": 1,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 3808,
+        "consumer_futex_calls": 4024
+      },
+      {
+        "mode": 2,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 179,
+        "consumer_futex_calls": 146
+      },
+      {
+        "mode": 2,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 346,
+        "consumer_futex_calls": 295
+      }
+    ],
+    "processes": [
+      {
+        "mode": 1,
+        "messages": 200000,
+        "wait_slice_ms": 5000,
+        "producer": {
+          "late_ready": 0,
+          "futex_calls": 41984,
+          "eagain": 34664,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "late_ready": 0,
+          "futex_calls": 32170,
+          "eagain": 24642,
+          "slice_timeouts": 0
+        }
+      },
+      {
+        "mode": 2,
+        "messages": 200000,
+        "wait_slice_ms": 5000,
+        "producer": {
+          "late_ready": 0,
+          "futex_calls": 20247,
+          "eagain": 10314,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "late_ready": 0,
+          "futex_calls": 20013,
+          "eagain": 9657,
+          "slice_timeouts": 0
+        }
+      }
+    ]
+  },
+  "ctest-tsan": {
+    "threads": [
+      {
+        "mode": 0,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 0,
+        "consumer_futex_calls": 0
+      },
+      {
+        "mode": 0,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 0,
+        "consumer_futex_calls": 0
+      },
+      {
+        "mode": 1,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 597,
+        "consumer_futex_calls": 289
+      },
+      {
+        "mode": 1,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 945,
+        "consumer_futex_calls": 1031
+      },
+      {
+        "mode": 2,
+        "batch": 1,
+        "messages": 1000000,
+        "producer_futex_calls": 328,
+        "consumer_futex_calls": 207
+      },
+      {
+        "mode": 2,
+        "batch": 8,
+        "messages": 1000000,
+        "producer_futex_calls": 481,
+        "consumer_futex_calls": 1148
+      }
+    ],
+    "processes": []
+  }
+}

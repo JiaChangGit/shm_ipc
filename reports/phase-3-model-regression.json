@@ -1,0 +1,3429 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "variant": "always",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 619,
+      "transitions": 1148,
+      "terminal_states": 1,
+      "max_depth": 51,
+      "elapsed_seconds": 0.004793,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "always",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 1134,
+      "transitions": 2139,
+      "terminal_states": 1,
+      "max_depth": 63,
+      "elapsed_seconds": 0.008728,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "always",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 801,
+      "transitions": 1500,
+      "terminal_states": 1,
+      "max_depth": 60,
+      "elapsed_seconds": 0.006051,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "always",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 771,
+      "transitions": 1465,
+      "terminal_states": 1,
+      "max_depth": 59,
+      "elapsed_seconds": 0.006164,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "always",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 1489,
+      "transitions": 2903,
+      "terminal_states": 1,
+      "max_depth": 74,
+      "elapsed_seconds": 0.012313,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "always",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 1055,
+      "transitions": 2058,
+      "terminal_states": 1,
+      "max_depth": 70,
+      "elapsed_seconds": 0.009379,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_seqcst",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 2625,
+      "transitions": 4815,
+      "terminal_states": 6,
+      "max_depth": 66,
+      "elapsed_seconds": 0.02031,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_seqcst",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 7317,
+      "transitions": 13601,
+      "terminal_states": 12,
+      "max_depth": 80,
+      "elapsed_seconds": 0.058166,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_seqcst",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 4337,
+      "transitions": 8007,
+      "terminal_states": 9,
+      "max_depth": 76,
+      "elapsed_seconds": 0.03316,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_seqcst",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 3946,
+      "transitions": 8027,
+      "terminal_states": 6,
+      "max_depth": 73,
+      "elapsed_seconds": 0.036438,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_seqcst",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 10964,
+      "transitions": 22509,
+      "terminal_states": 12,
+      "max_depth": 88,
+      "elapsed_seconds": 0.095856,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_seqcst",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "PASS",
+      "expected": "PASS",
+      "matched": true,
+      "exhaustive": true,
+      "states": 6450,
+      "transitions": 13150,
+      "terminal_states": 9,
+      "max_depth": 84,
+      "elapsed_seconds": 0.059282,
+      "reason": null,
+      "counterexample": [],
+      "failure_state": null
+    },
+    {
+      "variant": "cond_plain_store",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 4256,
+      "transitions": 10197,
+      "terminal_states": 4,
+      "max_depth": 72,
+      "elapsed_seconds": 0.039215,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store_buffer_flush slot[0]=0"
+        },
+        {
+          "step": 5,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 6,
+          "action": "P.store_buffer_flush tail=1"
+        },
+        {
+          "step": 7,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 8,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 9,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 10,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 11,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 12,
+          "action": "P.store nf_waiters=1"
+        },
+        {
+          "step": 13,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 14,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 15,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 16,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 17,
+          "action": "C.load tail=1; available=1"
+        },
+        {
+          "step": 18,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 19,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 20,
+          "action": "C.store_buffer_flush head=1"
+        },
+        {
+          "step": 21,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 22,
+          "action": "P.store_buffer_flush nf_waiters=1"
+        },
+        {
+          "step": 23,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 24,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 25,
+          "action": "C.load tail=1; available=0"
+        },
+        {
+          "step": 26,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 27,
+          "action": "C.wait.load tail=1; ready=0"
+        },
+        {
+          "step": 28,
+          "action": "C.store ne_waiters=1"
+        },
+        {
+          "step": 29,
+          "action": "C.store_buffer_flush ne_waiters=1"
+        },
+        {
+          "step": 30,
+          "action": "C.load ne_epoch=0"
+        },
+        {
+          "step": 31,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 32,
+          "action": "C.wait.load tail=1; ready=0"
+        },
+        {
+          "step": 33,
+          "action": "C.futex_wait ne_epoch expected=0 actual=0; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 0,
+          "head": 1,
+          "tail": 1,
+          "ne_epoch": 0,
+          "nf_epoch": 0,
+          "ne_waiters": 1,
+          "nf_waiters": 1,
+          "p_done": 0,
+          "slots": [
+            0
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 28,
+            "count": 1,
+            "published": 1,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 1,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 40,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "cond_plain_store",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 7957,
+      "transitions": 19574,
+      "terminal_states": 6,
+      "max_depth": 87,
+      "elapsed_seconds": 0.074243,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store_buffer_flush slot[0]=0"
+        },
+        {
+          "step": 5,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 6,
+          "action": "P.store_buffer_flush tail=1"
+        },
+        {
+          "step": 7,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 8,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 9,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 10,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 11,
+          "action": "P.store_buffer_flush slot[1]=1"
+        },
+        {
+          "step": 12,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 13,
+          "action": "P.store_buffer_flush tail=2"
+        },
+        {
+          "step": 14,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 15,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 16,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 17,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 18,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 19,
+          "action": "P.store nf_waiters=1"
+        },
+        {
+          "step": 20,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 21,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 22,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 23,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 24,
+          "action": "C.load tail=2; available=2"
+        },
+        {
+          "step": 25,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 26,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 27,
+          "action": "C.store_buffer_flush head=1"
+        },
+        {
+          "step": 28,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 29,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 30,
+          "action": "C.load tail=2; available=1"
+        },
+        {
+          "step": 31,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 32,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 33,
+          "action": "C.store_buffer_flush head=2"
+        },
+        {
+          "step": 34,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 35,
+          "action": "P.store_buffer_flush nf_waiters=1"
+        },
+        {
+          "step": 36,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 37,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 38,
+          "action": "C.load tail=2; available=0"
+        },
+        {
+          "step": 39,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 40,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 41,
+          "action": "C.store ne_waiters=1"
+        },
+        {
+          "step": 42,
+          "action": "C.store_buffer_flush ne_waiters=1"
+        },
+        {
+          "step": 43,
+          "action": "C.load ne_epoch=0"
+        },
+        {
+          "step": 44,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 45,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 46,
+          "action": "C.futex_wait ne_epoch expected=0 actual=0; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 0,
+          "head": 2,
+          "tail": 2,
+          "ne_epoch": 0,
+          "nf_epoch": 0,
+          "ne_waiters": 1,
+          "nf_waiters": 1,
+          "p_done": 0,
+          "slots": [
+            0,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 28,
+            "count": 2,
+            "published": 2,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 2,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 40,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "cond_plain_store",
+      "memory_model": "TSO",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 7954,
+      "transitions": 19571,
+      "terminal_states": 6,
+      "max_depth": 84,
+      "elapsed_seconds": 0.075308,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store_buffer_flush slot[0]=0"
+        },
+        {
+          "step": 5,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 6,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 7,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 8,
+          "action": "P.store_buffer_flush slot[1]=1"
+        },
+        {
+          "step": 9,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 10,
+          "action": "P.store_buffer_flush tail=2"
+        },
+        {
+          "step": 11,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 12,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 13,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 14,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 15,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 16,
+          "action": "P.store nf_waiters=1"
+        },
+        {
+          "step": 17,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 18,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 19,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 20,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 21,
+          "action": "C.load tail=2; available=2"
+        },
+        {
+          "step": 22,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 23,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 24,
+          "action": "C.store_buffer_flush head=1"
+        },
+        {
+          "step": 25,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 26,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 27,
+          "action": "C.load tail=2; available=1"
+        },
+        {
+          "step": 28,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 29,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 30,
+          "action": "C.store_buffer_flush head=2"
+        },
+        {
+          "step": 31,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 32,
+          "action": "P.store_buffer_flush nf_waiters=1"
+        },
+        {
+          "step": 33,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 34,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 35,
+          "action": "C.load tail=2; available=0"
+        },
+        {
+          "step": 36,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 37,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 38,
+          "action": "C.store ne_waiters=1"
+        },
+        {
+          "step": 39,
+          "action": "C.store_buffer_flush ne_waiters=1"
+        },
+        {
+          "step": 40,
+          "action": "C.load ne_epoch=0"
+        },
+        {
+          "step": 41,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 42,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 43,
+          "action": "C.futex_wait ne_epoch expected=0 actual=0; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 0,
+          "head": 2,
+          "tail": 2,
+          "ne_epoch": 0,
+          "nf_epoch": 0,
+          "ne_waiters": 1,
+          "nf_waiters": 1,
+          "p_done": 0,
+          "slots": [
+            0,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 28,
+            "count": 2,
+            "published": 2,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 2,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 40,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "cond_no_recheck",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 66,
+      "transitions": 77,
+      "terminal_states": 1,
+      "max_depth": 49,
+      "elapsed_seconds": 0.000371,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 5,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 6,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 7,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 8,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 9,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 10,
+          "action": "P.store nf_waiters=1"
+        },
+        {
+          "step": 11,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 12,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 13,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 14,
+          "action": "C.load tail=1; available=1"
+        },
+        {
+          "step": 15,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 16,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 17,
+          "action": "C.load nf_waiters=1; notify"
+        },
+        {
+          "step": 18,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 19,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 20,
+          "action": "P.store nf_waiters=0"
+        },
+        {
+          "step": 21,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 22,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 23,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 24,
+          "action": "P.load head=1; used=0"
+        },
+        {
+          "step": 25,
+          "action": "P.store slot[0]=1; stage"
+        },
+        {
+          "step": 26,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 27,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 28,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 29,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 30,
+          "action": "C.load tail=2; available=1"
+        },
+        {
+          "step": 31,
+          "action": "C.load slot[0]=1; receive"
+        },
+        {
+          "step": 32,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 33,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 34,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 35,
+          "action": "C.load tail=2; available=0"
+        },
+        {
+          "step": 36,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 37,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 38,
+          "action": "C.store ne_waiters=1"
+        },
+        {
+          "step": 39,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 40,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 41,
+          "action": "K.fetch_add ne_epoch"
+        },
+        {
+          "step": 42,
+          "action": "C.load ne_epoch=1"
+        },
+        {
+          "step": 43,
+          "action": "K.futex_wake ne_epoch; end"
+        },
+        {
+          "step": 44,
+          "action": "C.futex_wait ne_epoch expected=1 actual=1; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 2,
+          "tail": 2,
+          "ne_epoch": 1,
+          "nf_epoch": 1,
+          "ne_waiters": 1,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 2,
+            "published": 2,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 2,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 99,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "cond_no_recheck",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 76,
+      "transitions": 87,
+      "terminal_states": 1,
+      "max_depth": 59,
+      "elapsed_seconds": 0.000323,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 5,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 6,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 7,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 8,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 9,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 10,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 11,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 12,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 13,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 14,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 15,
+          "action": "P.store nf_waiters=1"
+        },
+        {
+          "step": 16,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 17,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 18,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 19,
+          "action": "C.load tail=2; available=2"
+        },
+        {
+          "step": 20,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 21,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 22,
+          "action": "C.load nf_waiters=1; notify"
+        },
+        {
+          "step": 23,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 24,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 25,
+          "action": "P.store nf_waiters=0"
+        },
+        {
+          "step": 26,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 27,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 28,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 29,
+          "action": "P.load head=1; used=1"
+        },
+        {
+          "step": 30,
+          "action": "P.store slot[0]=2; stage"
+        },
+        {
+          "step": 31,
+          "action": "P.store tail=3"
+        },
+        {
+          "step": 32,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 33,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 34,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 35,
+          "action": "C.load tail=3; available=2"
+        },
+        {
+          "step": 36,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 37,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 38,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 39,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 40,
+          "action": "C.load tail=3; available=1"
+        },
+        {
+          "step": 41,
+          "action": "C.load slot[0]=2; receive"
+        },
+        {
+          "step": 42,
+          "action": "C.store head=3; release"
+        },
+        {
+          "step": 43,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 44,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 45,
+          "action": "C.load tail=3; available=0"
+        },
+        {
+          "step": 46,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 47,
+          "action": "C.wait.load tail=3; ready=0"
+        },
+        {
+          "step": 48,
+          "action": "C.store ne_waiters=1"
+        },
+        {
+          "step": 49,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 50,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 51,
+          "action": "K.fetch_add ne_epoch"
+        },
+        {
+          "step": 52,
+          "action": "C.load ne_epoch=1"
+        },
+        {
+          "step": 53,
+          "action": "K.futex_wake ne_epoch; end"
+        },
+        {
+          "step": 54,
+          "action": "C.futex_wait ne_epoch expected=1 actual=1; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 3,
+          "tail": 3,
+          "ne_epoch": 1,
+          "nf_epoch": 1,
+          "ne_waiters": 1,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            2,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 3,
+            "published": 3,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 3,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 99,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "cond_no_recheck",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 74,
+      "transitions": 85,
+      "terminal_states": 1,
+      "max_depth": 57,
+      "elapsed_seconds": 0.000314,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 5,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 6,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 7,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 8,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 9,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 10,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 11,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 12,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 13,
+          "action": "P.store nf_waiters=1"
+        },
+        {
+          "step": 14,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 15,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 16,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 17,
+          "action": "C.load tail=2; available=2"
+        },
+        {
+          "step": 18,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 19,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 20,
+          "action": "C.load nf_waiters=1; notify"
+        },
+        {
+          "step": 21,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 22,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 23,
+          "action": "P.store nf_waiters=0"
+        },
+        {
+          "step": 24,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 25,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 26,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 27,
+          "action": "P.load head=1; used=1"
+        },
+        {
+          "step": 28,
+          "action": "P.store slot[0]=2; stage"
+        },
+        {
+          "step": 29,
+          "action": "P.store tail=3"
+        },
+        {
+          "step": 30,
+          "action": "P.load ne_waiters=0; skip notify"
+        },
+        {
+          "step": 31,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 32,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 33,
+          "action": "C.load tail=3; available=2"
+        },
+        {
+          "step": 34,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 35,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 36,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 37,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 38,
+          "action": "C.load tail=3; available=1"
+        },
+        {
+          "step": 39,
+          "action": "C.load slot[0]=2; receive"
+        },
+        {
+          "step": 40,
+          "action": "C.store head=3; release"
+        },
+        {
+          "step": 41,
+          "action": "C.load nf_waiters=0; skip notify"
+        },
+        {
+          "step": 42,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 43,
+          "action": "C.load tail=3; available=0"
+        },
+        {
+          "step": 44,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 45,
+          "action": "C.wait.load tail=3; ready=0"
+        },
+        {
+          "step": 46,
+          "action": "C.store ne_waiters=1"
+        },
+        {
+          "step": 47,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 48,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 49,
+          "action": "K.fetch_add ne_epoch"
+        },
+        {
+          "step": 50,
+          "action": "C.load ne_epoch=1"
+        },
+        {
+          "step": 51,
+          "action": "K.futex_wake ne_epoch; end"
+        },
+        {
+          "step": 52,
+          "action": "C.futex_wait ne_epoch expected=1 actual=1; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 3,
+          "tail": 3,
+          "ne_epoch": 1,
+          "nf_epoch": 1,
+          "ne_waiters": 1,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            2,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 3,
+            "published": 3,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 3,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 99,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "always_epoch_after_recheck",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 67,
+      "transitions": 77,
+      "terminal_states": 1,
+      "max_depth": 51,
+      "elapsed_seconds": 0.000274,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 5,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 6,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 7,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 8,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 9,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 10,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 11,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 12,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 13,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 14,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 15,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 16,
+          "action": "C.load tail=1; available=1"
+        },
+        {
+          "step": 17,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 18,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 19,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 20,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 21,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 22,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 23,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 24,
+          "action": "P.load head=1; used=0"
+        },
+        {
+          "step": 25,
+          "action": "P.store slot[0]=1; stage"
+        },
+        {
+          "step": 26,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 27,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 28,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 29,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 30,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 31,
+          "action": "C.load tail=2; available=1"
+        },
+        {
+          "step": 32,
+          "action": "C.load slot[0]=1; receive"
+        },
+        {
+          "step": 33,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 34,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 35,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 36,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 37,
+          "action": "C.load tail=2; available=0"
+        },
+        {
+          "step": 38,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 39,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 40,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 41,
+          "action": "C.wait.load tail=2; ready=0"
+        },
+        {
+          "step": 42,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 43,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 44,
+          "action": "K.fetch_add ne_epoch"
+        },
+        {
+          "step": 45,
+          "action": "C.load ne_epoch=3"
+        },
+        {
+          "step": 46,
+          "action": "K.futex_wake ne_epoch; end"
+        },
+        {
+          "step": 47,
+          "action": "C.futex_wait ne_epoch expected=3 actual=3; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 2,
+          "tail": 2,
+          "ne_epoch": 3,
+          "nf_epoch": 2,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 2,
+            "published": 2,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 2,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 99,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "always_epoch_after_recheck",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 79,
+      "transitions": 89,
+      "terminal_states": 1,
+      "max_depth": 63,
+      "elapsed_seconds": 0.000361,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 5,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 6,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 7,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 8,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 9,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 10,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 11,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 12,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 13,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 14,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 15,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 16,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 17,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 18,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 19,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 20,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 21,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 22,
+          "action": "C.load tail=2; available=2"
+        },
+        {
+          "step": 23,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 24,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 25,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 26,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 27,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 28,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 29,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 30,
+          "action": "P.load head=1; used=1"
+        },
+        {
+          "step": 31,
+          "action": "P.store slot[0]=2; stage"
+        },
+        {
+          "step": 32,
+          "action": "P.store tail=3"
+        },
+        {
+          "step": 33,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 34,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 35,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 36,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 37,
+          "action": "C.load tail=3; available=2"
+        },
+        {
+          "step": 38,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 39,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 40,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 41,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 42,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 43,
+          "action": "C.load tail=3; available=1"
+        },
+        {
+          "step": 44,
+          "action": "C.load slot[0]=2; receive"
+        },
+        {
+          "step": 45,
+          "action": "C.store head=3; release"
+        },
+        {
+          "step": 46,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 47,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 48,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 49,
+          "action": "C.load tail=3; available=0"
+        },
+        {
+          "step": 50,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 51,
+          "action": "C.wait.load tail=3; ready=0"
+        },
+        {
+          "step": 52,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 53,
+          "action": "C.wait.load tail=3; ready=0"
+        },
+        {
+          "step": 54,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 55,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 56,
+          "action": "K.fetch_add ne_epoch"
+        },
+        {
+          "step": 57,
+          "action": "C.load ne_epoch=4"
+        },
+        {
+          "step": 58,
+          "action": "K.futex_wake ne_epoch; end"
+        },
+        {
+          "step": 59,
+          "action": "C.futex_wait ne_epoch expected=4 actual=4; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 3,
+          "tail": 3,
+          "ne_epoch": 4,
+          "nf_epoch": 3,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            2,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 3,
+            "published": 3,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 3,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 99,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "always_epoch_after_recheck",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 76,
+      "transitions": 86,
+      "terminal_states": 1,
+      "max_depth": 60,
+      "elapsed_seconds": 0.000305,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 5,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 6,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 7,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 8,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 9,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 10,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 11,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 12,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 13,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 14,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 15,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 16,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 17,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 18,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 19,
+          "action": "C.load tail=2; available=2"
+        },
+        {
+          "step": 20,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 21,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 22,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 23,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 24,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 25,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 26,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 27,
+          "action": "P.load head=1; used=1"
+        },
+        {
+          "step": 28,
+          "action": "P.store slot[0]=2; stage"
+        },
+        {
+          "step": 29,
+          "action": "P.store tail=3"
+        },
+        {
+          "step": 30,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 31,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 32,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 33,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 34,
+          "action": "C.load tail=3; available=2"
+        },
+        {
+          "step": 35,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 36,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 37,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 38,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 39,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 40,
+          "action": "C.load tail=3; available=1"
+        },
+        {
+          "step": 41,
+          "action": "C.load slot[0]=2; receive"
+        },
+        {
+          "step": 42,
+          "action": "C.store head=3; release"
+        },
+        {
+          "step": 43,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 44,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 45,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 46,
+          "action": "C.load tail=3; available=0"
+        },
+        {
+          "step": 47,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 48,
+          "action": "C.wait.load tail=3; ready=0"
+        },
+        {
+          "step": 49,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 50,
+          "action": "C.wait.load tail=3; ready=0"
+        },
+        {
+          "step": 51,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 52,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 53,
+          "action": "K.fetch_add ne_epoch"
+        },
+        {
+          "step": 54,
+          "action": "C.load ne_epoch=3"
+        },
+        {
+          "step": 55,
+          "action": "K.futex_wake ne_epoch; end"
+        },
+        {
+          "step": 56,
+          "action": "C.futex_wait ne_epoch expected=3 actual=3; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 3,
+          "tail": 3,
+          "ne_epoch": 3,
+          "nf_epoch": 3,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            2,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 3,
+            "published": 3,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 3,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 99,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "eos_tail_then_state",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 203,
+      "transitions": 338,
+      "terminal_states": 1,
+      "max_depth": 51,
+      "elapsed_seconds": 0.001292,
+      "reason": "incomplete delivery: received 1 of 2",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 5,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 6,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 7,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 8,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 9,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 10,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 11,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 12,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 13,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 14,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 15,
+          "action": "C.load tail=1"
+        },
+        {
+          "step": 16,
+          "action": "C.load state=0; available=1"
+        },
+        {
+          "step": 17,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 18,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 19,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 20,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 21,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 22,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 23,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 24,
+          "action": "P.load head=1; used=0"
+        },
+        {
+          "step": 25,
+          "action": "P.store slot[0]=1; stage"
+        },
+        {
+          "step": 26,
+          "action": "C.load tail=1"
+        },
+        {
+          "step": 27,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 28,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 29,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 30,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 31,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 32,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 33,
+          "action": "C.load state=1; available=0"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 1,
+          "tail": 2,
+          "ne_epoch": 2,
+          "nf_epoch": 1,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 2,
+            "published": 2,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 99,
+            "count": 1,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 42,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "eos_tail_then_state",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 1
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 271,
+      "transitions": 461,
+      "terminal_states": 1,
+      "max_depth": 63,
+      "elapsed_seconds": 0.001713,
+      "reason": "incomplete delivery: received 2 of 3",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.store tail=1"
+        },
+        {
+          "step": 5,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 6,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 7,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 8,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 9,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 10,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 11,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 12,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 13,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 14,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 15,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 16,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 17,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 18,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 19,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 20,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 21,
+          "action": "C.load tail=2"
+        },
+        {
+          "step": 22,
+          "action": "C.load state=0; available=2"
+        },
+        {
+          "step": 23,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 24,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 25,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 26,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 27,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 28,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 29,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 30,
+          "action": "P.load head=1; used=1"
+        },
+        {
+          "step": 31,
+          "action": "P.store slot[0]=2; stage"
+        },
+        {
+          "step": 32,
+          "action": "C.load tail=2"
+        },
+        {
+          "step": 33,
+          "action": "C.load state=0; available=1"
+        },
+        {
+          "step": 34,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 35,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 36,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 37,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 38,
+          "action": "C.load tail=2"
+        },
+        {
+          "step": 39,
+          "action": "P.store tail=3"
+        },
+        {
+          "step": 40,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 41,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 42,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 43,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 44,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 45,
+          "action": "C.load state=1; available=0"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 2,
+          "tail": 3,
+          "ne_epoch": 3,
+          "nf_epoch": 2,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            2,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 3,
+            "published": 3,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 99,
+            "count": 2,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 42,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "eos_tail_then_state",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 2,
+        "messages": 3,
+        "batch": 2
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 268,
+      "transitions": 458,
+      "terminal_states": 1,
+      "max_depth": 60,
+      "elapsed_seconds": 0.001745,
+      "reason": "incomplete delivery: received 2 of 3",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 5,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 6,
+          "action": "P.store slot[1]=1; stage"
+        },
+        {
+          "step": 7,
+          "action": "P.store tail=2"
+        },
+        {
+          "step": 8,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 9,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 10,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 11,
+          "action": "P.load head=0; used=2"
+        },
+        {
+          "step": 12,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 13,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 14,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 15,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 16,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 17,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 18,
+          "action": "C.load tail=2"
+        },
+        {
+          "step": 19,
+          "action": "C.load state=0; available=2"
+        },
+        {
+          "step": 20,
+          "action": "C.load slot[0]=0; receive"
+        },
+        {
+          "step": 21,
+          "action": "C.store head=1; release"
+        },
+        {
+          "step": 22,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 23,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 24,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 25,
+          "action": "P.wait.load head=1; ready=1"
+        },
+        {
+          "step": 26,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 27,
+          "action": "P.load head=1; used=1"
+        },
+        {
+          "step": 28,
+          "action": "P.store slot[0]=2; stage"
+        },
+        {
+          "step": 29,
+          "action": "C.load tail=2"
+        },
+        {
+          "step": 30,
+          "action": "C.load state=0; available=1"
+        },
+        {
+          "step": 31,
+          "action": "C.load slot[1]=1; receive"
+        },
+        {
+          "step": 32,
+          "action": "C.store head=2; release"
+        },
+        {
+          "step": 33,
+          "action": "C.fetch_add nf_epoch"
+        },
+        {
+          "step": 34,
+          "action": "C.futex_wake nf_epoch"
+        },
+        {
+          "step": 35,
+          "action": "C.load tail=2"
+        },
+        {
+          "step": 36,
+          "action": "P.store tail=3"
+        },
+        {
+          "step": 37,
+          "action": "P.fetch_add ne_epoch"
+        },
+        {
+          "step": 38,
+          "action": "P.futex_wake ne_epoch"
+        },
+        {
+          "step": 39,
+          "action": "P.store p_done=1; end"
+        },
+        {
+          "step": 40,
+          "action": "K.load p_done=1"
+        },
+        {
+          "step": 41,
+          "action": "K.store state=DRAINING"
+        },
+        {
+          "step": 42,
+          "action": "C.load state=1; available=0"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 1,
+          "head": 2,
+          "tail": 3,
+          "ne_epoch": 2,
+          "nf_epoch": 2,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 1,
+          "slots": [
+            2,
+            1
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 99,
+            "count": 3,
+            "published": 3,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 99,
+            "count": 2,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 42,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    },
+    {
+      "variant": "no_autoflush",
+      "memory_model": "SC",
+      "parameters": {
+        "capacity": 1,
+        "messages": 2,
+        "batch": 2
+      },
+      "result": "FAIL",
+      "expected": "FAIL",
+      "matched": true,
+      "exhaustive": false,
+      "states": 20,
+      "transitions": 19,
+      "terminal_states": 0,
+      "max_depth": 19,
+      "elapsed_seconds": 7.1e-05,
+      "reason": "deadlock",
+      "counterexample": [
+        {
+          "step": 1,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 2,
+          "action": "P.load head=0; used=0"
+        },
+        {
+          "step": 3,
+          "action": "P.store slot[0]=0; stage"
+        },
+        {
+          "step": 4,
+          "action": "P.load state=0"
+        },
+        {
+          "step": 5,
+          "action": "P.load head=0; used=1"
+        },
+        {
+          "step": 6,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 7,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 8,
+          "action": "P.load nf_epoch=0"
+        },
+        {
+          "step": 9,
+          "action": "P.wait.load state=0"
+        },
+        {
+          "step": 10,
+          "action": "P.wait.load head=0; ready=0"
+        },
+        {
+          "step": 11,
+          "action": "P.futex_wait nf_epoch expected=0 actual=0; sleep"
+        },
+        {
+          "step": 12,
+          "action": "C.load state=0"
+        },
+        {
+          "step": 13,
+          "action": "C.load tail=0; available=0"
+        },
+        {
+          "step": 14,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 15,
+          "action": "C.wait.load tail=0; ready=0"
+        },
+        {
+          "step": 16,
+          "action": "C.load ne_epoch=0"
+        },
+        {
+          "step": 17,
+          "action": "C.wait.load state=0"
+        },
+        {
+          "step": 18,
+          "action": "C.wait.load tail=0; ready=0"
+        },
+        {
+          "step": 19,
+          "action": "C.futex_wait ne_epoch expected=0 actual=0; sleep"
+        }
+      ],
+      "failure_state": {
+        "memory": {
+          "state": 0,
+          "head": 0,
+          "tail": 0,
+          "ne_epoch": 0,
+          "nf_epoch": 0,
+          "ne_waiters": 0,
+          "nf_waiters": 0,
+          "p_done": 0,
+          "slots": [
+            0
+          ]
+        },
+        "actors": {
+          "P": {
+            "pc": 28,
+            "count": 1,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "C": {
+            "pc": 28,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          },
+          "K": {
+            "pc": 40,
+            "count": 0,
+            "published": 0,
+            "snapshot": 0,
+            "epoch": 0,
+            "ret": 0
+          }
+        },
+        "store_buffers": {
+          "P": [],
+          "C": [],
+          "K": []
+        }
+      }
+    }
+  ],
+  "scope": "Bounded SC/FIFO-TSO model without timeout or scheduler-fairness proof; not C/C++/Rust memory-model validation"
+}

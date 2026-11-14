@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "violations": [],
+  "scope": "C-source text scan for forbidden futex flags, runtime assert and direct Linux calls outside sys.c; not a complete static analyzer"
+}

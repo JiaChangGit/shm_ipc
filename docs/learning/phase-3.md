@@ -4,6 +4,8 @@ Phase 2 已經能把訊息寫進 ring，透過 tail 發布，再由 Consumer 讀
 
 本階段依 [PLAN §7、§13.3](../PLAN.md) 實作等待、通知、deadline、自動 flush 與測試 hook。Phase 1 的模型先說明哪些交錯會出錯；這一階段則要在真正的 Linux futex、執行緒與程序上驗證 C 程式。
 
+本階段的[驗收報告](../../reports/phase-3.json)保留命令、原始輸出與範圍限制；[傳輸觀察值](../../reports/phase-3/traffic.json)另外列出每個 mode 的 futex 呼叫、EAGAIN 與 late_ready。修改來源後要重新驗證，舊報告不代表新版本已通過。
+
 ## 從一次空 ring 的接收開始
 
 假設 capacity 為 2，`head=tail=0`，session 正在 RUNNING。Consumer 呼叫接收介面，得到 `WOULD_BLOCK`，表示這次觀察還沒有可讀訊息。這個結果不能直接當成「現在可以安全入睡」。
@@ -201,6 +203,7 @@ build/c/release/ipc-unit U12
 build/c/release/ipc-unit U15
 build/c/release/ipc-unit U17
 build/c/release/ipc-wait-edges
+build/c/release/ipc-state-wait
 ```
 
 | 測試 | 要回答的問題 |
@@ -211,7 +214,8 @@ build/c/release/ipc-wait-edges
 | U14 | 三種模式下各跑 copy 與 batch 8，雙執行緒是否依序送收 |
 | U15 | 父子程序的 shared futex 是否能保持進展，是否靠切片逾時才看見資料 |
 | U17 | 自適應 spin 是否與共用公式及向量一致 |
-| wait_edges | 控制 frame 是否保存、非同步關閉是否被發現、signal 是否延長 deadline、無資料的喚醒是否被誤當成功 |
+| wait_edges | 控制 frame、非同步關閉、signal、無資料喚醒，以及 chaos 的固定序列與停用路徑 |
+| state_wait | 真正的 session API 改 state 後，兩個 epoch 是否遞增、等待是否結束並回報正確狀態 |
 
 ### 補充測試如何區分錯誤原因
 
@@ -222,6 +226,12 @@ build/c/release/ipc-wait-edges
 第三個測試不發布任何資料，只呼叫 wake，並要求 kernel 的回傳值確認它確實叫醒了一個等待者。Consumer 醒來後仍應看到空 queue，繼續檢查直到 `TIMEOUT`；不能只因 futex 返回零就把 wait 當成成功。測試也核對等待標記可以取走一次，之後再取便是 false。
 
 這三項測試分別保留事件與結果的區別：有控制資料不等於死亡、被 signal 打斷不等於取得更多時間、被喚醒也不等於已有可讀資料。時間範圍是測試的驗收條件，仍須搭配當次原始輸出判斷，不能把一次本機結果當成所有負載下的延遲保證。
+
+同一個 executable 還檢查 chaos：seed 1、Consumer role 2，走過 128 個 hook 後，狀態值與 Python 的 mix 參考一致，且 L0 確認發出兩次 nanosleep。停用 chaos 後，相同呼叫不改變亂數狀態，也不發出睡眠 syscall。這驗證注入序列與開關，不代表 OS 會重現相同排程。
+
+[state_wait.c](../../c/tests/state_wait.c) 則使用真正的 memfd session。等待端登記 waiter 後，另一條執行緒發布 DRAINING、STOPPING 或 ABORTED；測試要求兩個 epoch 都增加、waiter 清除，並由下一次 peek／claim 取得 EOS、SHUTTING_DOWN 或 SESSION_ABORTED。這個交錯可以走重新檢查、EAGAIN 或真實喚醒，不能僅憑測試結束就說它一定曾進入 kernel 睡眠。
+
+另外，[獨立審查紀錄](../../reports/phase-3/review.json) 注入了等待與通知錯誤。通知失敗時，資料可能已經發布，核心會回報 SYSTEM_ERROR；呼叫端不能直接把它當作「尚未送出」再送一次。這是錯誤處理的邊界，也說明為什麼 queue 的資料狀態與 syscall 結果要分開檢查。
 
 最終狀態以 [PROGRESS.md](../../PROGRESS.md) 與實際報告為準。這裡的命令說明如何重做檢查，沒有把尚未執行的環境預先標成通過。
 

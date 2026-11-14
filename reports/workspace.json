@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-13T16:50:40.985183+00:00",
+  "recorded_at": "2026-11-14T02:26:23.594942+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -160,6 +160,10 @@
       "status": "PASS"
     },
     {
+      "path": "docs/learning/phase-3.md",
+      "status": "PASS"
+    },
+    {
       "path": "model/README.md",
       "status": "PASS"
     },
@@ -273,6 +277,70 @@
     },
     {
       "path": "reports/phase-2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/corrupt-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/framework-source-check.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/model-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/probe-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/review.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/source-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3/traffic.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3-model-regression.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-3.json",
       "status": "PASS"
     },
     {

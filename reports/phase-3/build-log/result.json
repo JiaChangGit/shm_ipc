@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/build_all.py",
+    "--engine",
+    "c",
+    "--preset",
+    "release,asan,tsan"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 2.535,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN cmake --preset release -S /home/user/src/shm_ipc/c\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/c/release\nRUN cmake --build /home/user/src/shm_ipc/build/c/release --parallel 4\n[1/2] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o\n[2/2] Linking C executable ipc-unit\nRUN cmake --preset asan -S /home/user/src/shm_ipc/c\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/c/asan\nRUN cmake --build /home/user/src/shm_ipc/build/c/asan --parallel 4\n[1/19] Building C object CMakeFiles/ipc-core.dir/src/region.c.o\n[2/19] Building C object CMakeFiles/ipc-core.dir/src/session.c.o\n[3/19] Building C object CMakeFiles/ipc-core.dir/src/sys.c.o\n[4/19] Building C object CMakeFiles/ipc-core.dir/src/layout.c.o\n[5/19] Building C object CMakeFiles/ipc-core.dir/src/endpoint.c.o\n[6/19] Building C object CMakeFiles/ipc-core.dir/src/queue.c.o\n[7/19] Building C object CMakeFiles/ipc-c.dir/src/main.c.o\n[8/19] Building C object CMakeFiles/ipc-core.dir/src/wait.c.o\n[9/19] Building C object CMakeFiles/ipc-selftest.dir/src/selftest.c.o\n[10/19] Linking C static library libipc-core.a\n[11/19] Building C object CMakeFiles/ipc-c.dir/src/probe.c.o\n[12/19] Linking C static library libipc-selftest.a\n[13/19] Building C object CMakeFiles/ipc-wait-edges.dir/tests/wait_edges.c.o\n[14/19] Building C object CMakeFiles/ipc-state-wait.dir/tests/state_wait.c.o\n[15/19] Linking C executable ipc-c\n[16/19] Linking C executable ipc-wait-edges\n[17/19] Linking C executable ipc-state-wait\n[18/19] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o\n[19/19] Linking C executable ipc-unit\nRUN cmake --preset tsan -S /home/user/src/shm_ipc/c\n-- Configuring done (0.0s)\n-- Generat",
+  "stdout_bytes": 3069,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-3/build-log",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-3/build-log/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-3/build-log/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-3/build-log/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

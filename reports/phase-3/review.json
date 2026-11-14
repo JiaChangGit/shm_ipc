@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-11-14T02:17:45.732093+00:00",
+  "scope": "Independent focused Phase 3 review; supplements but does not replace native gates, U14 or U15",
+  "production_changed": false,
+  "source_sha256": {
+    "c/src/wait.c": "ef3dfe2da90ea199798bbb83c59b7ccd1a48005262305fdfe52101f43768b278",
+    "c/src/queue.c": "43be4456c33a20cda6ba598c0731378aac40f6fb58632f076519a0c63bf09bc5",
+    "c/src/session.c": "404031dd2ee5c7969481867a1c2e3fb057ae492f52d49245553548f549f8ad01",
+    "c/src/endpoint.c": "a121d6eeab52c9945e32219975625be256c270b89618f4a8a00d6087752bb405",
+    "c/include/ipc.h": "8950c60be5f915e8dd7c7ae012060e8708e9173da1a1b49c5ed957d766121b02",
+    "c/src/internal.h": "87502910d8b73f1f45507b4e295424e89b4d316e2a0f9ef2c1e819821d168a5b"
+  },
+  "executions": [
+    {
+      "command": ".agf/phase3-final-review/independent_wait_edges",
+      "exit": 0,
+      "output": "PASS independent_wait_edges cases=11",
+      "coverage": "Three modes with normal/zero-length control packet preservation, peer close, invalid peer positions, active leases, hook deadline expiration and waiter cleanup"
+    },
+    {
+      "command": ".agf/phase3-final-review/error_edges",
+      "exit": 0,
+      "output": [
+        "PASS mode=1 wait_error_clears_registration notify_error_preserves_publication",
+        "PASS mode=2 wait_error_clears_registration notify_error_preserves_publication"
+      ],
+      "coverage": "Link-wrapped WAIT EINVAL and WAKE EIO; synthetic error-path checks, not failed host capabilities"
+    },
+    {
+      "command": ".agf/phase3-final-review/state_edges",
+      "exit": 0,
+      "output": [
+        "PASS mode=1 state=DRAINING both_epochs_bumped wait_operation_terminated",
+        "PASS mode=1 state=ABORTED both_epochs_bumped wait_operation_terminated",
+        "PASS mode=2 state=DRAINING both_epochs_bumped wait_operation_terminated",
+        "PASS mode=2 state=ABORTED both_epochs_bumped wait_operation_terminated"
+      ],
+      "coverage": "Real session API changes state while a concurrent operation waits; both epochs increment and endpoint observes EOS/ABORTED"
+    }
+  ],
+  "compilation": "GCC C11 -O3 -DNDEBUG -g -Wall -Wextra -Wshadow -Wconversion -Werror; all focused harness compilations succeeded",
+  "findings": [],
+  "limits": [
+    "No heavy U14/U15 runs in this review",
+    "No proof of arbitrary weak-memory behavior or full Phase 4 lifecycle"
+  ]
+}

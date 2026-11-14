@@ -1,0 +1,140 @@
+{
+  "phase": 3,
+  "status": "PASS",
+  "recorded_at": "2026-11-14T02:24:10.358314+00:00",
+  "git_commit": "92b506f987042e5a5fa1ff0655b63f267107152e",
+  "version_note": "Gates ran against identical source bytes before the implementation commit; committed bytes match tested-source.json. phase-3 tags the later evidence commit.",
+  "commands": [
+    {
+      "cmd": "python3 -B scripts/build_all.py --engine c --preset release,asan,tsan",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 2.535,
+      "evidence": "reports/phase-3/build-log/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "ctest --test-dir build/c/release --verbose",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 4.474,
+      "evidence": "reports/phase-3/ctest-release/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "ctest --test-dir build/c/asan --verbose",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 4.1,
+      "evidence": "reports/phase-3/ctest-asan/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "ctest --test-dir build/c/tsan --verbose -R ^U14$",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 4.232,
+      "evidence": "reports/phase-3/ctest-tsan/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.654,
+      "evidence": "reports/phase-3/python-tests/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B model/check.py --all --output reports/phase-3-model-regression.json",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.613,
+      "evidence": "reports/phase-3/model-regression/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.644,
+      "evidence": "reports/phase-3/corrupt-regression/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "build/c/release/ipc-c probe --json",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.013,
+      "evidence": "reports/phase-3/probe-regression/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B scripts/ipc_pattern.py --selftest",
+      "exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.074,
+      "evidence": "reports/phase-3/reference-vectors/result.json",
+      "capture_complete": true
+    },
+    {
+      "cmd": "python3 -B scripts/check_workspace.py",
+      "exit": 0,
+      "summary": "99 syntax/link/skill-copy checks passed",
+      "evidence": "reports/workspace.json"
+    }
+  ],
+  "tests": {
+    "passed": 63,
+    "failed": 0,
+    "skipped": [],
+    "counting": "39 native CTest executions across presets plus 24 Python methods, not 63 unique behaviors"
+  },
+  "native_tests": {
+    "ctest-release": 19,
+    "ctest-asan": 19,
+    "ctest-tsan": 1
+  },
+  "traffic": "reports/phase-3/traffic.json",
+  "waiting": {
+    "modes": [
+      "poll",
+      "always",
+      "cond"
+    ],
+    "absolute_deadline": true,
+    "producer_and_consumer_autoflush": true,
+    "control_frames_preserved": true,
+    "signal_interruptions_keep_deadline": true,
+    "spurious_wakes_recheck_predicate": true
+  },
+  "regression": {
+    "model_cases": 25,
+    "corrupt_seed": 1,
+    "corrupt_iterations": 200000,
+    "corrupt_output": "PASS corrupt seed=1 iters=200000 attach_rejections=11973 recv_calls=6208096 send_calls=6208768",
+    "required_capabilities_all_true": true
+  },
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "TSAN_OPTIONS": "halt_on_error=1:exitcode=66"
+  },
+  "additional_validation": {
+    "source_fingerprints": "reports/phase-3/tested-source.json",
+    "committed_source_bytes_match": true,
+    "source_scan": "reports/phase-3/source-checks.json",
+    "independent_review": "reports/phase-3/review.json",
+    "framework_read_only": "reports/phase-3/framework-source-check.json",
+    "workspace": "reports/workspace.json"
+  },
+  "known_limitations": [
+    "TSan runs only U14's single-process two-thread queue cases, per PLAN 11.4; fork U15 is validated in Release and ASan, not with TSan.",
+    "The passing long-slice tests cover these bounded workloads and executions, not arbitrary scheduling or weak-memory behavior.",
+    "Futex call counts include EAGAIN; a wake marker records syscall return and does not prove that a particular message woke a sleeping thread.",
+    "Chaos seed reproduces the injection sequence, not the OS schedule; the deterministic chaos unit does not exhaust every scheduling outcome.",
+    "Spin, hooks and chaos are configured through the C API in this phase; the run/worker CLI, Controller, lifecycle reports and crash orchestration belong to Phase 4.",
+    "No C++/Rust implementation, inter-language tests, benchmarks or learner/token-cost claims are completed by this phase."
+  ],
+  "deviations": []
+}
