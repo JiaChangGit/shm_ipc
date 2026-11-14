@@ -1014,6 +1014,11 @@ interop  : T040
 
 `scripts/test_all.py --engine c|cpp|rust|all --suite <name> [--preset release|asan]`。每個 scenario 有獨立 `out-dir`（`test-out/<engine>/<id>/`），失敗時保留並印出重跑指令。Harness 對每個 scenario 設外層 timeout，逾時視為 FAIL 並 kill 整個 process group。
 
+整批執行若被外部工具中斷，可依 [D005](deviations.md#d005整批工具中斷後的測試續跑)
+明確指定舊證據、來源 fingerprint 與原 harness 原始碼續跑。只沿用來源與參數未變、
+已完成且重新驗證通過的案例；FAIL 不可自動重試，未完成案例須建立新 session。
+報告須分列沿用與新執行數量，原中斷結果保留，完整案例集合驗證成功後才可 PASS。
+
 ### 13.7 libFuzzer target（僅 C）
 
 `c/fuzz/fuzz_attach_recv.c`：把輸入位元組覆蓋到一份有效影像（capacity 8、payload 64）上，以 `ipc_endpoint_open_mem` attach；若成功，把 state 設為輸入指定的值，再對 Consumer 呼叫 32 次 `try_recv`、對 Producer 呼叫 32 次 `try_send`。Gate：先以 U13 的影像當 corpus 種子，執行 `-max_total_time=120`，無 crash、無 sanitizer 報告。Clang 沒有 libFuzzer runtime 時 `SKIPPED`（U13 仍是必過）。

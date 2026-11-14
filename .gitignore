@@ -8,6 +8,9 @@ build/
 rust/target/
 test-out/
 bench/results/
+# Fuzz corpus 以附雜湊清單的壓縮檔保存；解開後的副本留在本機。
+reports/**/initial-corpus/
+reports/**/working-corpus/
 __pycache__/
 *.py[cod]
 .venv/

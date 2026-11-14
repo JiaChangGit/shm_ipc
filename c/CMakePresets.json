@@ -19,12 +19,14 @@
       }
     },
     {"name": "asan", "inherits": "base", "cacheVariables": {"IPC_SANITIZER": "address"}},
-    {"name": "tsan", "inherits": "base", "cacheVariables": {"IPC_SANITIZER": "thread"}}
+    {"name": "tsan", "inherits": "base", "cacheVariables": {"IPC_SANITIZER": "thread"}},
+    {"name": "fuzz", "inherits": "base", "cacheVariables": {"IPC_SANITIZER": "fuzz", "CMAKE_C_COMPILER": "clang"}}
   ],
   "buildPresets": [
     {"name": "release", "configurePreset": "release", "jobs": 4},
     {"name": "asan", "configurePreset": "asan", "jobs": 4},
-    {"name": "tsan", "configurePreset": "tsan", "jobs": 4}
+    {"name": "tsan", "configurePreset": "tsan", "jobs": 4},
+    {"name": "fuzz", "configurePreset": "fuzz", "jobs": 4}
   ],
   "testPresets": [
     {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}, "execution": {"jobs": 1}},

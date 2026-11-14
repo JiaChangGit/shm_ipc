@@ -1,0 +1,4760 @@
+{
+  "schema_version": 1,
+  "authority": "docs/PLAN.md §13.4–§13.7",
+  "defaults": [
+    "--capacity",
+    "64",
+    "--max-payload",
+    "64",
+    "--notify",
+    "always",
+    "--profile",
+    "correctness"
+  ],
+  "execution_policy": {
+    "default_parallel_sessions": 1,
+    "maximum_parallel_sessions": 2,
+    "parallel_case": "T015",
+    "soak_sample_interval_seconds": 10,
+    "soak_pss_criterion": "Fail when the latter half is nondecreasing with positive net PSS growth."
+  },
+  "cases": [
+    {
+      "id": "T001-p64",
+      "scenario": "T001",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1",
+        "--max-payload",
+        "64"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 1
+    },
+    {
+      "id": "T001-p256",
+      "scenario": "T001",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1",
+        "--max-payload",
+        "256"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 1
+    },
+    {
+      "id": "T001-p4096",
+      "scenario": "T001",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1",
+        "--max-payload",
+        "4096"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 1
+    },
+    {
+      "id": "T002-n64",
+      "scenario": "T002",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "64"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 64
+    },
+    {
+      "id": "T002-n65",
+      "scenario": "T002",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "65"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 65
+    },
+    {
+      "id": "T002-n129",
+      "scenario": "T002",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "129"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 129
+    },
+    {
+      "id": "T003",
+      "scenario": "T003",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 100000
+    },
+    {
+      "id": "T004",
+      "scenario": "T004",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "20000",
+        "--consumer-delay-us",
+        "100",
+        "--consumer-delay-every",
+        "1"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "producer_waited"
+      ],
+      "messages": 20000
+    },
+    {
+      "id": "T005",
+      "scenario": "T005",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "2000",
+        "--producer-delay-us",
+        "500",
+        "--producer-delay-every",
+        "1"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "consumer_waited"
+      ],
+      "messages": 2000
+    },
+    {
+      "id": "T006",
+      "scenario": "T006",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--notify",
+        "poll",
+        "--messages",
+        "1000000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "no_futex"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T007",
+      "scenario": "T007",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--api",
+        "lease",
+        "--messages",
+        "1000000",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T008",
+      "scenario": "T008",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--initial-position",
+        "4294967291",
+        "--messages",
+        "100000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 100000
+    },
+    {
+      "id": "T009",
+      "scenario": "T009",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "10",
+        "--wait-slice-ms",
+        "5000",
+        "--hook",
+        "consumer_pre_wait_sleep_ms=300",
+        "--hook",
+        "producer_start_delay_ms=100"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "epoch_mismatch",
+        "no_late_ready",
+        "under_2_seconds"
+      ],
+      "messages": 10
+    },
+    {
+      "id": "T010",
+      "scenario": "T010",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "10",
+        "--op-timeout-ms",
+        "1000",
+        "--hook",
+        "producer_start_delay_ms=3000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "timeout_preserved",
+        "signal_storm_delivered"
+      ],
+      "messages": 10,
+      "event": "signal_storm"
+    },
+    {
+      "id": "T011",
+      "scenario": "T011",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--initial-epoch",
+        "4294967280",
+        "--messages",
+        "100000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 100000
+    },
+    {
+      "id": "T012-always",
+      "scenario": "T012",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--duration-s",
+        "2",
+        "--warmup-s",
+        "0.5",
+        "--profile",
+        "perf",
+        "--notify",
+        "always"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "measure_2_seconds"
+      ]
+    },
+    {
+      "id": "T012-poll",
+      "scenario": "T012",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--duration-s",
+        "2",
+        "--warmup-s",
+        "0.5",
+        "--profile",
+        "perf",
+        "--notify",
+        "poll"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "measure_2_seconds"
+      ]
+    },
+    {
+      "id": "T013",
+      "scenario": "T013",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--burst",
+        "256",
+        "--burst-gap-us",
+        "1000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 100000
+    },
+    {
+      "id": "T014-1000",
+      "scenario": "T014",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--capacity",
+        "4",
+        "--messages",
+        "50000",
+        "--spin",
+        "1000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 50000
+    },
+    {
+      "id": "T014-auto",
+      "scenario": "T014",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--capacity",
+        "4",
+        "--messages",
+        "50000",
+        "--spin",
+        "auto"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 50000
+    },
+    {
+      "id": "T015",
+      "scenario": "T015",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [],
+      "expected": "parallel_clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "parallel_overlap"
+      ],
+      "messages": 200000,
+      "parallel_arguments": [
+        [
+          "--messages",
+          "200000",
+          "--seed",
+          "101"
+        ],
+        [
+          "--messages",
+          "200000",
+          "--seed",
+          "202"
+        ]
+      ]
+    },
+    {
+      "id": "T016",
+      "scenario": "T016",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--sessions",
+        "100",
+        "--messages",
+        "1000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "100_sessions",
+        "fds_equal"
+      ],
+      "messages": 1000
+    },
+    {
+      "id": "T017-batch8",
+      "scenario": "T017",
+      "suites": [
+        "smoke",
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--batch",
+        "8"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T017-batch64",
+      "scenario": "T017",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--batch",
+        "64"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T017-capacity4",
+      "scenario": "T017",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--capacity",
+        "4",
+        "--batch",
+        "8"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T017-lease",
+      "scenario": "T017",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--api",
+        "lease",
+        "--batch",
+        "8"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T018",
+      "scenario": "T018",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--batch",
+        "16",
+        "--messages",
+        "1003"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1003
+    },
+    {
+      "id": "T020-before_slot_write-1",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_SLOT_WRITE:1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-before_slot_write-1000",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_SLOT_WRITE:1000"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-before_tail_publish-1",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_TAIL_PUBLISH:1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-before_tail_publish-1000",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_TAIL_PUBLISH:1000"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-after_tail_publish-1",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-after_tail_publish-1000",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:1000"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-after_wake-1",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_WAKE:1",
+        "--producer-delay-us",
+        "200",
+        "--producer-delay-every",
+        "1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-after_wake-1000",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_WAKE:1000",
+        "--producer-delay-us",
+        "200",
+        "--producer-delay-every",
+        "1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020-before_wait-1",
+      "scenario": "T020",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_WAIT:1",
+        "--capacity",
+        "4",
+        "--consumer-delay-us",
+        "200",
+        "--consumer-delay-every",
+        "1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T021-before_slot_read-1",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_SLOT_READ:1",
+        "--capacity",
+        "4"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-before_slot_read-1000",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_SLOT_READ:1000",
+        "--capacity",
+        "4"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-before_head_release-1",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_HEAD_RELEASE:1",
+        "--capacity",
+        "4"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-before_head_release-1000",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_HEAD_RELEASE:1000",
+        "--capacity",
+        "4"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-after_head_release-1",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_HEAD_RELEASE:1",
+        "--capacity",
+        "4"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-after_head_release-1000",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_HEAD_RELEASE:1000",
+        "--capacity",
+        "4"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-after_wake-1",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_WAKE:1",
+        "--capacity",
+        "4",
+        "--consumer-delay-us",
+        "200",
+        "--consumer-delay-every",
+        "1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-after_wake-1000",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_WAKE:1000",
+        "--capacity",
+        "4",
+        "--consumer-delay-us",
+        "200",
+        "--consumer-delay-every",
+        "1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021-before_wait-1",
+      "scenario": "T021",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_WAIT:1",
+        "--capacity",
+        "4",
+        "--producer-delay-us",
+        "200",
+        "--producer-delay-every",
+        "1"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T022-after_create",
+      "scenario": "T022",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "controller:AFTER_CREATE:0"
+      ],
+      "expected": "controller_crash",
+      "timeout_seconds": 30,
+      "checks": [
+        "controller_sigkill"
+      ],
+      "requires_live": false
+    },
+    {
+      "id": "T022-after_spawn",
+      "scenario": "T022",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "controller:AFTER_SPAWN:0"
+      ],
+      "expected": "controller_crash",
+      "timeout_seconds": 30,
+      "checks": [
+        "controller_sigkill"
+      ],
+      "requires_live": true
+    },
+    {
+      "id": "T022-after_attached",
+      "scenario": "T022",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "controller:AFTER_ATTACHED:0"
+      ],
+      "expected": "controller_crash",
+      "timeout_seconds": 30,
+      "checks": [
+        "controller_sigkill"
+      ],
+      "requires_live": true
+    },
+    {
+      "id": "T022-running",
+      "scenario": "T022",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--duration-s",
+        "1",
+        "--crash-at",
+        "controller:RUNNING:200"
+      ],
+      "expected": "controller_crash",
+      "timeout_seconds": 30,
+      "checks": [
+        "controller_sigkill"
+      ],
+      "requires_live": true
+    },
+    {
+      "id": "T022-draining",
+      "scenario": "T022",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "controller:DRAINING:0"
+      ],
+      "expected": "controller_crash",
+      "timeout_seconds": 30,
+      "checks": [
+        "controller_sigkill"
+      ],
+      "requires_live": true
+    },
+    {
+      "id": "T023-producer",
+      "scenario": "T023",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--batch",
+        "8",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:1000"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T023-consumer",
+      "scenario": "T023",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--batch",
+        "8",
+        "--crash-at",
+        "consumer:AFTER_HEAD_RELEASE:1000"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T024",
+      "scenario": "T024",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--sessions",
+        "3",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:500"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "three_fresh_sessions"
+      ],
+      "reason": 1,
+      "fresh_counts": 100000
+    },
+    {
+      "id": "T025",
+      "scenario": "T025",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000000",
+        "--rate",
+        "100"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "sigint_delivered"
+      ],
+      "event": "sigint",
+      "reason": 5
+    },
+    {
+      "id": "T026",
+      "scenario": "T026",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--watchdog-s",
+        "2",
+        "--messages",
+        "1000000000",
+        "--rate",
+        "10"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [],
+      "reason": 4
+    },
+    {
+      "id": "T030-c64-p64",
+      "scenario": "T030",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "64",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030-c64-p256",
+      "scenario": "T030",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "256",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030-c64-p4096",
+      "scenario": "T030",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "4096",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030-c1024-p64",
+      "scenario": "T030",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "64",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030-c1024-p256",
+      "scenario": "T030",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "256",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030-c1024-p4096",
+      "scenario": "T030",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "4096",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T031-always",
+      "scenario": "T031",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "10000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "64",
+        "--notify",
+        "always"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 10000000
+    },
+    {
+      "id": "T031-poll",
+      "scenario": "T031",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "10000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "64",
+        "--notify",
+        "poll"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 10000000
+    },
+    {
+      "id": "T032",
+      "scenario": "T032",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--capacity",
+        "2",
+        "--messages",
+        "2000000",
+        "--wait-slice-ms",
+        "5000",
+        "--profile",
+        "perf"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready",
+        "under_120_seconds"
+      ],
+      "messages": 2000000
+    },
+    {
+      "id": "T033",
+      "scenario": "T033",
+      "suites": [
+        "large"
+      ],
+      "arguments": [
+        "--capacity",
+        "65536",
+        "--max-payload",
+        "4096",
+        "--messages",
+        "1000000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000,
+      "resource_check": "large_memory"
+    },
+    {
+      "id": "T034",
+      "scenario": "T034",
+      "suites": [
+        "soak"
+      ],
+      "arguments": [
+        "--duration-s",
+        "300",
+        "--varlen"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 330,
+      "checks": [
+        "soak_resources"
+      ],
+      "event": "soak"
+    },
+    {
+      "id": "T035-seed01",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "1",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed02",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "2",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed03",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "3",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed04",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "4",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed05",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "5",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed06",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "6",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed07",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "7",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed08",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "8",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed09",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "9",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed10",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "10",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed11",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "11",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed12",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "12",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed13",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "13",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed14",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "14",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed15",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "15",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed16",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "16",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed17",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "17",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed18",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "18",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed19",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "19",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed20",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "20",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed21",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "21",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed22",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "22",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed23",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "23",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed24",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "24",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed25",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "25",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed26",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "26",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed27",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "27",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed28",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "28",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed29",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "29",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed30",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "30",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed31",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "31",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed32",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "32",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed33",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "33",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed34",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "34",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed35",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "35",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed36",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "36",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed37",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "37",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed38",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "38",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed39",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "39",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed40",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "40",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed41",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "41",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed42",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "42",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed43",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "43",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed44",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "44",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed45",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "45",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed46",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "46",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed47",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "47",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed48",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "48",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed49",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "49",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035-seed50",
+      "scenario": "T035",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "50",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T036",
+      "scenario": "T036",
+      "suites": [
+        "sweep"
+      ],
+      "arguments": [],
+      "expected": "sweep",
+      "timeout_seconds": 18000,
+      "checks": []
+    },
+    {
+      "id": "T003c",
+      "scenario": "T003c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 100000
+    },
+    {
+      "id": "T004c",
+      "scenario": "T004c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "20000",
+        "--consumer-delay-us",
+        "100",
+        "--consumer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "producer_waited"
+      ],
+      "messages": 20000
+    },
+    {
+      "id": "T005c",
+      "scenario": "T005c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "2000",
+        "--producer-delay-us",
+        "500",
+        "--producer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "consumer_waited"
+      ],
+      "messages": 2000
+    },
+    {
+      "id": "T009c",
+      "scenario": "T009c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "10",
+        "--wait-slice-ms",
+        "5000",
+        "--hook",
+        "consumer_pre_wait_sleep_ms=300",
+        "--hook",
+        "producer_start_delay_ms=100",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "epoch_mismatch",
+        "no_late_ready",
+        "under_2_seconds"
+      ],
+      "messages": 10
+    },
+    {
+      "id": "T014c-1000",
+      "scenario": "T014c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--capacity",
+        "4",
+        "--messages",
+        "50000",
+        "--spin",
+        "1000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 50000
+    },
+    {
+      "id": "T014c-auto",
+      "scenario": "T014c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--capacity",
+        "4",
+        "--messages",
+        "50000",
+        "--spin",
+        "auto",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [],
+      "messages": 50000
+    },
+    {
+      "id": "T017c-batch8",
+      "scenario": "T017c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--batch",
+        "8",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T017c-batch64",
+      "scenario": "T017c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--batch",
+        "64",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T017c-capacity4",
+      "scenario": "T017c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--capacity",
+        "4",
+        "--batch",
+        "8",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T017c-lease",
+      "scenario": "T017c",
+      "suites": [
+        "scenario"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--varlen",
+        "--api",
+        "lease",
+        "--batch",
+        "8",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 30,
+      "checks": [
+        "batched_flushes"
+      ],
+      "messages": 1000000
+    },
+    {
+      "id": "T020c-before_slot_write-1",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_SLOT_WRITE:1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-before_slot_write-1000",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_SLOT_WRITE:1000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-before_tail_publish-1",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_TAIL_PUBLISH:1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-before_tail_publish-1000",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_TAIL_PUBLISH:1000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-after_tail_publish-1",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-after_tail_publish-1000",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:1000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-after_wake-1",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_WAKE:1",
+        "--producer-delay-us",
+        "200",
+        "--producer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-after_wake-1000",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_WAKE:1000",
+        "--producer-delay-us",
+        "200",
+        "--producer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T020c-before_wait-1",
+      "scenario": "T020c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:BEFORE_WAIT:1",
+        "--capacity",
+        "4",
+        "--consumer-delay-us",
+        "200",
+        "--consumer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "producer"
+    },
+    {
+      "id": "T021c-before_slot_read-1",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_SLOT_READ:1",
+        "--capacity",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-before_slot_read-1000",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_SLOT_READ:1000",
+        "--capacity",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-before_head_release-1",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_HEAD_RELEASE:1",
+        "--capacity",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-before_head_release-1000",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_HEAD_RELEASE:1000",
+        "--capacity",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-after_head_release-1",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_HEAD_RELEASE:1",
+        "--capacity",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-after_head_release-1000",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_HEAD_RELEASE:1000",
+        "--capacity",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-after_wake-1",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_WAKE:1",
+        "--capacity",
+        "4",
+        "--consumer-delay-us",
+        "200",
+        "--consumer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-after_wake-1000",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:AFTER_WAKE:1000",
+        "--capacity",
+        "4",
+        "--consumer-delay-us",
+        "200",
+        "--consumer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T021c-before_wait-1",
+      "scenario": "T021c",
+      "suites": [
+        "crash"
+      ],
+      "arguments": [
+        "--messages",
+        "100000",
+        "--crash-at",
+        "consumer:BEFORE_WAIT:1",
+        "--capacity",
+        "4",
+        "--producer-delay-us",
+        "200",
+        "--producer-delay-every",
+        "1",
+        "--notify",
+        "cond"
+      ],
+      "expected": "aborted",
+      "timeout_seconds": 30,
+      "checks": [
+        "under_5_seconds",
+        "injected_worker_killed"
+      ],
+      "reason": 1,
+      "crash_role": "consumer"
+    },
+    {
+      "id": "T030c-c64-p64",
+      "scenario": "T030c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "64",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030c-c64-p256",
+      "scenario": "T030c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "256",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030c-c64-p4096",
+      "scenario": "T030c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "4096",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030c-c1024-p64",
+      "scenario": "T030c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "64",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030c-c1024-p256",
+      "scenario": "T030c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "256",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T030c-c1024-p4096",
+      "scenario": "T030c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--messages",
+        "1000000",
+        "--capacity",
+        "1024",
+        "--max-payload",
+        "4096",
+        "--varlen",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [],
+      "messages": 1000000
+    },
+    {
+      "id": "T032c",
+      "scenario": "T032c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--capacity",
+        "2",
+        "--messages",
+        "2000000",
+        "--wait-slice-ms",
+        "5000",
+        "--profile",
+        "perf",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready",
+        "under_120_seconds"
+      ],
+      "messages": 2000000
+    },
+    {
+      "id": "T035c-seed01",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "1",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed02",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "2",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed03",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "3",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed04",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "4",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed05",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "5",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed06",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "6",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed07",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "7",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed08",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "8",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed09",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "9",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed10",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "10",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed11",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "11",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed12",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "12",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed13",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "13",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed14",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "14",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed15",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "15",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed16",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "16",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed17",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "17",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed18",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "18",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed19",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "19",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed20",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "20",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed21",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "21",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed22",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "22",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed23",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "23",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed24",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "24",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed25",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "25",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed26",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "26",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed27",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "27",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed28",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "28",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed29",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "29",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed30",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "30",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed31",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "31",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed32",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "32",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed33",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "33",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed34",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "34",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed35",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "35",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed36",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "36",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed37",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "37",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed38",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "38",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed39",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "39",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed40",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "40",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed41",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "41",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed42",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "42",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed43",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "43",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed44",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "44",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed45",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "45",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed46",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "46",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed47",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "47",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed48",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "48",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed49",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "49",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    },
+    {
+      "id": "T035c-seed50",
+      "scenario": "T035c",
+      "suites": [
+        "stress"
+      ],
+      "arguments": [
+        "--chaos",
+        "50",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--notify",
+        "cond"
+      ],
+      "expected": "clean",
+      "timeout_seconds": 120,
+      "checks": [
+        "no_late_ready"
+      ],
+      "messages": 200000
+    }
+  ]
+}

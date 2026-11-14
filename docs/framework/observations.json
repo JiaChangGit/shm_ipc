@@ -211,6 +211,30 @@
       "limits": "The incorrect assumption was in an ignored project-local orchestration script. No shared framework source was changed."
     },
     {
+      "id": "F020",
+      "recorded_on": "2026-11-14",
+      "areas": ["tool_reliability", "debugging", "teaching"],
+      "situation": "Build the Phase 5 validation tools as part of the system under test",
+      "observation": "Review identified false-success boundaries in missing metadata, partial selections and nested process cleanup. Regression cases now reject zero exit without statistics, missing sessions or fd counts, malformed histograms, incomplete sweeps and surviving process groups.",
+      "action": "Use small fake engines and synthetic records to test the checker independently. Preserve survivor observations before cleanup, and validate a worker PID against the owned process group before sending signals.",
+      "evidence": ["scripts/ipc_test_support.py", "scripts/test_all.py", "scripts/sweep_syscalls.py", "tests/test_ipc_support.py", "tests/test_harness.py", "tests/test_sweep_syscalls.py", "reports/phase-5/python-tests/result.json"],
+      "status": "checker_regressions_verified",
+      "proposal": "Treat result aggregation, evidence completeness and cleanup as review targets. A successful child exit is only one input to acceptance; focused debug coverage must remain visibly partial.",
+      "limits": "These tests cover the stated counterexamples, not every malformed artifact or possible process tree. No learner or token-cost improvement is inferred."
+    },
+    {
+      "id": "F021",
+      "recorded_on": "2026-11-14",
+      "areas": ["tool_reliability", "cross_host_handoff", "debugging"],
+      "situation": "The full Release batch reached the local wrapper's 3600-second aggregate deadline",
+      "observation": "197 cases had complete PASS records, while the last two lacked full harness acceptance. The wrapper returned 124; no completed case had failed. Detached Controller groups required a separate absence check after the harness interruption.",
+      "action": "Preserve the interrupted run and original source. Revalidate fingerprints, unchanged original decision-function AST, exact commands and raw records; reuse 197 complete cases and execute two unfinished cases in fresh sessions. Record both counts and the original nonzero exit explicitly.",
+      "evidence": ["docs/deviations.md", "tests/test_resume_harness.py", "reports/phase-5/interruption/original-test_all.py", "reports/phase-5/gate-main/result.json", "reports/phase-5/gate-main-resumed/result.json", "reports/phase-5.json"],
+      "status": "explicit_resumption_and_full_case_validation_completed",
+      "proposal": "Budget aggregate tool time from the full workload, distinguish case failure from tool interruption, and retain verifiable checkpoints. Process-group cleanup alone does not automatically cover descendants that create separate groups.",
+      "limits": "The local resume facility trusts preserved local evidence, requires the same checkout and unchanged original decision functions, and rejects recorded failures. It does not authenticate arbitrary external reports or imply that the interrupted command itself passed."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",

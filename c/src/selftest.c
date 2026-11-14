@@ -182,7 +182,31 @@ int ipc_selftest_spin(void)
     return 0;
 }
 
-static void mutate(uint8_t *image, size_t size, uint64_t *random_state)
+const uint8_t ipc_corrupt_generation[16] = {0x43, 0x4f, 0x52, 0x52, 0x55, 0x50, 0x54};
+
+int ipc_corrupt_image_init(void *image, size_t size)
+{
+    const ipc_config config = {8, 64, IPC_NOTIFY_POLL, 0, 0};
+    uint32_t stride = 0;
+    size_t expected = 0;
+    if (ipc_layout_size(&config, &stride, &expected) != IPC_OK || size != expected) {
+        return IPC_INVALID_ARGUMENT;
+    }
+    const int status = ipc_region_initialize(image, size, &config, ipc_corrupt_generation);
+    if (status != IPC_OK) return status;
+    uint8_t *bytes = image;
+    /* U13 的合成影像：五筆已發布資料，Producer 私有游標仍由 initial_position 起算。 */
+    for (uint64_t position = 0; position < 5U; ++position) {
+        uint8_t *slot = bytes + IPC_HEADER_SIZE + (size_t)position * stride;
+        const ipc_slot_header header = {position, 8, 0};
+        memcpy(slot, &header, sizeof(header));
+        ipc_put_le64(slot + sizeof(header), position);
+    }
+    atomic_store_explicit(&((ipc_header *)image)->tail, 5, memory_order_relaxed);
+    return IPC_OK;
+}
+
+void ipc_corrupt_mutate(uint8_t *image, size_t size, uint64_t *random_state)
 {
     *random_state = mix(*random_state);
     const uint32_t count = 1U + (uint32_t)(*random_state & UINT64_C(7));
@@ -197,7 +221,6 @@ static void mutate(uint8_t *image, size_t size, uint64_t *random_state)
 int ipc_selftest_corrupt(uint64_t seed, uint64_t iters)
 {
     const ipc_config config = {8, 64, IPC_NOTIFY_POLL, 0, 0};
-    const uint8_t generation[16] = {0x43, 0x4f, 0x52, 0x52, 0x55, 0x50, 0x54};
     uint8_t *original = NULL;
     uint8_t *image = NULL;
     ipc_endpoint *producer = NULL;
@@ -215,18 +238,9 @@ int ipc_selftest_corrupt(uint64_t seed, uint64_t iters)
     original = aligned_alloc(64, size);
     image = aligned_alloc(64, size);
     if (original == NULL || image == NULL
-        || ipc_region_initialize(original, size, &config, generation) != IPC_OK) {
+        || ipc_corrupt_image_init(original, size) != IPC_OK) {
         goto cleanup;
     }
-    /* 合成可 attach、已發布五筆的影像，只用於竄改安全檢查。
-     * 新 Producer 不會從舊 tail 續接，因此其操作可合法回傳 PROTOCOL_ERROR。 */
-    for (uint64_t position = 0; position < 5U; ++position) {
-        uint8_t *slot = original + IPC_HEADER_SIZE + (size_t)position * stride;
-        const ipc_slot_header header = {position, 8, 0};
-        memcpy(slot, &header, sizeof(header));
-        ipc_put_le64(slot + sizeof(header), position);
-    }
-    atomic_store_explicit(&((ipc_header *)original)->tail, 5, memory_order_relaxed);
     for (uint64_t iteration = 0; iteration < iters; ++iteration) {
         uint8_t guarded[80];
         const uint8_t send_data[64] = {0};
@@ -234,11 +248,11 @@ int ipc_selftest_corrupt(uint64_t seed, uint64_t iters)
         memcpy(image, original, size);
         const bool before_attach = (iteration & UINT64_C(1)) == 0;
         if (before_attach) {
-            mutate(image, size, &random_state);
+            ipc_corrupt_mutate(image, size, &random_state);
         }
-        const int producer_status = ipc_endpoint_open_mem(image, size, generation,
+        const int producer_status = ipc_endpoint_open_mem(image, size, ipc_corrupt_generation,
                                                          IPC_ROLE_PRODUCER, NULL, &producer);
-        const int consumer_status = ipc_endpoint_open_mem(image, size, generation,
+        const int consumer_status = ipc_endpoint_open_mem(image, size, ipc_corrupt_generation,
                                                          IPC_ROLE_CONSUMER, NULL, &consumer);
         if (!legal_status(producer_status) || !legal_status(consumer_status)
             || (producer_status == IPC_OK) != (producer != NULL)
@@ -250,7 +264,7 @@ int ipc_selftest_corrupt(uint64_t seed, uint64_t iters)
         atomic_store_explicit(&((ipc_header *)image)->lifecycle_state, IPC_STATE_RUNNING,
                               memory_order_release);
         if (!before_attach) {
-            mutate(image, size, &random_state);
+            ipc_corrupt_mutate(image, size, &random_state);
         }
         for (uint32_t call = 0; call < 32U; ++call) {
             if (consumer != NULL) {
