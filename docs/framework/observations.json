@@ -175,6 +175,30 @@
       "limits": "No arbitrary-scheduling or weak-memory proof, learner assessment, or matched token-cost improvement is implied."
     },
     {
+      "id": "F017",
+      "recorded_on": "2026-11-14",
+      "areas": ["context_reuse", "debugging", "teaching"],
+      "situation": "Implement the Phase 4 CLI, Controller and worker in parallel",
+      "observation": "A shared runtime contract and explicit file ownership allowed independent implementation. A separate specification review identified incompatible latency timing and START/state requirements before the formal gates.",
+      "action": "Record the smallest corrections in PLAN and deviations, then test delayed START state progression, abnormal exit after DONE, batch threshold injection and fresh sessions.",
+      "evidence": ["c/src/runtime.h", "docs/deviations.md", "c/tests/worker_start.c", "tests/test_c_runtime.py", "reports/phase-4.json"],
+      "status": "local_review_and_runtime_verified",
+      "proposal": "Before parallel edits, establish the shared interface and file ownership. Review the protocol against concrete schedules, and turn contradictions into bounded regression cases.",
+      "limits": "One local development phase; no measured speedup, token reduction or learner outcome is established. The framework source was not edited."
+    },
+    {
+      "id": "F018",
+      "recorded_on": "2026-11-14",
+      "areas": ["tool_reliability", "cross_host_handoff"],
+      "situation": "Finalize evidence while an agent adds two negative START test cases",
+      "observation": "All command gates passed, but the source fingerprint detected that worker_start.c changed after its first build. The first orchestration correctly returned failure rather than claiming that the final test bytes were verified.",
+      "action": "Preserve the original fingerprint, confirm application sources were unchanged, rebuild, and run the expanded START tests in Release and ASan before accepting the final fingerprint.",
+      "evidence": ["reports/phase-4/tested-source-initial.json", "reports/phase-4/gate-source-update.json", "reports/phase-4/worker-start-release/result.json", "reports/phase-4/worker-start-asan/result.json"],
+      "status": "drift_detected_and_focused_validation_completed",
+      "proposal": "Freeze implementation and test ownership before gates; retain source hashes and validate the affected scope when late edits occur.",
+      "limits": "This was coordination drift in a test file, not a failed application Gate or evidence of a general framework defect."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",

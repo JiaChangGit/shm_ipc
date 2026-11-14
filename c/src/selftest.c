@@ -15,25 +15,31 @@ static uint64_t mix(uint64_t value)
     return z ^ (z >> 31U);
 }
 
-static void put_le64(uint8_t *target, uint64_t value)
+void ipc_put_le64(uint8_t *target, uint64_t value)
 {
     for (uint32_t i = 0; i < 8U; ++i) {
         target[i] = (uint8_t)(value >> (8U * i));
     }
 }
 
-static uint32_t pattern(uint8_t buffer[IPC_PAYLOAD_MAX], uint64_t seed, uint64_t seq,
+uint32_t ipc_pattern_length(uint64_t seed, uint64_t seq, uint32_t maximum, bool varlen)
+{
+    const uint64_t base = mix(seed ^ mix(seq));
+    return varlen
+        ? 16U + (uint32_t)(mix(base ^ UINT64_C(0x5851f42d4c957f2d)) % (maximum - 15U))
+        : maximum;
+}
+
+uint32_t ipc_pattern_fill(uint8_t *buffer, uint64_t seed, uint64_t seq,
                         uint32_t maximum, bool varlen)
 {
     const uint64_t base = mix(seed ^ mix(seq));
-    const uint32_t length = varlen
-        ? 16U + (uint32_t)(mix(base ^ UINT64_C(0x5851f42d4c957f2d)) % (maximum - 15U))
-        : maximum;
-    put_le64(buffer, seq);
-    put_le64(buffer + 8U, 0);
+    const uint32_t length = ipc_pattern_length(seed, seq, maximum, varlen);
+    ipc_put_le64(buffer, seq);
+    ipc_put_le64(buffer + 8U, 0);
     for (uint32_t offset = 16U; offset < length; offset += 8U) {
         uint8_t word[8];
-        put_le64(word, mix(base + (uint64_t)((offset - 16U) / 8U)));
+        ipc_put_le64(word, mix(base + (uint64_t)((offset - 16U) / 8U)));
         const uint32_t remaining = length - offset;
         const uint32_t copied = remaining < 8U ? remaining : 8U;
         memcpy(buffer + offset, word, copied);
@@ -57,12 +63,12 @@ int ipc_selftest_pattern(uint64_t seed, uint64_t seq, uint32_t maximum, bool var
         fprintf(stderr, "FAIL pattern: max_payload is outside [64, 4096]\n");
         return 1;
     }
-    const uint32_t length = pattern(data, seed, seq, maximum, varlen);
+    const uint32_t length = ipc_pattern_fill(data, seed, seq, maximum, varlen);
     printf("len=%" PRIu32 " fnv=%016" PRIx64 "\n", length, fnv1a(data, length));
     return 0;
 }
 
-static uint32_t histogram_index(uint64_t value)
+uint32_t ipc_histogram_index(uint64_t value)
 {
     if (value < 8U) {
         return (uint32_t)value;
@@ -103,7 +109,7 @@ int ipc_selftest_vectors(void)
     };
     uint8_t data[IPC_PAYLOAD_MAX];
     for (size_t i = 0; i < sizeof(golden) / sizeof(golden[0]); ++i) {
-        const uint32_t length = pattern(data, golden[i].seed, golden[i].seq,
+        const uint32_t length = ipc_pattern_fill(data, golden[i].seed, golden[i].seq,
                                         golden[i].maximum, golden[i].varlen);
         if (length != golden[i].length || fnv1a(data, length) != golden[i].hash) {
             fprintf(stderr, "FAIL golden vector %zu\n", i);
@@ -113,14 +119,14 @@ int ipc_selftest_vectors(void)
     for (uint32_t i = 0; i < 496U; ++i) {
         const uint64_t low = histogram_low(i);
         const uint64_t high = i == 495U ? UINT64_MAX : histogram_low(i + 1U) - 1U;
-        if (histogram_index(low) != i || histogram_index(high) != i) {
+        if (ipc_histogram_index(low) != i || ipc_histogram_index(high) != i) {
             fprintf(stderr, "FAIL histogram boundary %" PRIu32 "\n", i);
             return 1;
         }
     }
-    if (histogram_index(8) != 8U || histogram_index(15) != 15U
-        || histogram_index(16) != 16U || histogram_index(1000) != 63U
-        || histogram_low(63) != 960U || histogram_index(UINT64_MAX) != 495U) {
+    if (ipc_histogram_index(8) != 8U || ipc_histogram_index(15) != 15U
+        || ipc_histogram_index(16) != 16U || ipc_histogram_index(1000) != 63U
+        || histogram_low(63) != 960U || ipc_histogram_index(UINT64_MAX) != 495U) {
         fprintf(stderr, "FAIL histogram reference values\n");
         return 1;
     }
@@ -218,7 +224,7 @@ int ipc_selftest_corrupt(uint64_t seed, uint64_t iters)
         uint8_t *slot = original + IPC_HEADER_SIZE + (size_t)position * stride;
         const ipc_slot_header header = {position, 8, 0};
         memcpy(slot, &header, sizeof(header));
-        put_le64(slot + sizeof(header), position);
+        ipc_put_le64(slot + sizeof(header), position);
     }
     atomic_store_explicit(&((ipc_header *)original)->tail, 5, memory_order_relaxed);
     for (uint64_t iteration = 0; iteration < iters; ++iteration) {

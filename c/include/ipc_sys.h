@@ -14,6 +14,15 @@
 
 uint64_t ipc_sys_count(void);
 void ipc_sys_reset_count(void);
+void ipc_sys_set_crash(uint64_t target);
+pid_t ipc_sys_getpid(void);
+pid_t ipc_sys_getppid(void);
+int ipc_sys_prctl_pdeathsig(int signal_number);
+int ipc_sys_socket_type(int fd, int *type);
+int ipc_sys_mkdir(const char *path, mode_t mode);
+int ipc_sys_rename(const char *old_path, const char *new_path);
+int ipc_sys_count_fds(void);
+_Noreturn void ipc_sys_exit(int status);
 int ipc_sys_memfd_create(const char *name, unsigned int flags);
 int ipc_sys_ftruncate(int fd, off_t size);
 int ipc_sys_posix_fallocate(int fd, off_t offset, off_t size);

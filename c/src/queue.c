@@ -46,6 +46,7 @@ int ipc_send_claim(ipc_endpoint *endpoint, uint8_t **payload)
         return IPC_PROTOCOL_ERROR;
     }
     if (used == (uint64_t)endpoint->region.config.capacity) {
+        endpoint->would_block += 1U;
         return IPC_WOULD_BLOCK;
     }
 
@@ -161,6 +162,9 @@ int ipc_recv_peek(ipc_endpoint *endpoint, const uint8_t **payload, uint32_t *len
         return IPC_PROTOCOL_ERROR;
     }
     if (available == 0) {
+        if (state != IPC_STATE_DRAINING) {
+            endpoint->would_block += 1U;
+        }
         return state == IPC_STATE_DRAINING ? IPC_END_OF_STREAM : IPC_WOULD_BLOCK;
     }
 

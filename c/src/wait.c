@@ -66,6 +66,27 @@ static void sleep_nanoseconds(uint64_t nanoseconds)
 
 void ipc_hook(ipc_endpoint *endpoint, ipc_hook_point point)
 {
+    if (endpoint->crash_enabled && point == endpoint->crash_point) {
+        uint64_t count;
+        if (point == IPC_HOOK_BEFORE_WAIT) {
+            count = ++endpoint->crash_wait_count;
+        } else if (endpoint->role == IPC_ROLE_PRODUCER) {
+            count = endpoint->tail_local + (uint64_t)endpoint->staged
+                - endpoint->region.config.initial_position;
+            if (point == IPC_HOOK_BEFORE_SLOT_WRITE) {
+                ++count;
+            }
+        } else {
+            count = endpoint->head_local + (uint64_t)endpoint->deferred
+                - endpoint->region.config.initial_position;
+            if (point == IPC_HOOK_BEFORE_SLOT_READ) {
+                ++count;
+            }
+        }
+        if (count >= endpoint->crash_n) {
+            (void)ipc_sys_kill(ipc_sys_getpid(), SIGKILL);
+        }
+    }
     if (endpoint->opts.chaos_enabled) {
         endpoint->chaos_state = mix64(endpoint->chaos_state);
         if ((endpoint->chaos_state & UINT64_C(63)) == 0) {

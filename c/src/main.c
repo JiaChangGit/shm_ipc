@@ -1,6 +1,7 @@
 #include "ipc.h"
 #include "probe.h"
 #include "selftest.h"
+#include "runtime.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -16,7 +17,18 @@ static void usage(FILE *stream)
             "Usage:\n"
             "  ipc-c probe [--json]\n"
             "  ipc-c selftest pattern [--seed S] [--seq N] [--max-payload P] [--varlen]\n"
-            "  ipc-c selftest corrupt [--seed S] [--iters N]\n");
+            "  ipc-c selftest corrupt [--seed S] [--iters N]\n"
+            "  ipc-c run --out-dir DIR (--messages N | --duration-s F) [options]\n"
+            "    --capacity N --max-payload N --notify poll|always|cond --spin N|auto\n"
+            "    --api copy|lease --batch N --profile correctness|perf --varlen --latency\n"
+            "    --warmup-s F --seed N --wait-slice-ms N --op-timeout-ms N --watchdog-s F\n"
+            "    --rate N --burst N --burst-gap-us N\n"
+            "    --producer-delay-us N --producer-delay-every N\n"
+            "    --consumer-delay-us N --consumer-delay-every N\n"
+            "    --cpu-producer N --cpu-consumer N --producer-exe PATH --consumer-exe PATH\n"
+            "    --sessions N --initial-position N --initial-epoch N\n"
+            "    --crash-at ROLE:POINT:N --crash-at-syscall ROLE:N --chaos N --hook NAME=VALUE\n"
+            "  ipc-c worker ... (controller only; control fd 3, memfd 4)\n");
 }
 
 static bool parse_u64(const char *text, uint64_t *out)
@@ -43,6 +55,10 @@ int main(int argc, char **argv)
     uint64_t iterations = 2000;
     bool varlen = false;
     bool is_pattern;
+
+    if (argc >= 2 && (strcmp(argv[1], "run") == 0 || strcmp(argv[1], "worker") == 0)) {
+        return ipc_runtime_cli(argc, argv, strcmp(argv[1], "worker") == 0);
+    }
 
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         usage(stdout);

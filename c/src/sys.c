@@ -1,22 +1,73 @@
 #include "ipc_sys.h"
 
 #include <errno.h>
+#include <dirent.h>
 #include <fcntl.h>
 #include <linux/futex.h>
 #include <stdatomic.h>
 #include <sys/mman.h>
 #include <sys/random.h>
+#include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static _Atomic uint64_t syscall_count = 0;
+static uint64_t crash_target = 0;
 
 static void count_call(void)
 {
-    (void)atomic_fetch_add_explicit(&syscall_count, UINT64_C(1), memory_order_relaxed);
+    uint64_t count = atomic_fetch_add_explicit(&syscall_count, UINT64_C(1), memory_order_relaxed) + 1U;
+    if (crash_target != 0 && count == crash_target) {
+        /* 注入不能再次進入計數包裝，否則會遞迴。 */
+        (void)kill(getpid(), SIGKILL);
+        _exit(128 + SIGKILL);
+    }
 }
+
+void ipc_sys_set_crash(uint64_t target) { crash_target = target; }
+
+pid_t ipc_sys_getpid(void) { count_call(); return getpid(); }
+pid_t ipc_sys_getppid(void) { count_call(); return getppid(); }
+int ipc_sys_prctl_pdeathsig(int signal_number)
+{
+    count_call();
+    return prctl(PR_SET_PDEATHSIG, signal_number, 0L, 0L, 0L);
+}
+int ipc_sys_socket_type(int fd, int *type)
+{
+    socklen_t size = sizeof(*type);
+    count_call();
+    return getsockopt(fd, SOL_SOCKET, SO_TYPE, type, &size);
+}
+int ipc_sys_mkdir(const char *path, mode_t mode) { count_call(); return mkdir(path, mode); }
+int ipc_sys_rename(const char *old_path, const char *new_path)
+{
+    count_call(); return rename(old_path, new_path);
+}
+int ipc_sys_count_fds(void)
+{
+    DIR *directory;
+    struct dirent *entry;
+    int count = 0;
+    int error;
+    count_call();
+    directory = opendir("/proc/self/fd");
+    if (directory == NULL) return -1;
+    errno = 0;
+    while ((entry = readdir(directory)) != NULL) {
+        if (strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0) ++count;
+    }
+    error = errno;
+    if (closedir(directory) != 0 && error == 0) error = errno;
+    errno = error;
+    return error == 0 ? count : -1;
+}
+_Noreturn void ipc_sys_exit(int status) { count_call(); _exit(status); }
 
 uint64_t ipc_sys_count(void)
 {

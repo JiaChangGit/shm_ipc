@@ -28,7 +28,7 @@ int ipc_session_create(const ipc_config *cfg, ipc_session **out)
     }
     session->fd = -1;
     session->size = size;
-    session->fd = ipc_sys_memfd_create("shm-ipc", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    session->fd = ipc_sys_memfd_create("ipc_lab", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (session->fd < 0) {
         result = IPC_SYSTEM_ERROR;
         goto cleanup;
@@ -83,16 +83,31 @@ int ipc_session_get_generation(const ipc_session *session, uint8_t generation[16
     return IPC_OK;
 }
 
+int ipc_session_transition_checked(ipc_session *session, uint32_t state)
+{
+    int not_empty_result, not_empty_errno, not_full_result;
+    ipc_header *header;
+    if (session == NULL || session->base == NULL) {
+        return IPC_INVALID_ARGUMENT;
+    }
+    header = session->base;
+    atomic_store_explicit(&header->lifecycle_state, state, memory_order_release);
+    (void)atomic_fetch_add_explicit(&header->not_empty_epoch, 1U, memory_order_release);
+    (void)atomic_fetch_add_explicit(&header->not_full_epoch, 1U, memory_order_release);
+    not_empty_result = ipc_sys_futex_wake(&header->not_empty_epoch, INT_MAX);
+    not_empty_errno = errno;
+    /* 第一個 wake 失敗也要嘗試另一端；已發布的狀態與 epoch 不可回滾。 */
+    not_full_result = ipc_sys_futex_wake(&header->not_full_epoch, INT_MAX);
+    if (not_empty_result < 0) {
+        errno = not_empty_errno;
+        return IPC_SYSTEM_ERROR;
+    }
+    return not_full_result < 0 ? IPC_SYSTEM_ERROR : IPC_OK;
+}
+
 void ipc_session_set_state(ipc_session *session, uint32_t state)
 {
-    if (session != NULL && session->base != NULL) {
-        ipc_header *header = session->base;
-        atomic_store_explicit(&header->lifecycle_state, state, memory_order_release);
-        (void)atomic_fetch_add_explicit(&header->not_empty_epoch, 1U, memory_order_release);
-        (void)atomic_fetch_add_explicit(&header->not_full_epoch, 1U, memory_order_release);
-        (void)ipc_sys_futex_wake(&header->not_empty_epoch, INT_MAX);
-        (void)ipc_sys_futex_wake(&header->not_full_epoch, INT_MAX);
-    }
+    (void)ipc_session_transition_checked(session, state);
 }
 
 int ipc_session_abort(ipc_session *session, uint32_t reason)
@@ -103,8 +118,7 @@ int ipc_session_abort(ipc_session *session, uint32_t reason)
     }
     header = session->base;
     atomic_store_explicit(&header->abort_reason, reason, memory_order_relaxed);
-    ipc_session_set_state(session, IPC_STATE_ABORTED);
-    return IPC_OK;
+    return ipc_session_transition_checked(session, IPC_STATE_ABORTED);
 }
 
 void ipc_session_destroy(ipc_session *session)

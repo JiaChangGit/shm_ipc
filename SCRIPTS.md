@@ -9,12 +9,20 @@
 | 等待協定模型 Gate | `python3 model/check.py --all` | 正確變體通過；錯誤變體產生反例；全部符合預期才 exit 0 |
 | 保存模型結果 | `python3 model/check.py --all --output reports/phase-1-model.json` | 每個 case 的參數、實際結論、狀態數及反例 |
 | C 建置 | `python3 scripts/build_all.py --engine c --preset release,asan,tsan` | 三個獨立 build 目錄；平行度最多 4 |
-| C Release 單元測試 | `ctest --test-dir build/c/release --output-on-failure` | U1–U17，加上 wait_edges、state_wait，共 19 項 |
+| C Release 單元測試 | `ctest --test-dir build/c/release --output-on-failure` | U1–U17，加上 wait_edges、state_wait、ctrl_runtime、worker_start、state_failure，共 22 項 |
 | C ASan／UBSan | `ctest --test-dir build/c/asan --output-on-failure` | 同一組測試，含記憶體與未定義行為檢查 |
 | C TSan | `ctest --test-dir build/c/tsan --output-on-failure -R '^U14$'` | 三模式各跑 copy 與 batch 8，每輪 100 萬筆；只驗單一程序雙執行緒 |
 | C 跨程序等待 | `build/c/release/ipc-unit U15` | ALWAYS／COND 各 20 萬筆；5 秒切片，要求 late_ready=0 |
 | C 等待邊界 | `build/c/release/ipc-wait-edges` | 控制 frame、signal、無資料喚醒、chaos 序列 |
 | C 狀態通知 | `build/c/release/ipc-state-wait` | DRAINING／STOPPING／ABORTED、雙 epoch 與 waiter 清除 |
+| C 控制 frame | `build/c/release/ipc-ctrl-runtime` | LE 編碼、錯誤長度、零長 packet、EOF 與 SIGPIPE 防護 |
+| C START 狀態邊界 | `ctest --test-dir build/c/release -R '^worker_start$' --verbose` | 7 個固定時序案例；直接 fork 進 worker，實際 exec 由 run 驗證 |
+| C 狀態通知失敗 | `build/c/release/ipc-state-failure` | 注入 wake 錯誤；兩端均嘗試通知，已發布狀態不回滾 |
+| C 傳輸與排空 | `build/c/release/ipc-c run --messages 100000 --varlen --out-dir test-out/manual-copy` | RESULT OK；三個統計 JSON 與 live.json |
+| C batch 與 COND | `build/c/release/ipc-c run --messages 100000 --varlen --batch 8 --notify cond --out-dir test-out/manual-batch` | 計數一致、verify 全 0；flushes 少於 count |
+| C duration | `build/c/release/ipc-c run --duration-s 2 --warmup-s 0.5 --profile perf --out-dir test-out/manual-duration` | 分開記錄全部傳輸與 measure 區間 |
+| C crash 與重建 | `build/c/release/ipc-c run --messages 100000 --sessions 3 --crash-at producer:AFTER_TAIL_PUBLISH:500 --out-dir test-out/manual-crash` | exit 2；第一個 ABORTED，其後兩個 OK |
+| C 程序整合回歸 | `python3 -B -m unittest discover -s tests -p test_c_runtime.py -v` | 有限的正常、故障與資源回收案例；完整矩陣在 Phase 5 |
 | C 竄改 Gate | `build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000` | attach 前／後交替竄改、合法 Status、buffer 邊界與有限步數 |
 | C 能力探測 | `build/c/release/ipc-c probe --json` | 必要能力全部為 true；waitv 為選配 |
 | 腳本回歸 | `python3 -B -m unittest discover -s tests -v` | 有關錯誤輸入與邊界行為的檢查 |

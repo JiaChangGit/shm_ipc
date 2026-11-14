@@ -106,6 +106,11 @@ struct ipc_endpoint {
     ipc_wait_stats wait_stats;
     uint64_t chaos_state;
     bool pre_wait_sleep_done;
+    bool crash_enabled;
+    ipc_hook_point crash_point;
+    uint64_t crash_n;
+    uint64_t crash_wait_count;
+    uint64_t would_block;
 };
 
 void ipc_spin_init(ipc_spin_state *spin);
@@ -115,6 +120,8 @@ void ipc_spin_feedback(ipc_spin_state *spin, bool satisfied, uint32_t spins);
 void ipc_hook(ipc_endpoint *endpoint, ipc_hook_point point);
 int ipc_notify_not_empty(ipc_endpoint *endpoint);
 int ipc_notify_not_full(ipc_endpoint *endpoint);
+/* Controller 用此介面接收 wake 失敗；固定的公開 void API 仍保留。 */
+int ipc_session_transition_checked(ipc_session *session, uint32_t state);
 
 int ipc_region_open_fd(int fd, const uint8_t generation[16], struct ipc_region *out);
 int ipc_region_open_mem(void *base, size_t size, const uint8_t generation[16], struct ipc_region *out);

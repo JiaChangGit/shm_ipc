@@ -491,6 +491,9 @@ INIT → READY → RUNNING → (STOPPING →) DRAINING → STOPPED
 任一非終止狀態 → ABORTED（終止；不可回 RUNNING）
 ```
 
+STOPPED 在 EOF 與 wait4 退出驗證完成前，仍可因異常退出轉成 ABORTED；
+此例外用來滿足 §8.4 的退出驗證要求，見 [D002](deviations.md#d002stopped-後仍須驗證退出結果)。
+
 Controller 每次改 state 的固定動作（封裝成一個函式）：`state.store(new, release)` → 兩個 epoch 各 `fetch_add(1, release)` → 兩個 epoch 各 `FUTEX_WAKE(INT_MAX)`。設 `ABORTED` 前先寫 `abort_reason`。
 
 ### 8.2 啟動順序
@@ -505,7 +508,10 @@ Controller 每次改 state 的固定動作（封裝成一個函式）：`state.s
 5. 把 `{controller_pid, producer_pid, consumer_pid}` 寫入 `<out-dir>/live.json`（寫暫存檔再 `rename`）。
 6. Worker 啟動：`prctl(PR_SET_PDEATHSIG, SIGKILL)` → 檢查 `getppid() == --parent-pid`（不符直接 exit 4）→ 忽略 `SIGPIPE`、裝空的 `SIGUSR1` handler → 設 CPU affinity → 由 fd 4 attach（§5.3）→ 關閉 fd 4 → 對自己的 `*_attached` 做 CAS 0→1（失敗回 `INVALID_STATE`）→ 送 `ATTACHED`。
 7. Controller 收齊兩個 `ATTACHED`（期限 5 s）→ 設 `RUNNING` → 對兩邊送 `START`。
-8. Worker 收到 `START`（最多等 10 s，逾時 exit 4）且讀到 `state == RUNNING` 後才進入 data plane。
+8. Worker 收到完整合法的 `START`（最多等 10 s，逾時 exit 4）後驗證 state。
+   Producer 接受 RUNNING / STOPPING；Consumer 接受 RUNNING / STOPPING / DRAINING，
+   以容許 Controller 在 worker 被排程前已向前推進。ABORTED 對應 exit 2，
+   其餘狀態拒絕。原因見 [D004](deviations.md#d004收到-start-時狀態可能已向前推進)。
 
 Controller 必須維持單執行緒（`PR_SET_PDEATHSIG` 綁定建立子 process 的那條執行緒）。
 
@@ -629,6 +635,9 @@ Golden vectors（`timestamp = 0`；`fnv` 為整個 payload 的 FNV-1a 64，offse
 | `--batch N`（預設 1） | 每 `stage` 滿 N 筆 `flush` 一次；遇到 `WOULD_BLOCK` 時走 `wait_writable`（會自動 flush） | 每 `defer` 滿 N 筆 `flush_release` 一次；遇到 `WOULD_BLOCK` 時走 `wait_readable` |
 
 `batch = 1` 且 `api = copy` 時直接用 `send_until / recv_until`。
+啟用 `--latency` 時例外：worker 明確展開相同的 lease / staging 原語，
+以便在 stage 前與 peek 後、複製前取時鐘；copy 的資料複製語意不變。
+原因與邊界見 [D001](deviations.md#d001latency-模式需要在複製前後取樣)。
 
 ### 9.4 Consumer 驗證計數
 
@@ -924,6 +933,8 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 | `cache_peer`、`packed_hot`（僅 C，Phase 10） | 見 §12.1 |
 
 `--crash-at ROLE:POINT:N`：該 role 的訊息計數達到 N（1 起算）且到達 POINT 時 `kill(getpid(), SIGKILL)`。`BEFORE_WAIT` 的 N 是第 N 次即將呼叫 `futex_wait`。Controller 的 N 是到達該點後再等的毫秒數。
+Batch 發布與釋放點以該批最後一筆計數，首次達到或超過 N 即觸發；
+逐筆 slot 點維持逐筆計數，見 [D003](deviations.md#d003batch-的-crash-計數在發布邊界判斷)。
 
 ```
 producer:   BEFORE_SLOT_WRITE  BEFORE_TAIL_PUBLISH  AFTER_TAIL_PUBLISH  AFTER_WAKE  BEFORE_WAIT
