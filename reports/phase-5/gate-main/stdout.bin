@@ -1,0 +1,395 @@
+RUN engine=c case=T001-p64
+PASS engine=c case=T001-p64 duration=0.023
+RUN engine=c case=T001-p256
+PASS engine=c case=T001-p256 duration=0.009
+RUN engine=c case=T001-p4096
+PASS engine=c case=T001-p4096 duration=0.020
+RUN engine=c case=T002-n64
+PASS engine=c case=T002-n64 duration=0.019
+RUN engine=c case=T002-n65
+PASS engine=c case=T002-n65 duration=0.009
+RUN engine=c case=T002-n129
+PASS engine=c case=T002-n129 duration=0.021
+RUN engine=c case=T003
+PASS engine=c case=T003 duration=0.092
+RUN engine=c case=T004
+PASS engine=c case=T004 duration=4.126
+RUN engine=c case=T005
+PASS engine=c case=T005 duration=1.388
+RUN engine=c case=T006
+PASS engine=c case=T006 duration=0.102
+RUN engine=c case=T007
+PASS engine=c case=T007 duration=0.696
+RUN engine=c case=T008
+PASS engine=c case=T008 duration=0.082
+RUN engine=c case=T009
+PASS engine=c case=T009 duration=0.319
+RUN engine=c case=T010
+PASS engine=c case=T010 duration=3.022
+RUN engine=c case=T011
+PASS engine=c case=T011 duration=0.077
+RUN engine=c case=T012-always
+PASS engine=c case=T012-always duration=2.531
+RUN engine=c case=T012-poll
+PASS engine=c case=T012-poll duration=2.526
+RUN engine=c case=T013
+PASS engine=c case=T013 duration=0.613
+RUN engine=c case=T014-1000
+PASS engine=c case=T014-1000 duration=0.061
+RUN engine=c case=T014-auto
+PASS engine=c case=T014-auto duration=0.082
+RUN engine=c case=T015
+PASS engine=c case=T015 duration=0.158
+RUN engine=c case=T016
+PASS engine=c case=T016 duration=1.042
+RUN engine=c case=T017-batch8
+PASS engine=c case=T017-batch8 duration=0.214
+RUN engine=c case=T017-batch64
+PASS engine=c case=T017-batch64 duration=1.083
+RUN engine=c case=T017-capacity4
+PASS engine=c case=T017-capacity4 duration=5.377
+RUN engine=c case=T017-lease
+PASS engine=c case=T017-lease duration=0.226
+RUN engine=c case=T018
+PASS engine=c case=T018 duration=0.020
+RUN engine=c case=T020-before_slot_write-1
+PASS engine=c case=T020-before_slot_write-1 duration=0.021
+RUN engine=c case=T020-before_slot_write-1000
+PASS engine=c case=T020-before_slot_write-1000 duration=0.019
+RUN engine=c case=T020-before_tail_publish-1
+PASS engine=c case=T020-before_tail_publish-1 duration=0.020
+RUN engine=c case=T020-before_tail_publish-1000
+PASS engine=c case=T020-before_tail_publish-1000 duration=0.008
+RUN engine=c case=T020-after_tail_publish-1
+PASS engine=c case=T020-after_tail_publish-1 duration=0.019
+RUN engine=c case=T020-after_tail_publish-1000
+PASS engine=c case=T020-after_tail_publish-1000 duration=0.022
+RUN engine=c case=T020-after_wake-1
+PASS engine=c case=T020-after_wake-1 duration=0.020
+RUN engine=c case=T020-after_wake-1000
+PASS engine=c case=T020-after_wake-1000 duration=0.350
+RUN engine=c case=T020-before_wait-1
+PASS engine=c case=T020-before_wait-1 duration=0.019
+RUN engine=c case=T021-before_slot_read-1
+PASS engine=c case=T021-before_slot_read-1 duration=0.020
+RUN engine=c case=T021-before_slot_read-1000
+PASS engine=c case=T021-before_slot_read-1000 duration=0.010
+RUN engine=c case=T021-before_head_release-1
+PASS engine=c case=T021-before_head_release-1 duration=0.020
+RUN engine=c case=T021-before_head_release-1000
+PASS engine=c case=T021-before_head_release-1000 duration=0.019
+RUN engine=c case=T021-after_head_release-1
+PASS engine=c case=T021-after_head_release-1 duration=0.020
+RUN engine=c case=T021-after_head_release-1000
+PASS engine=c case=T021-after_head_release-1000 duration=0.025
+RUN engine=c case=T021-after_wake-1
+PASS engine=c case=T021-after_wake-1 duration=0.020
+RUN engine=c case=T021-after_wake-1000
+PASS engine=c case=T021-after_wake-1000 duration=0.350
+RUN engine=c case=T021-before_wait-1
+PASS engine=c case=T021-before_wait-1 duration=0.020
+RUN engine=c case=T022-after_create
+PASS engine=c case=T022-after_create duration=0.010
+RUN engine=c case=T022-after_spawn
+PASS engine=c case=T022-after_spawn duration=0.009
+RUN engine=c case=T022-after_attached
+PASS engine=c case=T022-after_attached duration=0.010
+RUN engine=c case=T022-running
+PASS engine=c case=T022-running duration=0.212
+RUN engine=c case=T022-draining
+PASS engine=c case=T022-draining duration=0.082
+RUN engine=c case=T023-producer
+PASS engine=c case=T023-producer duration=0.020
+RUN engine=c case=T023-consumer
+PASS engine=c case=T023-consumer duration=0.020
+RUN engine=c case=T024
+PASS engine=c case=T024 duration=0.190
+RUN engine=c case=T025
+PASS engine=c case=T025 duration=0.240
+RUN engine=c case=T026
+PASS engine=c case=T026 duration=2.070
+RUN engine=c case=T030-c64-p64
+PASS engine=c case=T030-c64-p64 duration=0.774
+RUN engine=c case=T030-c64-p256
+PASS engine=c case=T030-c64-p256 duration=0.816
+RUN engine=c case=T030-c64-p4096
+PASS engine=c case=T030-c64-p4096 duration=1.497
+RUN engine=c case=T030-c1024-p64
+PASS engine=c case=T030-c1024-p64 duration=0.636
+RUN engine=c case=T030-c1024-p256
+PASS engine=c case=T030-c1024-p256 duration=0.695
+RUN engine=c case=T030-c1024-p4096
+PASS engine=c case=T030-c1024-p4096 duration=1.268
+RUN engine=c case=T031-always
+PASS engine=c case=T031-always duration=5.555
+RUN engine=c case=T031-poll
+PASS engine=c case=T031-poll duration=0.803
+RUN engine=c case=T032
+PASS engine=c case=T032 duration=2.848
+RUN engine=c case=T035-seed01
+PASS engine=c case=T035-seed01 duration=29.320
+RUN engine=c case=T035-seed02
+PASS engine=c case=T035-seed02 duration=38.891
+RUN engine=c case=T035-seed03
+PASS engine=c case=T035-seed03 duration=29.757
+RUN engine=c case=T035-seed04
+PASS engine=c case=T035-seed04 duration=38.733
+RUN engine=c case=T035-seed05
+PASS engine=c case=T035-seed05 duration=29.156
+RUN engine=c case=T035-seed06
+PASS engine=c case=T035-seed06 duration=39.250
+RUN engine=c case=T035-seed07
+PASS engine=c case=T035-seed07 duration=29.818
+RUN engine=c case=T035-seed08
+PASS engine=c case=T035-seed08 duration=38.371
+RUN engine=c case=T035-seed09
+PASS engine=c case=T035-seed09 duration=31.357
+RUN engine=c case=T035-seed10
+PASS engine=c case=T035-seed10 duration=41.431
+RUN engine=c case=T035-seed11
+PASS engine=c case=T035-seed11 duration=31.628
+RUN engine=c case=T035-seed12
+PASS engine=c case=T035-seed12 duration=42.683
+RUN engine=c case=T035-seed13
+PASS engine=c case=T035-seed13 duration=32.398
+RUN engine=c case=T035-seed14
+PASS engine=c case=T035-seed14 duration=39.644
+RUN engine=c case=T035-seed15
+PASS engine=c case=T035-seed15 duration=32.878
+RUN engine=c case=T035-seed16
+PASS engine=c case=T035-seed16 duration=41.084
+RUN engine=c case=T035-seed17
+PASS engine=c case=T035-seed17 duration=32.107
+RUN engine=c case=T035-seed18
+PASS engine=c case=T035-seed18 duration=41.279
+RUN engine=c case=T035-seed19
+PASS engine=c case=T035-seed19 duration=29.779
+RUN engine=c case=T035-seed20
+PASS engine=c case=T035-seed20 duration=39.695
+RUN engine=c case=T035-seed21
+PASS engine=c case=T035-seed21 duration=30.371
+RUN engine=c case=T035-seed22
+PASS engine=c case=T035-seed22 duration=36.629
+RUN engine=c case=T035-seed23
+PASS engine=c case=T035-seed23 duration=28.009
+RUN engine=c case=T035-seed24
+PASS engine=c case=T035-seed24 duration=36.731
+RUN engine=c case=T035-seed25
+PASS engine=c case=T035-seed25 duration=28.025
+RUN engine=c case=T035-seed26
+PASS engine=c case=T035-seed26 duration=37.572
+RUN engine=c case=T035-seed27
+PASS engine=c case=T035-seed27 duration=30.756
+RUN engine=c case=T035-seed28
+PASS engine=c case=T035-seed28 duration=35.888
+RUN engine=c case=T035-seed29
+PASS engine=c case=T035-seed29 duration=30.448
+RUN engine=c case=T035-seed30
+PASS engine=c case=T035-seed30 duration=35.692
+RUN engine=c case=T035-seed31
+PASS engine=c case=T035-seed31 duration=28.734
+RUN engine=c case=T035-seed32
+PASS engine=c case=T035-seed32 duration=36.556
+RUN engine=c case=T035-seed33
+PASS engine=c case=T035-seed33 duration=31.095
+RUN engine=c case=T035-seed34
+PASS engine=c case=T035-seed34 duration=41.834
+RUN engine=c case=T035-seed35
+PASS engine=c case=T035-seed35 duration=32.154
+RUN engine=c case=T035-seed36
+PASS engine=c case=T035-seed36 duration=42.057
+RUN engine=c case=T035-seed37
+PASS engine=c case=T035-seed37 duration=32.024
+RUN engine=c case=T035-seed38
+PASS engine=c case=T035-seed38 duration=42.318
+RUN engine=c case=T035-seed39
+PASS engine=c case=T035-seed39 duration=32.248
+RUN engine=c case=T035-seed40
+PASS engine=c case=T035-seed40 duration=40.745
+RUN engine=c case=T035-seed41
+PASS engine=c case=T035-seed41 duration=33.084
+RUN engine=c case=T035-seed42
+PASS engine=c case=T035-seed42 duration=41.593
+RUN engine=c case=T035-seed43
+PASS engine=c case=T035-seed43 duration=32.909
+RUN engine=c case=T035-seed44
+PASS engine=c case=T035-seed44 duration=42.371
+RUN engine=c case=T035-seed45
+PASS engine=c case=T035-seed45 duration=33.177
+RUN engine=c case=T035-seed46
+PASS engine=c case=T035-seed46 duration=42.519
+RUN engine=c case=T035-seed47
+PASS engine=c case=T035-seed47 duration=32.229
+RUN engine=c case=T035-seed48
+PASS engine=c case=T035-seed48 duration=41.917
+RUN engine=c case=T035-seed49
+PASS engine=c case=T035-seed49 duration=31.894
+RUN engine=c case=T035-seed50
+PASS engine=c case=T035-seed50 duration=41.585
+RUN engine=c case=T003c
+PASS engine=c case=T003c duration=0.036
+RUN engine=c case=T004c
+PASS engine=c case=T004c duration=4.226
+RUN engine=c case=T005c
+PASS engine=c case=T005c duration=1.413
+RUN engine=c case=T009c
+PASS engine=c case=T009c duration=0.324
+RUN engine=c case=T014c-1000
+PASS engine=c case=T014c-1000 duration=0.026
+RUN engine=c case=T014c-auto
+PASS engine=c case=T014c-auto duration=0.015
+RUN engine=c case=T017c-batch8
+PASS engine=c case=T017c-batch8 duration=0.176
+RUN engine=c case=T017c-batch64
+PASS engine=c case=T017c-batch64 duration=1.005
+RUN engine=c case=T017c-capacity4
+PASS engine=c case=T017c-capacity4 duration=7.151
+RUN engine=c case=T017c-lease
+PASS engine=c case=T017c-lease duration=0.153
+RUN engine=c case=T020c-before_slot_write-1
+PASS engine=c case=T020c-before_slot_write-1 duration=0.020
+RUN engine=c case=T020c-before_slot_write-1000
+PASS engine=c case=T020c-before_slot_write-1000 duration=0.020
+RUN engine=c case=T020c-before_tail_publish-1
+PASS engine=c case=T020c-before_tail_publish-1 duration=0.009
+RUN engine=c case=T020c-before_tail_publish-1000
+PASS engine=c case=T020c-before_tail_publish-1000 duration=0.020
+RUN engine=c case=T020c-after_tail_publish-1
+PASS engine=c case=T020c-after_tail_publish-1 duration=0.021
+RUN engine=c case=T020c-after_tail_publish-1000
+PASS engine=c case=T020c-after_tail_publish-1000 duration=0.020
+RUN engine=c case=T020c-after_wake-1
+PASS engine=c case=T020c-after_wake-1 duration=0.021
+RUN engine=c case=T020c-after_wake-1000
+PASS engine=c case=T020c-after_wake-1000 duration=0.340
+RUN engine=c case=T020c-before_wait-1
+PASS engine=c case=T020c-before_wait-1 duration=0.019
+RUN engine=c case=T021c-before_slot_read-1
+PASS engine=c case=T021c-before_slot_read-1 duration=0.020
+RUN engine=c case=T021c-before_slot_read-1000
+PASS engine=c case=T021c-before_slot_read-1000 duration=0.021
+RUN engine=c case=T021c-before_head_release-1
+PASS engine=c case=T021c-before_head_release-1 duration=0.020
+RUN engine=c case=T021c-before_head_release-1000
+PASS engine=c case=T021c-before_head_release-1000 duration=0.021
+RUN engine=c case=T021c-after_head_release-1
+PASS engine=c case=T021c-after_head_release-1 duration=0.021
+RUN engine=c case=T021c-after_head_release-1000
+PASS engine=c case=T021c-after_head_release-1000 duration=0.021
+RUN engine=c case=T021c-after_wake-1
+PASS engine=c case=T021c-after_wake-1 duration=0.020
+RUN engine=c case=T021c-after_wake-1000
+PASS engine=c case=T021c-after_wake-1000 duration=0.344
+RUN engine=c case=T021c-before_wait-1
+PASS engine=c case=T021c-before_wait-1 duration=0.022
+RUN engine=c case=T030c-c64-p64
+PASS engine=c case=T030c-c64-p64 duration=0.154
+RUN engine=c case=T030c-c64-p256
+PASS engine=c case=T030c-c64-p256 duration=0.169
+RUN engine=c case=T030c-c64-p4096
+PASS engine=c case=T030c-c64-p4096 duration=0.885
+RUN engine=c case=T030c-c1024-p64
+PASS engine=c case=T030c-c1024-p64 duration=0.144
+RUN engine=c case=T030c-c1024-p256
+PASS engine=c case=T030c-c1024-p256 duration=0.185
+RUN engine=c case=T030c-c1024-p4096
+PASS engine=c case=T030c-c1024-p4096 duration=0.600
+RUN engine=c case=T032c
+PASS engine=c case=T032c duration=1.411
+RUN engine=c case=T035c-seed01
+PASS engine=c case=T035c-seed01 duration=33.433
+RUN engine=c case=T035c-seed02
+PASS engine=c case=T035c-seed02 duration=39.601
+RUN engine=c case=T035c-seed03
+PASS engine=c case=T035c-seed03 duration=33.697
+RUN engine=c case=T035c-seed04
+PASS engine=c case=T035c-seed04 duration=39.637
+RUN engine=c case=T035c-seed05
+PASS engine=c case=T035c-seed05 duration=33.477
+RUN engine=c case=T035c-seed06
+PASS engine=c case=T035c-seed06 duration=39.582
+RUN engine=c case=T035c-seed07
+PASS engine=c case=T035c-seed07 duration=30.112
+RUN engine=c case=T035c-seed08
+PASS engine=c case=T035c-seed08 duration=33.446
+RUN engine=c case=T035c-seed09
+PASS engine=c case=T035c-seed09 duration=33.592
+RUN engine=c case=T035c-seed10
+PASS engine=c case=T035c-seed10 duration=39.697
+RUN engine=c case=T035c-seed11
+PASS engine=c case=T035c-seed11 duration=33.370
+RUN engine=c case=T035c-seed12
+PASS engine=c case=T035c-seed12 duration=39.607
+RUN engine=c case=T035c-seed13
+PASS engine=c case=T035c-seed13 duration=33.398
+RUN engine=c case=T035c-seed14
+PASS engine=c case=T035c-seed14 duration=39.394
+RUN engine=c case=T035c-seed15
+PASS engine=c case=T035c-seed15 duration=33.501
+RUN engine=c case=T035c-seed16
+PASS engine=c case=T035c-seed16 duration=39.791
+RUN engine=c case=T035c-seed17
+PASS engine=c case=T035c-seed17 duration=33.241
+RUN engine=c case=T035c-seed18
+PASS engine=c case=T035c-seed18 duration=39.273
+RUN engine=c case=T035c-seed19
+PASS engine=c case=T035c-seed19 duration=33.635
+RUN engine=c case=T035c-seed20
+PASS engine=c case=T035c-seed20 duration=39.992
+RUN engine=c case=T035c-seed21
+PASS engine=c case=T035c-seed21 duration=33.900
+RUN engine=c case=T035c-seed22
+PASS engine=c case=T035c-seed22 duration=40.111
+RUN engine=c case=T035c-seed23
+PASS engine=c case=T035c-seed23 duration=33.662
+RUN engine=c case=T035c-seed24
+PASS engine=c case=T035c-seed24 duration=39.799
+RUN engine=c case=T035c-seed25
+PASS engine=c case=T035c-seed25 duration=33.289
+RUN engine=c case=T035c-seed26
+PASS engine=c case=T035c-seed26 duration=39.229
+RUN engine=c case=T035c-seed27
+PASS engine=c case=T035c-seed27 duration=33.371
+RUN engine=c case=T035c-seed28
+PASS engine=c case=T035c-seed28 duration=39.721
+RUN engine=c case=T035c-seed29
+PASS engine=c case=T035c-seed29 duration=33.482
+RUN engine=c case=T035c-seed30
+PASS engine=c case=T035c-seed30 duration=41.373
+RUN engine=c case=T035c-seed31
+PASS engine=c case=T035c-seed31 duration=33.648
+RUN engine=c case=T035c-seed32
+PASS engine=c case=T035c-seed32 duration=40.798
+RUN engine=c case=T035c-seed33
+PASS engine=c case=T035c-seed33 duration=33.733
+RUN engine=c case=T035c-seed34
+PASS engine=c case=T035c-seed34 duration=39.397
+RUN engine=c case=T035c-seed35
+PASS engine=c case=T035c-seed35 duration=33.340
+RUN engine=c case=T035c-seed36
+PASS engine=c case=T035c-seed36 duration=39.753
+RUN engine=c case=T035c-seed37
+PASS engine=c case=T035c-seed37 duration=33.101
+RUN engine=c case=T035c-seed38
+PASS engine=c case=T035c-seed38 duration=39.256
+RUN engine=c case=T035c-seed39
+PASS engine=c case=T035c-seed39 duration=33.373
+RUN engine=c case=T035c-seed40
+PASS engine=c case=T035c-seed40 duration=39.852
+RUN engine=c case=T035c-seed41
+PASS engine=c case=T035c-seed41 duration=33.603
+RUN engine=c case=T035c-seed42
+PASS engine=c case=T035c-seed42 duration=40.555
+RUN engine=c case=T035c-seed43
+PASS engine=c case=T035c-seed43 duration=33.381
+RUN engine=c case=T035c-seed44
+PASS engine=c case=T035c-seed44 duration=40.307
+RUN engine=c case=T035c-seed45
+PASS engine=c case=T035c-seed45 duration=33.471
+RUN engine=c case=T035c-seed46
+PASS engine=c case=T035c-seed46 duration=41.087
+RUN engine=c case=T035c-seed47
+PASS engine=c case=T035c-seed47 duration=33.767
+RUN engine=c case=T035c-seed48
+PASS engine=c case=T035c-seed48 duration=41.088
+RUN engine=c case=T035c-seed49

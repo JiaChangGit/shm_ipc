@@ -1,0 +1,6 @@
+RUN cmake --preset fuzz -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/fuzz
+RUN cmake --build /home/user/src/shm_ipc/build/c/fuzz --parallel 4
+ninja: no work to do.

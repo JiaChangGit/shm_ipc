@@ -1,0 +1,613 @@
+{
+  "status": "PASS",
+  "preset": "release",
+  "suites": [
+    "large",
+    "soak"
+  ],
+  "counts": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "duration_seconds": 302.568336,
+  "cases": [
+    {
+      "id": "T033",
+      "scenario": "T033",
+      "status": "PASS",
+      "duration_seconds": 2.539221,
+      "checks": [],
+      "record": {
+        "command": [
+          "/home/user/src/shm_ipc/build/c/release/ipc-c",
+          "run",
+          "--capacity",
+          "64",
+          "--max-payload",
+          "64",
+          "--notify",
+          "always",
+          "--profile",
+          "correctness",
+          "--capacity",
+          "65536",
+          "--max-payload",
+          "4096",
+          "--messages",
+          "1000000",
+          "--out-dir",
+          "/home/user/src/shm_ipc/test-out/phase-5/gate-large-soak/c/T033"
+        ],
+        "exit": 0,
+        "duration_seconds": 2.531350984000028,
+        "timed_out": false,
+        "cleanup": "not_needed",
+        "out_dir": "/home/user/src/shm_ipc/test-out/phase-5/gate-large-soak/c/T033",
+        "process_presence": {
+          "3398": false,
+          "3399": false
+        },
+        "worker_reap_elapsed_seconds": 0.0023421399999961068,
+        "event_evidence": {
+          "name": null,
+          "signals_sent": 0,
+          "live_elapsed_seconds": 0.2658505069999819
+        },
+        "controller": {
+          "fds_at_start": 4,
+          "fds_at_end": 4,
+          "sys_calls": 705,
+          "sessions": [
+            {
+              "index": 0,
+              "result": "OK",
+              "abort_reason": 0,
+              "initial_position": 0,
+              "head_final": 1000000,
+              "tail_final": 1000000,
+              "wall_ms": 2525.351
+            }
+          ]
+        },
+        "workers": {
+          "0": {
+            "consumer": {
+              "status": "OK",
+              "count": 1000000,
+              "bytes": 4096000000,
+              "verify": {
+                "gaps": 0,
+                "dups": 0,
+                "corrupt": 0,
+                "len_errors": 0
+              },
+              "futex_waits": 1595,
+              "futex_wakes": 1000000,
+              "futex_eagain": 1298,
+              "late_ready": 0,
+              "slice_timeouts": 0,
+              "op_timeouts": 0,
+              "first_timeout_elapsed_ms": 0.0,
+              "flushes": 1000000,
+              "measure": {
+                "count": 1000000,
+                "bytes": 4096000000,
+                "t_start_ns": 350258164250,
+                "t_end_ns": 352452888576
+              },
+              "sys_calls": 1005739
+            },
+            "producer": {
+              "status": "OK",
+              "count": 1000000,
+              "bytes": 4096000000,
+              "verify": {
+                "gaps": 0,
+                "dups": 0,
+                "corrupt": 0,
+                "len_errors": 0
+              },
+              "futex_waits": 13134,
+              "futex_wakes": 1000000,
+              "futex_eagain": 10260,
+              "late_ready": 0,
+              "slice_timeouts": 0,
+              "op_timeouts": 0,
+              "first_timeout_elapsed_ms": 0.0,
+              "flushes": 1000000,
+              "measure": {
+                "count": 1000000,
+                "bytes": 4096000000,
+                "t_start_ns": 350258094711,
+                "t_end_ns": 352299595552
+              },
+              "sys_calls": 1072479
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "T034",
+      "scenario": "T034",
+      "status": "PASS",
+      "duration_seconds": 300.02845,
+      "checks": [
+        "soak_resources"
+      ],
+      "record": {
+        "command": [
+          "/home/user/src/shm_ipc/build/c/release/ipc-c",
+          "run",
+          "--capacity",
+          "64",
+          "--max-payload",
+          "64",
+          "--notify",
+          "always",
+          "--profile",
+          "correctness",
+          "--duration-s",
+          "300",
+          "--varlen",
+          "--out-dir",
+          "/home/user/src/shm_ipc/test-out/phase-5/gate-large-soak/c/T034"
+        ],
+        "exit": 0,
+        "duration_seconds": 300.02554735699994,
+        "timed_out": false,
+        "cleanup": "not_needed",
+        "out_dir": "/home/user/src/shm_ipc/test-out/phase-5/gate-large-soak/c/T034",
+        "process_presence": {
+          "3476": false,
+          "3477": false
+        },
+        "worker_reap_elapsed_seconds": 0.0018043210000087129,
+        "event_evidence": {
+          "name": "soak",
+          "signals_sent": 0,
+          "live_elapsed_seconds": 0.0058138899999562454
+        },
+        "controller": {
+          "fds_at_start": 4,
+          "fds_at_end": 4,
+          "sys_calls": 88811,
+          "sessions": [
+            {
+              "index": 0,
+              "result": "OK",
+              "abort_reason": 0,
+              "initial_position": 0,
+              "head_final": 421455105,
+              "tail_final": 421455105,
+              "wall_ms": 300022.094
+            }
+          ]
+        },
+        "workers": {
+          "0": {
+            "consumer": {
+              "status": "OK",
+              "count": 421455105,
+              "bytes": 16858489600,
+              "verify": {
+                "gaps": 0,
+                "dups": 0,
+                "corrupt": 0,
+                "len_errors": 0
+              },
+              "futex_waits": 5975888,
+              "futex_wakes": 421455105,
+              "futex_eagain": 5837263,
+              "late_ready": 0,
+              "slice_timeouts": 0,
+              "op_timeouts": 0,
+              "first_timeout_elapsed_ms": 0.0,
+              "flushes": 421455105,
+              "measure": {
+                "count": 421438647,
+                "bytes": 16857832108,
+                "t_start_ns": 352523947805,
+                "t_end_ns": 652523294688
+              },
+              "sys_calls": 452078110
+            },
+            "producer": {
+              "status": "OK",
+              "count": 421455105,
+              "bytes": 16858489600,
+              "verify": {
+                "gaps": 0,
+                "dups": 0,
+                "corrupt": 0,
+                "len_errors": 0
+              },
+              "futex_waits": 7816833,
+              "futex_wakes": 421455105,
+              "futex_eagain": 7659743,
+              "late_ready": 0,
+              "slice_timeouts": 0,
+              "op_timeouts": 0,
+              "first_timeout_elapsed_ms": 0.0,
+              "flushes": 421455105,
+              "measure": {
+                "count": 421438654,
+                "bytes": 16857832532,
+                "t_start_ns": 352523947431,
+                "t_end_ns": 652523434334
+              },
+              "sys_calls": 456146467
+            }
+          }
+        },
+        "resource_samples": {
+          "producer": [
+            {
+              "pid": 3476,
+              "elapsed_seconds": 10.007487411999989,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 20.007017674999986,
+              "fd_count": 4,
+              "pss_kb": 176
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 30.008481552999967,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 40.01070632799997,
+              "fd_count": 4,
+              "pss_kb": 172
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 50.00692669899996,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 60.00871452499996,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 70.01017930799998,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 80.006029092,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 90.00770985099996,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 100.00967250399998,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 110.00935082799998,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 120.009949683,
+              "fd_count": 4,
+              "pss_kb": 172
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 130.00860488999996,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 140.00832844399997,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 150.00924674599997,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 160.00921587300002,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 170.00843529299993,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 180.00995297600002,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 190.00766272600004,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 200.00745417999997,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 210.00595558999999,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 220.009009557,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 230.009353411,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 240.006023982,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 250.00900896199994,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 260.007218147,
+              "fd_count": 4,
+              "pss_kb": 169
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 270.010503694,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 280.010676968,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 290.00680797099994,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3476,
+              "elapsed_seconds": 300.00968074699995,
+              "fd_count": 4,
+              "pss_kb": 175
+            }
+          ],
+          "consumer": [
+            {
+              "pid": 3477,
+              "elapsed_seconds": 10.007487411999989,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 20.007017674999986,
+              "fd_count": 4,
+              "pss_kb": 176
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 30.008481552999967,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 40.01070632799997,
+              "fd_count": 4,
+              "pss_kb": 172
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 50.00692669899996,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 60.00871452499996,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 70.01017930799998,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 80.006029092,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 90.00770985099996,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 100.00967250399998,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 110.00935082799998,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 120.009949683,
+              "fd_count": 4,
+              "pss_kb": 172
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 130.00860488999996,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 140.00832844399997,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 150.00924674599997,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 160.00921587300002,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 170.00843529299993,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 180.00995297600002,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 190.00766272600004,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 200.00745417999997,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 210.00595558999999,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 220.009009557,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 230.009353411,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 240.006023982,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 250.00900896199994,
+              "fd_count": 4,
+              "pss_kb": 175
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 260.007218147,
+              "fd_count": 4,
+              "pss_kb": 169
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 270.010503694,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 280.010676968,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 290.00680797099994,
+              "fd_count": 4,
+              "pss_kb": 173
+            },
+            {
+              "pid": 3477,
+              "elapsed_seconds": 300.00968074699995,
+              "fd_count": 4,
+              "pss_kb": 175
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

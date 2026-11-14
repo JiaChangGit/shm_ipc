@@ -1,0 +1,12 @@
+{
+  "initial_files": 51,
+  "final_files": 52,
+  "changed": [
+    "scripts/test_all.py"
+  ],
+  "added": [
+    "tests/test_resume_harness.py"
+  ],
+  "engine_sources_unchanged": true,
+  "decision_functions_equivalence": "Checked by load_resume_context against the retained original AST; main and new resume helpers are the only harness changes."
+}

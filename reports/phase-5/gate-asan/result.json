@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/test_all.py",
+    "--engine",
+    "c",
+    "--suite",
+    "scenario,crash",
+    "--preset",
+    "asan",
+    "--output-dir",
+    "test-out/phase-5/gate-asan"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 64.788,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN engine=c case=T001-p64\nPASS engine=c case=T001-p64 duration=0.093\nRUN engine=c case=T001-p256\nPASS engine=c case=T001-p256 duration=0.041\nRUN engine=c case=T001-p4096\nPASS engine=c case=T001-p4096 duration=0.045\nRUN engine=c case=T002-n64\nPASS engine=c case=T002-n64 duration=0.040\nRUN engine=c case=T002-n65\nPASS engine=c case=T002-n65 duration=0.046\nRUN engine=c case=T002-n129\nPASS engine=c case=T002-n129 duration=0.047\nRUN engine=c case=T003\nPASS engine=c case=T003 duration=0.154\nRUN engine=c case=T004\nPASS engine=c case=T004 duration=4.249\nRUN engine=c case=T005\nPASS engine=c case=T005 duration=1.677\nRUN engine=c case=T006\nPASS engine=c case=T006 duration=0.335\nRUN engine=c case=T007\nPASS engine=c case=T007 duration=0.854\nRUN engine=c case=T008\nPASS engine=c case=T008 duration=0.172\nRUN engine=c case=T009\nPASS engine=c case=T009 duration=0.343\nRUN engine=c case=T010\nPASS engine=c case=T010 duration=3.048\nRUN engine=c case=T011\nPASS engine=c case=T011 duration=0.133\nRUN engine=c case=T012-always\nPASS engine=c case=T012-always duration=2.547\nRUN engine=c case=T012-poll\nPASS engine=c case=T012-poll duration=2.545\nRUN engine=c case=T013\nPASS engine=c case=T013 duration=0.696\nRUN engine=c case=T014-1000\nPASS engine=c case=T014-1000 duration=0.101\nRUN engine=c case=T014-auto\nPASS engine=c case=T014-auto duration=0.127\nRUN engine=c case=T015\nPASS engine=c case=T015 duration=0.249\nRUN engine=c case=T016\nPASS engine=c case=T016 duration=2.349\nRUN engine=c case=T017-batch8\nPASS engine=c case=T017-batch8 duration=0.498\nRUN engine=c case=T017-batch64\nPASS engine=c case=T017-batch64 duration=1.585\nRUN engine=c case=T017-capacity4\nPASS engine=c case=T017-capacity4 duration=13.649\nRUN engine=c case=T017-lease\nPASS engine=c case=T017-lease duration=0.458\nRUN engine=c case=T018\nPA",
+  "stdout_bytes": 7131,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-5/gate-asan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-5/gate-asan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-5/gate-asan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-5/gate-asan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

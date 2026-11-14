@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "max_total_time_seconds": 120,
+  "seed": 1,
+  "initial_seeds": 72,
+  "initial_seed_size": 5125,
+  "initial_corpus_unchanged": true,
+  "artifacts": [],
+  "source_files": 32,
+  "tested_source_unchanged": true,
+  "final_stats": {
+    "number_of_executed_units": 18964611,
+    "average_exec_per_sec": 156732,
+    "new_units_added": 859,
+    "slowest_unit_time_sec": 0,
+    "peak_rss_mb": 500
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/build_all.py",
+        "--engine",
+        "c",
+        "--preset",
+        "fuzz"
+      ],
+      "cwd": "/home/user/src/shm_ipc",
+      "exit": 0,
+      "duration_seconds": 0.31584419200001435,
+      "capture_complete": true,
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    },
+    {
+      "argv": [
+        "build/c/fuzz/ipc-fuzz-corpus",
+        "/home/user/src/shm_ipc/reports/phase-5/fuzz/run-1/initial-corpus"
+      ],
+      "cwd": "/home/user/src/shm_ipc",
+      "exit": 0,
+      "duration_seconds": 0.016406176000003825,
+      "capture_complete": true,
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    },
+    {
+      "argv": [
+        "build/c/fuzz/ipc-fuzz-attach-recv",
+        "/home/user/src/shm_ipc/reports/phase-5/fuzz/run-1/working-corpus",
+        "-max_total_time=120",
+        "-max_len=5125",
+        "-seed=1",
+        "-timeout=5",
+        "-rss_limit_mb=1024",
+        "-artifact_prefix=/home/user/src/shm_ipc/reports/phase-5/fuzz/run-1/artifacts/",
+        "-print_final_stats=1"
+      ],
+      "cwd": "/home/user/src/shm_ipc",
+      "exit": 0,
+      "duration_seconds": 121.29615325799998,
+      "capture_complete": true,
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    }
+  ],
+  "official_reference": "https://llvm.org/docs/LibFuzzer.html",
+  "limitations": [
+    "Single-process, sequential raw-memory operations; no scheduling or process lifecycle validation.",
+    "Fixed seed constrains mutation generation, not execution count under a time limit.",
+    "Coverage and absence of a finding do not prove safety of every input."
+  ]
+}

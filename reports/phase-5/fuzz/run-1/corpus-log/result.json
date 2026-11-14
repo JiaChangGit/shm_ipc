@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "build/c/fuzz/ipc-fuzz-corpus",
+    "/home/user/src/shm_ipc/reports/phase-5/fuzz/run-1/initial-corpus"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit": 0,
+  "duration_seconds": 0.016406176000003825,
+  "capture_complete": true,
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  }
+}

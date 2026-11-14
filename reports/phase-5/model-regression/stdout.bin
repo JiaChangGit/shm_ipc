@@ -1,0 +1,612 @@
+always SC capacity=1 M=2 B=1 states=619 result=PASS expected=PASS matched=True
+always SC capacity=2 M=3 B=1 states=1134 result=PASS expected=PASS matched=True
+always SC capacity=2 M=3 B=2 states=801 result=PASS expected=PASS matched=True
+always TSO capacity=1 M=2 B=1 states=771 result=PASS expected=PASS matched=True
+always TSO capacity=2 M=3 B=1 states=1489 result=PASS expected=PASS matched=True
+always TSO capacity=2 M=3 B=2 states=1055 result=PASS expected=PASS matched=True
+cond_seqcst SC capacity=1 M=2 B=1 states=2625 result=PASS expected=PASS matched=True
+cond_seqcst SC capacity=2 M=3 B=1 states=7317 result=PASS expected=PASS matched=True
+cond_seqcst SC capacity=2 M=3 B=2 states=4337 result=PASS expected=PASS matched=True
+cond_seqcst TSO capacity=1 M=2 B=1 states=3946 result=PASS expected=PASS matched=True
+cond_seqcst TSO capacity=2 M=3 B=1 states=10964 result=PASS expected=PASS matched=True
+cond_seqcst TSO capacity=2 M=3 B=2 states=6450 result=PASS expected=PASS matched=True
+cond_plain_store TSO capacity=1 M=2 B=1 states=4256 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store_buffer_flush slot[0]=0
+  005 P.store tail=1
+  006 P.store_buffer_flush tail=1
+  007 P.load ne_waiters=0; skip notify
+  008 P.load state=0
+  009 P.load head=0; used=1
+  010 P.wait.load state=0
+  011 P.wait.load head=0; ready=0
+  012 P.store nf_waiters=1
+  013 P.load nf_epoch=0
+  014 P.wait.load state=0
+  015 P.wait.load head=0; ready=0
+  016 C.load state=0
+  017 C.load tail=1; available=1
+  018 C.load slot[0]=0; receive
+  019 C.store head=1; release
+  020 C.store_buffer_flush head=1
+  021 C.load nf_waiters=0; skip notify
+  022 P.store_buffer_flush nf_waiters=1
+  023 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  024 C.load state=0
+  025 C.load tail=1; available=0
+  026 C.wait.load state=0
+  027 C.wait.load tail=1; ready=0
+  028 C.store ne_waiters=1
+  029 C.store_buffer_flush ne_waiters=1
+  030 C.load ne_epoch=0
+  031 C.wait.load state=0
+  032 C.wait.load tail=1; ready=0
+  033 C.futex_wait ne_epoch expected=0 actual=0; sleep
+cond_plain_store TSO capacity=2 M=3 B=1 states=7957 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store_buffer_flush slot[0]=0
+  005 P.store tail=1
+  006 P.store_buffer_flush tail=1
+  007 P.load ne_waiters=0; skip notify
+  008 P.load state=0
+  009 P.load head=0; used=1
+  010 P.store slot[1]=1; stage
+  011 P.store_buffer_flush slot[1]=1
+  012 P.store tail=2
+  013 P.store_buffer_flush tail=2
+  014 P.load ne_waiters=0; skip notify
+  015 P.load state=0
+  016 P.load head=0; used=2
+  017 P.wait.load state=0
+  018 P.wait.load head=0; ready=0
+  019 P.store nf_waiters=1
+  020 P.load nf_epoch=0
+  021 P.wait.load state=0
+  022 P.wait.load head=0; ready=0
+  023 C.load state=0
+  024 C.load tail=2; available=2
+  025 C.load slot[0]=0; receive
+  026 C.store head=1; release
+  027 C.store_buffer_flush head=1
+  028 C.load nf_waiters=0; skip notify
+  029 C.load state=0
+  030 C.load tail=2; available=1
+  031 C.load slot[1]=1; receive
+  032 C.store head=2; release
+  033 C.store_buffer_flush head=2
+  034 C.load nf_waiters=0; skip notify
+  035 P.store_buffer_flush nf_waiters=1
+  036 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  037 C.load state=0
+  038 C.load tail=2; available=0
+  039 C.wait.load state=0
+  040 C.wait.load tail=2; ready=0
+  041 C.store ne_waiters=1
+  042 C.store_buffer_flush ne_waiters=1
+  043 C.load ne_epoch=0
+  044 C.wait.load state=0
+  045 C.wait.load tail=2; ready=0
+  046 C.futex_wait ne_epoch expected=0 actual=0; sleep
+cond_plain_store TSO capacity=2 M=3 B=2 states=7954 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store_buffer_flush slot[0]=0
+  005 P.load state=0
+  006 P.load head=0; used=1
+  007 P.store slot[1]=1; stage
+  008 P.store_buffer_flush slot[1]=1
+  009 P.store tail=2
+  010 P.store_buffer_flush tail=2
+  011 P.load ne_waiters=0; skip notify
+  012 P.load state=0
+  013 P.load head=0; used=2
+  014 P.wait.load state=0
+  015 P.wait.load head=0; ready=0
+  016 P.store nf_waiters=1
+  017 P.load nf_epoch=0
+  018 P.wait.load state=0
+  019 P.wait.load head=0; ready=0
+  020 C.load state=0
+  021 C.load tail=2; available=2
+  022 C.load slot[0]=0; receive
+  023 C.store head=1; release
+  024 C.store_buffer_flush head=1
+  025 C.load nf_waiters=0; skip notify
+  026 C.load state=0
+  027 C.load tail=2; available=1
+  028 C.load slot[1]=1; receive
+  029 C.store head=2; release
+  030 C.store_buffer_flush head=2
+  031 C.load nf_waiters=0; skip notify
+  032 P.store_buffer_flush nf_waiters=1
+  033 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  034 C.load state=0
+  035 C.load tail=2; available=0
+  036 C.wait.load state=0
+  037 C.wait.load tail=2; ready=0
+  038 C.store ne_waiters=1
+  039 C.store_buffer_flush ne_waiters=1
+  040 C.load ne_epoch=0
+  041 C.wait.load state=0
+  042 C.wait.load tail=2; ready=0
+  043 C.futex_wait ne_epoch expected=0 actual=0; sleep
+cond_no_recheck SC capacity=1 M=2 B=1 states=66 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store tail=1
+  005 P.load ne_waiters=0; skip notify
+  006 P.load state=0
+  007 P.load head=0; used=1
+  008 P.wait.load state=0
+  009 P.wait.load head=0; ready=0
+  010 P.store nf_waiters=1
+  011 P.load nf_epoch=0
+  012 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  013 C.load state=0
+  014 C.load tail=1; available=1
+  015 C.load slot[0]=0; receive
+  016 C.store head=1; release
+  017 C.load nf_waiters=1; notify
+  018 C.fetch_add nf_epoch
+  019 C.futex_wake nf_epoch
+  020 P.store nf_waiters=0
+  021 P.wait.load state=0
+  022 P.wait.load head=1; ready=1
+  023 P.load state=0
+  024 P.load head=1; used=0
+  025 P.store slot[0]=1; stage
+  026 P.store tail=2
+  027 P.load ne_waiters=0; skip notify
+  028 P.store p_done=1; end
+  029 C.load state=0
+  030 C.load tail=2; available=1
+  031 C.load slot[0]=1; receive
+  032 C.store head=2; release
+  033 C.load nf_waiters=0; skip notify
+  034 C.load state=0
+  035 C.load tail=2; available=0
+  036 C.wait.load state=0
+  037 C.wait.load tail=2; ready=0
+  038 C.store ne_waiters=1
+  039 K.load p_done=1
+  040 K.store state=DRAINING
+  041 K.fetch_add ne_epoch
+  042 C.load ne_epoch=1
+  043 K.futex_wake ne_epoch; end
+  044 C.futex_wait ne_epoch expected=1 actual=1; sleep
+cond_no_recheck SC capacity=2 M=3 B=1 states=76 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store tail=1
+  005 P.load ne_waiters=0; skip notify
+  006 P.load state=0
+  007 P.load head=0; used=1
+  008 P.store slot[1]=1; stage
+  009 P.store tail=2
+  010 P.load ne_waiters=0; skip notify
+  011 P.load state=0
+  012 P.load head=0; used=2
+  013 P.wait.load state=0
+  014 P.wait.load head=0; ready=0
+  015 P.store nf_waiters=1
+  016 P.load nf_epoch=0
+  017 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  018 C.load state=0
+  019 C.load tail=2; available=2
+  020 C.load slot[0]=0; receive
+  021 C.store head=1; release
+  022 C.load nf_waiters=1; notify
+  023 C.fetch_add nf_epoch
+  024 C.futex_wake nf_epoch
+  025 P.store nf_waiters=0
+  026 P.wait.load state=0
+  027 P.wait.load head=1; ready=1
+  028 P.load state=0
+  029 P.load head=1; used=1
+  030 P.store slot[0]=2; stage
+  031 P.store tail=3
+  032 P.load ne_waiters=0; skip notify
+  033 P.store p_done=1; end
+  034 C.load state=0
+  035 C.load tail=3; available=2
+  036 C.load slot[1]=1; receive
+  037 C.store head=2; release
+  038 C.load nf_waiters=0; skip notify
+  039 C.load state=0
+  040 C.load tail=3; available=1
+  041 C.load slot[0]=2; receive
+  042 C.store head=3; release
+  043 C.load nf_waiters=0; skip notify
+  044 C.load state=0
+  045 C.load tail=3; available=0
+  046 C.wait.load state=0
+  047 C.wait.load tail=3; ready=0
+  048 C.store ne_waiters=1
+  049 K.load p_done=1
+  050 K.store state=DRAINING
+  051 K.fetch_add ne_epoch
+  052 C.load ne_epoch=1
+  053 K.futex_wake ne_epoch; end
+  054 C.futex_wait ne_epoch expected=1 actual=1; sleep
+cond_no_recheck SC capacity=2 M=3 B=2 states=74 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.load state=0
+  005 P.load head=0; used=1
+  006 P.store slot[1]=1; stage
+  007 P.store tail=2
+  008 P.load ne_waiters=0; skip notify
+  009 P.load state=0
+  010 P.load head=0; used=2
+  011 P.wait.load state=0
+  012 P.wait.load head=0; ready=0
+  013 P.store nf_waiters=1
+  014 P.load nf_epoch=0
+  015 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  016 C.load state=0
+  017 C.load tail=2; available=2
+  018 C.load slot[0]=0; receive
+  019 C.store head=1; release
+  020 C.load nf_waiters=1; notify
+  021 C.fetch_add nf_epoch
+  022 C.futex_wake nf_epoch
+  023 P.store nf_waiters=0
+  024 P.wait.load state=0
+  025 P.wait.load head=1; ready=1
+  026 P.load state=0
+  027 P.load head=1; used=1
+  028 P.store slot[0]=2; stage
+  029 P.store tail=3
+  030 P.load ne_waiters=0; skip notify
+  031 P.store p_done=1; end
+  032 C.load state=0
+  033 C.load tail=3; available=2
+  034 C.load slot[1]=1; receive
+  035 C.store head=2; release
+  036 C.load nf_waiters=0; skip notify
+  037 C.load state=0
+  038 C.load tail=3; available=1
+  039 C.load slot[0]=2; receive
+  040 C.store head=3; release
+  041 C.load nf_waiters=0; skip notify
+  042 C.load state=0
+  043 C.load tail=3; available=0
+  044 C.wait.load state=0
+  045 C.wait.load tail=3; ready=0
+  046 C.store ne_waiters=1
+  047 K.load p_done=1
+  048 K.store state=DRAINING
+  049 K.fetch_add ne_epoch
+  050 C.load ne_epoch=1
+  051 K.futex_wake ne_epoch; end
+  052 C.futex_wait ne_epoch expected=1 actual=1; sleep
+always_epoch_after_recheck SC capacity=1 M=2 B=1 states=67 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store tail=1
+  005 P.fetch_add ne_epoch
+  006 P.futex_wake ne_epoch
+  007 P.load state=0
+  008 P.load head=0; used=1
+  009 P.wait.load state=0
+  010 P.wait.load head=0; ready=0
+  011 P.wait.load state=0
+  012 P.wait.load head=0; ready=0
+  013 P.load nf_epoch=0
+  014 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  015 C.load state=0
+  016 C.load tail=1; available=1
+  017 C.load slot[0]=0; receive
+  018 C.store head=1; release
+  019 C.fetch_add nf_epoch
+  020 C.futex_wake nf_epoch
+  021 P.wait.load state=0
+  022 P.wait.load head=1; ready=1
+  023 P.load state=0
+  024 P.load head=1; used=0
+  025 P.store slot[0]=1; stage
+  026 P.store tail=2
+  027 P.fetch_add ne_epoch
+  028 P.futex_wake ne_epoch
+  029 P.store p_done=1; end
+  030 C.load state=0
+  031 C.load tail=2; available=1
+  032 C.load slot[0]=1; receive
+  033 C.store head=2; release
+  034 C.fetch_add nf_epoch
+  035 C.futex_wake nf_epoch
+  036 C.load state=0
+  037 C.load tail=2; available=0
+  038 C.wait.load state=0
+  039 C.wait.load tail=2; ready=0
+  040 C.wait.load state=0
+  041 C.wait.load tail=2; ready=0
+  042 K.load p_done=1
+  043 K.store state=DRAINING
+  044 K.fetch_add ne_epoch
+  045 C.load ne_epoch=3
+  046 K.futex_wake ne_epoch; end
+  047 C.futex_wait ne_epoch expected=3 actual=3; sleep
+always_epoch_after_recheck SC capacity=2 M=3 B=1 states=79 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store tail=1
+  005 P.fetch_add ne_epoch
+  006 P.futex_wake ne_epoch
+  007 P.load state=0
+  008 P.load head=0; used=1
+  009 P.store slot[1]=1; stage
+  010 P.store tail=2
+  011 P.fetch_add ne_epoch
+  012 P.futex_wake ne_epoch
+  013 P.load state=0
+  014 P.load head=0; used=2
+  015 P.wait.load state=0
+  016 P.wait.load head=0; ready=0
+  017 P.wait.load state=0
+  018 P.wait.load head=0; ready=0
+  019 P.load nf_epoch=0
+  020 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  021 C.load state=0
+  022 C.load tail=2; available=2
+  023 C.load slot[0]=0; receive
+  024 C.store head=1; release
+  025 C.fetch_add nf_epoch
+  026 C.futex_wake nf_epoch
+  027 P.wait.load state=0
+  028 P.wait.load head=1; ready=1
+  029 P.load state=0
+  030 P.load head=1; used=1
+  031 P.store slot[0]=2; stage
+  032 P.store tail=3
+  033 P.fetch_add ne_epoch
+  034 P.futex_wake ne_epoch
+  035 P.store p_done=1; end
+  036 C.load state=0
+  037 C.load tail=3; available=2
+  038 C.load slot[1]=1; receive
+  039 C.store head=2; release
+  040 C.fetch_add nf_epoch
+  041 C.futex_wake nf_epoch
+  042 C.load state=0
+  043 C.load tail=3; available=1
+  044 C.load slot[0]=2; receive
+  045 C.store head=3; release
+  046 C.fetch_add nf_epoch
+  047 C.futex_wake nf_epoch
+  048 C.load state=0
+  049 C.load tail=3; available=0
+  050 C.wait.load state=0
+  051 C.wait.load tail=3; ready=0
+  052 C.wait.load state=0
+  053 C.wait.load tail=3; ready=0
+  054 K.load p_done=1
+  055 K.store state=DRAINING
+  056 K.fetch_add ne_epoch
+  057 C.load ne_epoch=4
+  058 K.futex_wake ne_epoch; end
+  059 C.futex_wait ne_epoch expected=4 actual=4; sleep
+always_epoch_after_recheck SC capacity=2 M=3 B=2 states=76 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.load state=0
+  005 P.load head=0; used=1
+  006 P.store slot[1]=1; stage
+  007 P.store tail=2
+  008 P.fetch_add ne_epoch
+  009 P.futex_wake ne_epoch
+  010 P.load state=0
+  011 P.load head=0; used=2
+  012 P.wait.load state=0
+  013 P.wait.load head=0; ready=0
+  014 P.wait.load state=0
+  015 P.wait.load head=0; ready=0
+  016 P.load nf_epoch=0
+  017 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  018 C.load state=0
+  019 C.load tail=2; available=2
+  020 C.load slot[0]=0; receive
+  021 C.store head=1; release
+  022 C.fetch_add nf_epoch
+  023 C.futex_wake nf_epoch
+  024 P.wait.load state=0
+  025 P.wait.load head=1; ready=1
+  026 P.load state=0
+  027 P.load head=1; used=1
+  028 P.store slot[0]=2; stage
+  029 P.store tail=3
+  030 P.fetch_add ne_epoch
+  031 P.futex_wake ne_epoch
+  032 P.store p_done=1; end
+  033 C.load state=0
+  034 C.load tail=3; available=2
+  035 C.load slot[1]=1; receive
+  036 C.store head=2; release
+  037 C.fetch_add nf_epoch
+  038 C.futex_wake nf_epoch
+  039 C.load state=0
+  040 C.load tail=3; available=1
+  041 C.load slot[0]=2; receive
+  042 C.store head=3; release
+  043 C.fetch_add nf_epoch
+  044 C.futex_wake nf_epoch
+  045 C.load state=0
+  046 C.load tail=3; available=0
+  047 C.wait.load state=0
+  048 C.wait.load tail=3; ready=0
+  049 C.wait.load state=0
+  050 C.wait.load tail=3; ready=0
+  051 K.load p_done=1
+  052 K.store state=DRAINING
+  053 K.fetch_add ne_epoch
+  054 C.load ne_epoch=3
+  055 K.futex_wake ne_epoch; end
+  056 C.futex_wait ne_epoch expected=3 actual=3; sleep
+eos_tail_then_state SC capacity=1 M=2 B=1 states=203 result=FAIL expected=FAIL matched=True
+  reason: incomplete delivery: received 1 of 2
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store tail=1
+  005 P.fetch_add ne_epoch
+  006 P.futex_wake ne_epoch
+  007 P.load state=0
+  008 P.load head=0; used=1
+  009 P.wait.load state=0
+  010 P.wait.load head=0; ready=0
+  011 P.load nf_epoch=0
+  012 P.wait.load state=0
+  013 P.wait.load head=0; ready=0
+  014 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  015 C.load tail=1
+  016 C.load state=0; available=1
+  017 C.load slot[0]=0; receive
+  018 C.store head=1; release
+  019 C.fetch_add nf_epoch
+  020 C.futex_wake nf_epoch
+  021 P.wait.load state=0
+  022 P.wait.load head=1; ready=1
+  023 P.load state=0
+  024 P.load head=1; used=0
+  025 P.store slot[0]=1; stage
+  026 C.load tail=1
+  027 P.store tail=2
+  028 P.fetch_add ne_epoch
+  029 P.futex_wake ne_epoch
+  030 P.store p_done=1; end
+  031 K.load p_done=1
+  032 K.store state=DRAINING
+  033 C.load state=1; available=0
+eos_tail_then_state SC capacity=2 M=3 B=1 states=271 result=FAIL expected=FAIL matched=True
+  reason: incomplete delivery: received 2 of 3
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.store tail=1
+  005 P.fetch_add ne_epoch
+  006 P.futex_wake ne_epoch
+  007 P.load state=0
+  008 P.load head=0; used=1
+  009 P.store slot[1]=1; stage
+  010 P.store tail=2
+  011 P.fetch_add ne_epoch
+  012 P.futex_wake ne_epoch
+  013 P.load state=0
+  014 P.load head=0; used=2
+  015 P.wait.load state=0
+  016 P.wait.load head=0; ready=0
+  017 P.load nf_epoch=0
+  018 P.wait.load state=0
+  019 P.wait.load head=0; ready=0
+  020 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  021 C.load tail=2
+  022 C.load state=0; available=2
+  023 C.load slot[0]=0; receive
+  024 C.store head=1; release
+  025 C.fetch_add nf_epoch
+  026 C.futex_wake nf_epoch
+  027 P.wait.load state=0
+  028 P.wait.load head=1; ready=1
+  029 P.load state=0
+  030 P.load head=1; used=1
+  031 P.store slot[0]=2; stage
+  032 C.load tail=2
+  033 C.load state=0; available=1
+  034 C.load slot[1]=1; receive
+  035 C.store head=2; release
+  036 C.fetch_add nf_epoch
+  037 C.futex_wake nf_epoch
+  038 C.load tail=2
+  039 P.store tail=3
+  040 P.fetch_add ne_epoch
+  041 P.futex_wake ne_epoch
+  042 P.store p_done=1; end
+  043 K.load p_done=1
+  044 K.store state=DRAINING
+  045 C.load state=1; available=0
+eos_tail_then_state SC capacity=2 M=3 B=2 states=268 result=FAIL expected=FAIL matched=True
+  reason: incomplete delivery: received 2 of 3
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.load state=0
+  005 P.load head=0; used=1
+  006 P.store slot[1]=1; stage
+  007 P.store tail=2
+  008 P.fetch_add ne_epoch
+  009 P.futex_wake ne_epoch
+  010 P.load state=0
+  011 P.load head=0; used=2
+  012 P.wait.load state=0
+  013 P.wait.load head=0; ready=0
+  014 P.load nf_epoch=0
+  015 P.wait.load state=0
+  016 P.wait.load head=0; ready=0
+  017 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  018 C.load tail=2
+  019 C.load state=0; available=2
+  020 C.load slot[0]=0; receive
+  021 C.store head=1; release
+  022 C.fetch_add nf_epoch
+  023 C.futex_wake nf_epoch
+  024 P.wait.load state=0
+  025 P.wait.load head=1; ready=1
+  026 P.load state=0
+  027 P.load head=1; used=1
+  028 P.store slot[0]=2; stage
+  029 C.load tail=2
+  030 C.load state=0; available=1
+  031 C.load slot[1]=1; receive
+  032 C.store head=2; release
+  033 C.fetch_add nf_epoch
+  034 C.futex_wake nf_epoch
+  035 C.load tail=2
+  036 P.store tail=3
+  037 P.fetch_add ne_epoch
+  038 P.futex_wake ne_epoch
+  039 P.store p_done=1; end
+  040 K.load p_done=1
+  041 K.store state=DRAINING
+  042 C.load state=1; available=0
+no_autoflush SC capacity=1 M=2 B=2 states=20 result=FAIL expected=FAIL matched=True
+  reason: deadlock
+  001 P.load state=0
+  002 P.load head=0; used=0
+  003 P.store slot[0]=0; stage
+  004 P.load state=0
+  005 P.load head=0; used=1
+  006 P.wait.load state=0
+  007 P.wait.load head=0; ready=0
+  008 P.load nf_epoch=0
+  009 P.wait.load state=0
+  010 P.wait.load head=0; ready=0
+  011 P.futex_wait nf_epoch expected=0 actual=0; sleep
+  012 C.load state=0
+  013 C.load tail=0; available=0
+  014 C.wait.load state=0
+  015 C.wait.load tail=0; ready=0
+  016 C.load ne_epoch=0
+  017 C.wait.load state=0
+  018 C.wait.load tail=0; ready=0
+  019 C.futex_wait ne_epoch expected=0 actual=0; sleep
+PASS cases=25

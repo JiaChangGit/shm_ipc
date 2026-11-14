@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/build_all.py",
+    "--engine",
+    "c",
+    "--preset",
+    "release,asan,tsan"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.308,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN cmake --preset release -S /home/user/src/shm_ipc/c\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/c/release\nRUN cmake --build /home/user/src/shm_ipc/build/c/release --parallel 4\nninja: no work to do.\nRUN cmake --preset asan -S /home/user/src/shm_ipc/c\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/c/asan\nRUN cmake --build /home/user/src/shm_ipc/build/c/asan --parallel 4\nninja: no work to do.\nRUN cmake --preset tsan -S /home/user/src/shm_ipc/c\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/c/tsan\nRUN cmake --build /home/user/src/shm_ipc/build/c/tsan --parallel 4\nninja: no work to do.\n",
+  "stdout_bytes": 810,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-5/build-log",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-5/build-log/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-5/build-log/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-5/build-log/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

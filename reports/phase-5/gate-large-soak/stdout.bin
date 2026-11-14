@@ -1,0 +1,35 @@
+RUN engine=c case=T033
+PASS engine=c case=T033 duration=2.539
+RUN engine=c case=T034
+SAMPLE soak elapsed=10.0s
+SAMPLE soak elapsed=20.0s
+SAMPLE soak elapsed=30.0s
+SAMPLE soak elapsed=40.0s
+SAMPLE soak elapsed=50.0s
+SAMPLE soak elapsed=60.0s
+SAMPLE soak elapsed=70.0s
+SAMPLE soak elapsed=80.0s
+SAMPLE soak elapsed=90.0s
+SAMPLE soak elapsed=100.0s
+SAMPLE soak elapsed=110.0s
+SAMPLE soak elapsed=120.0s
+SAMPLE soak elapsed=130.0s
+SAMPLE soak elapsed=140.0s
+SAMPLE soak elapsed=150.0s
+SAMPLE soak elapsed=160.0s
+SAMPLE soak elapsed=170.0s
+SAMPLE soak elapsed=180.0s
+SAMPLE soak elapsed=190.0s
+SAMPLE soak elapsed=200.0s
+SAMPLE soak elapsed=210.0s
+SAMPLE soak elapsed=220.0s
+SAMPLE soak elapsed=230.0s
+SAMPLE soak elapsed=240.0s
+SAMPLE soak elapsed=250.0s
+SAMPLE soak elapsed=260.0s
+SAMPLE soak elapsed=270.0s
+SAMPLE soak elapsed=280.0s
+SAMPLE soak elapsed=290.0s
+SAMPLE soak elapsed=300.0s
+PASS engine=c case=T034 duration=300.028
+RESULT status=PASS passed=2 failed=0 skipped=0 report=/home/user/src/shm_ipc/test-out/phase-5/gate-large-soak/report.json

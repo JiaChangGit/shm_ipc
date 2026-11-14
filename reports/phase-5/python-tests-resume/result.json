@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 4.596,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "",
+  "stdout_bytes": 0,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "test_all_missing_engine_is_an_error_instead_of_a_partial_plan (test_build_all.BuildMatrixTests.test_all_missing_engine_is_an_error_instead_of_a_partial_plan) ... ok\ntest_fuzz_is_c_only_and_rust_does_not_claim_unsupported_sanitizers (test_build_all.BuildMatrixTests.test_fuzz_is_c_only_and_rust_does_not_claim_unsupported_sanitizers) ... ok\ntest_native_presets_remain_separate_and_jobs_are_forwarded (test_build_all.BuildMatrixTests.test_native_presets_remain_separate_and_jobs_are_forwarded) ... ok\ntest_invalid_numeric_inputs_cannot_become_successful_noops (test_c_cli.CCommandTests.test_invalid_numeric_inputs_cannot_become_successful_noops) ... ok\ntest_pattern_cli_matches_python_reference (test_c_cli.CCommandTests.test_pattern_cli_matches_python_reference) ... ok\ntest_aborted_session_is_followed_by_fresh_sessions (test_c_runtime.CRuntimeTests.test_aborted_session_is_followed_by_fresh_sessions) ... ok\ntest_batch_larger_than_capacity_latency_and_u32_crossing (test_c_runtime.CRuntimeTests.test_batch_larger_than_capacity_latency_and_u32_crossing) ... ok\ntest_controller_crash_leaves_no_live_workers (test_c_runtime.CRuntimeTests.test_controller_crash_leaves_no_live_workers) ... ok\ntest_done_d",
+  "stderr_bytes": 13345,
+  "stderr_truncated": true,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-5/python-tests-resume",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-5/python-tests-resume/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-5/python-tests-resume/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-5/python-tests-resume/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

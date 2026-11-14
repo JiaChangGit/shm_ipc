@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-14T02:59:24.615976+00:00",
+  "recorded_at": "2026-11-14T11:59:46.228722+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -124,6 +124,10 @@
       "status": "PASS"
     },
     {
+      "path": "c/fuzz/README.md",
+      "status": "PASS"
+    },
+    {
       "path": "docs/PLAN.md",
       "status": "PASS"
     },
@@ -169,6 +173,10 @@
     },
     {
       "path": "docs/learning/phase-4.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/phase-5.md",
       "status": "PASS"
     },
     {
@@ -920,6 +928,186 @@
       "status": "PASS"
     },
     {
+      "path": "reports/phase-5/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/corrupt-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/evidence/fuzz.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/evidence/gate-asan.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/evidence/gate-large-soak.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/evidence/gate-main-interrupted.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/evidence/gate-main-resumed.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/evidence/gate-sweep.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/framework-source-check.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/corpora-manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/corpus-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/fuzz-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/initial-corpus-sha256.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/summary.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/fuzz/run-1/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-large-soak/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-main/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-main-resumed/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-reports/gate-asan.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-reports/gate-large-soak.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-reports/gate-main-resumed.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/gate-sweep/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/indexes/gate-asan.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/indexes/gate-large-soak.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/indexes/gate-main-resumed.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/indexes/gate-sweep.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/indexes/syscall-sweep.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/interruption/original-test_all.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/interruption/source-transition.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/interruption/tested-source.initial.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/model-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/probe-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/python-tests-final/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/python-tests-resume/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/source-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5-model-regression.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-5.json",
+      "status": "PASS"
+    },
+    {
       "path": "reports/tooling.json",
       "status": "PASS"
     },
@@ -952,7 +1140,27 @@
       "status": "PASS"
     },
     {
+      "path": "scripts/ipc_test_support.py",
+      "status": "PASS"
+    },
+    {
       "path": "scripts/probe_environment.py",
+      "status": "PASS"
+    },
+    {
+      "path": "scripts/sweep_syscalls.py",
+      "status": "PASS"
+    },
+    {
+      "path": "scripts/test_all.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/scenarios.json",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_build_all.py",
       "status": "PASS"
     },
     {
@@ -961,6 +1169,18 @@
     },
     {
       "path": "tests/test_c_runtime.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_fuzz_corpus.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_harness.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_ipc_support.py",
       "status": "PASS"
     },
     {
@@ -973,6 +1193,14 @@
     },
     {
       "path": "tests/test_phase0_tools.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_resume_harness.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_sweep_syscalls.py",
       "status": "PASS"
     },
     {
