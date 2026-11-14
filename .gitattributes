@@ -1,6 +1,3 @@
-* text=auto
-*.md text eol=lf
-*.py text eol=lf
-*.json text eol=lf
-*.toml text eol=lf
-*.sh text eol=lf
+# 工具原始輸出保留 bytes；不做換行轉換、文字合併或空白修正。
+reports/**/*.bin binary
+reports/**/*.tar.gz binary

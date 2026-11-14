@@ -288,6 +288,11 @@
       "exit": 0,
       "summary": "PASS; local links, configuration and syntax only.",
       "evidence": "reports/workspace.json"
+    },
+    {
+      "cmd": "git diff --check phase-4 HEAD",
+      "exit": 0,
+      "summary": "PASS; raw captures are explicitly binary and their bytes are preserved."
     }
   ],
   "tests": {
@@ -346,6 +351,17 @@
       "reason": "The 3600-second external batch cap interrupted two remaining cases; no completed case failed.",
       "evidence": "reports/phase-5/gate-main/result.json",
       "resolution": "D005: 197 complete PASS cases revalidated, two unfinished cases executed in fresh sessions."
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit": 1,
+      "reason": "Two trailing spaces were part of the original LLVM stderr capture.",
+      "resolution": "Preserved captured bytes and declared raw .bin evidence binary in .gitattributes; full Phase4-to-Phase5 diff check then passed."
     }
   ],
   "regression": {
