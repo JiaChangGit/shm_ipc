@@ -1,0 +1,34 @@
+UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/c/release/DartConfiguration.tcl
+Test project /home/user/src/shm_ipc/build/c/release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 21
+    Start 21: worker_start
+
+21: Test command: /home/user/src/shm_ipc/build/c/release/ipc-worker-start "/home/user/src/shm_ipc/build/c/release/worker-start-output"
+21: Working Directory: /home/user/src/shm_ipc/build/c/release
+21: Test timeout computed to be: 5
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker producer: PROTOCOL_ERROR during startup
+21: PASS worker_start case=consumer_draining exit=0
+21: PASS worker_start case=producer_stopping exit=0
+21: PASS worker_start case=bad_type exit=4
+21: PASS worker_start case=bad_code exit=4
+21: PASS worker_start case=bad_arg exit=4
+21: PASS worker_start case=still_ready exit=4
+21: PASS worker_start case=producer_draining exit=4
+1/1 Test #21: worker_start .....................   Passed    0.01 sec
+
+The following tests passed:
+	worker_start
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec

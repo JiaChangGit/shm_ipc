@@ -1,0 +1,10 @@
+{
+  "command": "python3 -B scripts/framework.py cli -- run --timeout 60 --max-chars 1600 --output-dir reports/phase-4/final/build-log -- python3 -B scripts/build_all.py --engine c --preset release,asan,tsan",
+  "exit": 1,
+  "returned": {
+    "status": "ERROR",
+    "error": "Cannot prepare a new output directory /home/user/src/shm_ipc/reports/phase-4/final/build-log; command was not started: [Errno 17] File exists: '/home/user/src/shm_ipc/reports/phase-4/final/build-log'"
+  },
+  "child_command_started": false,
+  "resolution": "Allocate reports/phase-4/verified for the final run. Earlier captured bytes remain intact."
+}

@@ -1,0 +1,227 @@
+UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/c/asan/DartConfiguration.tcl
+Test project /home/user/src/shm_ipc/build/c/asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: U1
+
+1: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U1"
+1: Working Directory: /home/user/src/shm_ipc/build/c/asan
+1: Test timeout computed to be: 40
+1: PASS U1
+ 1/22 Test  #1: U1 ...............................   Passed    0.01 sec
+test 2
+      Start  2: U2
+
+2: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U2"
+2: Working Directory: /home/user/src/shm_ipc/build/c/asan
+2: Test timeout computed to be: 40
+2: PASS U2
+ 2/22 Test  #2: U2 ...............................   Passed    0.01 sec
+test 3
+      Start  3: U3
+
+3: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U3"
+3: Working Directory: /home/user/src/shm_ipc/build/c/asan
+3: Test timeout computed to be: 40
+3: PASS U3
+ 3/22 Test  #3: U3 ...............................   Passed    0.01 sec
+test 4
+      Start  4: U4
+
+4: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U4"
+4: Working Directory: /home/user/src/shm_ipc/build/c/asan
+4: Test timeout computed to be: 40
+4: PASS U4
+ 4/22 Test  #4: U4 ...............................   Passed    0.01 sec
+test 5
+      Start  5: U5
+
+5: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U5"
+5: Working Directory: /home/user/src/shm_ipc/build/c/asan
+5: Test timeout computed to be: 40
+5: PASS U5
+ 5/22 Test  #5: U5 ...............................   Passed    0.02 sec
+test 6
+      Start  6: U6
+
+6: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U6"
+6: Working Directory: /home/user/src/shm_ipc/build/c/asan
+6: Test timeout computed to be: 40
+6: PASS U6
+ 6/22 Test  #6: U6 ...............................   Passed    0.01 sec
+test 7
+      Start  7: U7
+
+7: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U7"
+7: Working Directory: /home/user/src/shm_ipc/build/c/asan
+7: Test timeout computed to be: 40
+7: PASS U7
+ 7/22 Test  #7: U7 ...............................   Passed    0.01 sec
+test 8
+      Start  8: U8
+
+8: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U8"
+8: Working Directory: /home/user/src/shm_ipc/build/c/asan
+8: Test timeout computed to be: 40
+8: PASS U8
+ 8/22 Test  #8: U8 ...............................   Passed    0.01 sec
+test 9
+      Start  9: U9
+
+9: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U9"
+9: Working Directory: /home/user/src/shm_ipc/build/c/asan
+9: Test timeout computed to be: 40
+9: PASS U9
+ 9/22 Test  #9: U9 ...............................   Passed    0.02 sec
+test 10
+      Start 10: U10
+
+10: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U10"
+10: Working Directory: /home/user/src/shm_ipc/build/c/asan
+10: Test timeout computed to be: 40
+10: PASS U10
+10/22 Test #10: U10 ..............................   Passed    0.01 sec
+test 11
+      Start 11: U11
+
+11: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U11"
+11: Working Directory: /home/user/src/shm_ipc/build/c/asan
+11: Test timeout computed to be: 40
+11: U11 mode=0 elapsed_ns=200016656 futex_waits=0
+11: U11 mode=1 elapsed_ns=200170299 futex_waits=4
+11: U11 mode=2 elapsed_ns=200198607 futex_waits=4
+11: PASS U11
+11/22 Test #11: U11 ..............................   Passed    0.62 sec
+test 12
+      Start 12: U12
+
+12: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U12"
+12: Working Directory: /home/user/src/shm_ipc/build/c/asan
+12: Test timeout computed to be: 40
+12: U12 mode=0 producer_and_consumer_autoflush=PASS
+12: U12 mode=1 producer_and_consumer_autoflush=PASS
+12: U12 mode=2 producer_and_consumer_autoflush=PASS
+12: PASS U12
+12/22 Test #12: U12 ..............................   Passed    0.02 sec
+test 13
+      Start 13: U13
+
+13: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U13"
+13: Working Directory: /home/user/src/shm_ipc/build/c/asan
+13: Test timeout computed to be: 40
+13: PASS corrupt seed=1 iters=2000 attach_rejections=126 recv_calls=61952 send_calls=62016
+13/22 Test #13: U13 ..............................   Passed    0.02 sec
+test 14
+      Start 14: U14
+
+14: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U14"
+14: Working Directory: /home/user/src/shm_ipc/build/c/asan
+14: Test timeout computed to be: 40
+14: U14 mode=0 batch=1 count=1000000 futex_waits=0/0
+14: U14 mode=0 batch=8 count=1000000 futex_waits=0/0
+14: U14 mode=1 batch=1 count=1000000 futex_waits=671/502
+14: U14 mode=1 batch=8 count=1000000 futex_waits=5608/5536
+14: U14 mode=2 batch=1 count=1000000 futex_waits=181/171
+14: U14 mode=2 batch=8 count=1000000 futex_waits=523/553
+14: PASS U14
+14/22 Test #14: U14 ..............................   Passed    1.20 sec
+test 15
+      Start 15: U15
+
+15: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U15"
+15: Working Directory: /home/user/src/shm_ipc/build/c/asan
+15: Test timeout computed to be: 40
+15: U15 mode=1 count=200000 late_ready=0/0 futex_waits=33369/32379 eagain=26885/25647 slice_timeouts=0/0
+15: U15 mode=2 count=200000 late_ready=0/0 futex_waits=20487/18088 eagain=9664/8079 slice_timeouts=0/0
+15: PASS U15
+15/22 Test #15: U15 ..............................   Passed    1.45 sec
+test 16
+      Start 16: U16
+
+16: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U16"
+16: Working Directory: /home/user/src/shm_ipc/build/c/asan
+16: Test timeout computed to be: 40
+16: PASS golden_vectors=5 histogram_buckets=496
+16: PASS U16
+16/22 Test #16: U16 ..............................   Passed    0.01 sec
+test 17
+      Start 17: U17
+
+17: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-unit "U17"
+17: Working Directory: /home/user/src/shm_ipc/build/c/asan
+17: Test timeout computed to be: 40
+17: PASS spin_vectors=64 probe_waits=32,64 final_limit=16
+17: PASS U17
+17/22 Test #17: U17 ..............................   Passed    0.01 sec
+test 18
+      Start 18: wait_edges
+
+18: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-wait-edges
+18: Working Directory: /home/user/src/shm_ipc/build/c/asan
+18: Test timeout computed to be: 5
+18: PASS control frames preserved; async EOF reported within the control-check interval
+18: PASS interrupted wait kept its absolute deadline; EINTR=6 elapsed_ms=200
+18: PASS wake without data rechecked the predicate and timed out
+18: PASS chaos seed/role sequence; enabled sleep calls=2, disabled calls=0
+18/22 Test #18: wait_edges .......................   Passed    0.71 sec
+test 19
+      Start 19: state_wait
+
+19: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-state-wait
+19: Working Directory: /home/user/src/shm_ipc/build/c/asan
+19: Test timeout computed to be: 5
+19: PASS state_wait role=consumer state=DRAINING wait=0 operation=3 futex_waits=1 eagain=1 both_epochs_advanced=1
+19: PASS state_wait role=consumer state=ABORTED wait=0 operation=8 futex_waits=1 eagain=1 both_epochs_advanced=1
+19: PASS state_wait role=producer state=STOPPING wait=0 operation=4 futex_waits=1 eagain=1 both_epochs_advanced=1
+19: PASS state_wait role=producer state=ABORTED wait=0 operation=8 futex_waits=1 eagain=1 both_epochs_advanced=1
+19/22 Test #19: state_wait .......................   Passed    0.02 sec
+test 20
+      Start 20: ctrl_runtime
+
+20: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-ctrl-runtime
+20: Working Directory: /home/user/src/shm_ipc/build/c/asan
+20: Test timeout computed to be: 5
+20: PASS ctrl_runtime encode=LE16 decode=LE16 malformed=1,17,100,0 eof=OK no_sigpipe=OK
+20/22 Test #20: ctrl_runtime .....................   Passed    0.01 sec
+test 21
+      Start 21: worker_start
+
+21: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-worker-start "/home/user/src/shm_ipc/build/c/asan/worker-start-output"
+21: Working Directory: /home/user/src/shm_ipc/build/c/asan
+21: Test timeout computed to be: 5
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker producer: PROTOCOL_ERROR during startup
+21: PASS worker_start case=consumer_draining exit=0
+21: PASS worker_start case=producer_stopping exit=0
+21: PASS worker_start case=bad_type exit=4
+21: PASS worker_start case=bad_code exit=4
+21: PASS worker_start case=bad_arg exit=4
+21: PASS worker_start case=still_ready exit=4
+21: PASS worker_start case=producer_draining exit=4
+21/22 Test #21: worker_start .....................   Passed    0.07 sec
+test 22
+      Start 22: state_failure
+
+22: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-state-failure
+22: Working Directory: /home/user/src/shm_ipc/build/c/asan
+22: Test timeout computed to be: 5
+22: PASS state_failure error=SYSTEM_ERROR wakes_attempted=4 state=ABORTED reason=7
+22/22 Test #22: state_failure ....................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 22
+
+Label Time Summary:
+process         =   1.45 sec*proc (1 test)
+queue           =   1.20 sec*proc (1 test)
+shared-futex    =   1.45 sec*proc (1 test)
+thread          =   1.20 sec*proc (1 test)
+
+Total Test time (real) =   4.31 sec

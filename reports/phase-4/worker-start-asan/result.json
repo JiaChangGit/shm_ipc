@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "build/c/asan",
+    "--verbose",
+    "-R",
+    "^worker_start$"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.053,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/c/asan/DartConfiguration.tcl\nTest project /home/user/src/shm_ipc/build/c/asan\nConstructing a list of tests\nDone constructing a list of tests\nUpdating test list for fixtures\nAdded 0 tests to meet fixture requirements\nChecking test dependency graph...\nChecking test dependency graph end\ntest 21\n    Start 21: worker_start\n\n21: Test command: /home/user/src/shm_ipc/build/c/asan/ipc-worker-start \"/home/user/src/shm_ipc/build/c/asan/worker-start-output\"\n21: Working Directory: /home/user/src/shm_ipc/build/c/asan\n21: Test timeout computed to be: 5\n21: ERROR worker consumer: PROTOCOL_ERROR during startup\n21: ERROR worker consumer: PROTOCOL_ERROR during startup\n21: ERROR worker consumer: PROTOCOL_ERROR during startup\n21: ERROR worker consumer: PROTOCOL_ERROR during startup\n21: ERROR worker producer: PROTOCOL_ERROR during startup\n21: PASS worker_start case=consumer_draining exit=0\n21: PASS worker_start case=producer_stopping exit=0\n21: PASS worker_start case=bad_type exit=4\n21: PASS worker_start case=bad_code exit=4\n21: PASS worker_start case=bad_arg exit=4\n21: PASS worker_start case=still_ready exit=4\n21: PASS worker_start case=producer_draining exit=4\n1/1 Test #21: worker_start .....................   Passed    0.04 sec\n\nThe following tests passed:\n\tworker_start\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.04 sec\n",
+  "stdout_bytes": 1414,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-4/worker-start-asan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-4/worker-start-asan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-4/worker-start-asan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-4/worker-start-asan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

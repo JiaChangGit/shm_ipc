@@ -1,0 +1,33 @@
+UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/c/tsan/DartConfiguration.tcl
+Test project /home/user/src/shm_ipc/build/c/tsan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 14
+    Start 14: U14
+
+14: Test command: /home/user/src/shm_ipc/build/c/tsan/ipc-unit "U14"
+14: Working Directory: /home/user/src/shm_ipc/build/c/tsan
+14: Test timeout computed to be: 40
+14: U14 mode=0 batch=1 count=1000000 futex_waits=0/0
+14: U14 mode=0 batch=8 count=1000000 futex_waits=0/0
+14: U14 mode=1 batch=1 count=1000000 futex_waits=515/123
+14: U14 mode=1 batch=8 count=1000000 futex_waits=119/278
+14: U14 mode=2 batch=1 count=1000000 futex_waits=239/125
+14: U14 mode=2 batch=8 count=1000000 futex_waits=127/247
+14: PASS U14
+1/1 Test #14: U14 ..............................   Passed    3.65 sec
+
+The following tests passed:
+	U14
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+queue     =   3.65 sec*proc (1 test)
+thread    =   3.65 sec*proc (1 test)
+
+Total Test time (real) =   3.65 sec

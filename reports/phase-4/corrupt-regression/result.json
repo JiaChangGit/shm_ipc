@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "build/c/asan/ipc-c",
+    "selftest",
+    "corrupt",
+    "--seed",
+    "1",
+    "--iters",
+    "200000"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.78,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "PASS corrupt seed=1 iters=200000 attach_rejections=11973 recv_calls=6208096 send_calls=6208768\n",
+  "stdout_bytes": 95,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-4/corrupt-regression",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-4/corrupt-regression/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-4/corrupt-regression/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-4/corrupt-regression/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "changed_files": [
+    "c/tests/worker_start.c"
+  ],
+  "reason": "Two negative START cases were added after the first build; application source remained unchanged.",
+  "initial_worker_start_cases": 5,
+  "final_worker_start_cases": 7,
+  "validation": [
+    "build-update",
+    "worker-start-release",
+    "worker-start-asan"
+  ],
+  "application_gate_fingerprints_unchanged": true
+}

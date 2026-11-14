@@ -1,0 +1,20 @@
+RUN cmake --preset release -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/release
+RUN cmake --build /home/user/src/shm_ipc/build/c/release --parallel 4
+[1/2] Building C object CMakeFiles/ipc-worker-start.dir/tests/worker_start.c.o
+[2/2] Linking C executable ipc-worker-start
+RUN cmake --preset asan -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/asan
+RUN cmake --build /home/user/src/shm_ipc/build/c/asan --parallel 4
+[1/2] Building C object CMakeFiles/ipc-worker-start.dir/tests/worker_start.c.o
+[2/2] Linking C executable ipc-worker-start
+RUN cmake --preset tsan -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/tsan
+RUN cmake --build /home/user/src/shm_ipc/build/c/tsan --parallel 4
+ninja: no work to do.

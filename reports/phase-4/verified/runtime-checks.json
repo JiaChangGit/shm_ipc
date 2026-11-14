@@ -1,0 +1,88 @@
+{
+  "p4a": {
+    "count": 100000,
+    "bytes": 13571508,
+    "head": 100000,
+    "tail": 100000,
+    "wall_ms": 69.745,
+    "measure": {
+      "count": 100000,
+      "bytes": 13571508,
+      "t_start_ns": 2691050196499,
+      "t_end_ns": 2691108412222
+    },
+    "fds_equal": true,
+    "verify_zero": true,
+    "producer_flushes": 100000,
+    "consumer_flushes": 100000
+  },
+  "p4b": {
+    "count": 100000,
+    "bytes": 13571508,
+    "head": 100000,
+    "tail": 100000,
+    "wall_ms": 20.178,
+    "measure": {
+      "count": 100000,
+      "bytes": 13571508,
+      "t_start_ns": 2691236474004,
+      "t_end_ns": 2691245435640
+    },
+    "fds_equal": true,
+    "verify_zero": true,
+    "producer_flushes": 12500,
+    "consumer_flushes": 12500
+  },
+  "p4c": {
+    "count": 4689783,
+    "bytes": 1200584448,
+    "head": 4689783,
+    "tail": 4689783,
+    "wall_ms": 2517.694,
+    "measure": {
+      "count": 3720476,
+      "bytes": 952441856,
+      "t_start_ns": 2691890898743,
+      "t_end_ns": 2693890820814
+    },
+    "fds_equal": true,
+    "verify_zero": true,
+    "producer_flushes": 4689783,
+    "consumer_flushes": 4689783,
+    "measure_seconds": 1.999922071
+  },
+  "asan-runtime-stats": {
+    "count": 20003,
+    "bytes": 2702228,
+    "head": 20003,
+    "tail": 20003,
+    "wall_ms": 306.365,
+    "measure": {
+      "count": 20003,
+      "bytes": 2702228,
+      "t_start_ns": 2711035241401,
+      "t_end_ns": 2711325240616
+    },
+    "fds_equal": true,
+    "verify_zero": true,
+    "producer_flushes": 5001,
+    "consumer_flushes": 5001,
+    "latency_samples": 20003
+  },
+  "p4d": {
+    "result": "ABORTED",
+    "abort_reason": 1,
+    "fds_equal": true,
+    "workers_reaped": true
+  },
+  "asan-abort-stats": {
+    "result": "ABORTED",
+    "abort_reason": 1,
+    "fds_equal": true,
+    "workers_reaped": true,
+    "subsequent_sessions": [
+      "OK",
+      "OK"
+    ]
+  }
+}

@@ -199,6 +199,18 @@
       "limits": "This was coordination drift in a test file, not a failed application Gate or evidence of a general framework defect."
     },
     {
+      "id": "F019",
+      "recorded_on": "2026-11-14",
+      "areas": ["tool_reliability", "debugging"],
+      "situation": "Repeat the gate runner using an existing raw-capture directory",
+      "observation": "The framework refused to start the command and returned an ERROR envelope instead of overwriting prior output. The local runner assumed exit_code was always present and raised KeyError.",
+      "action": "Use a fresh capture directory for the final gates, retain earlier captures, and distinguish command-start failure from an executed command's nonzero exit.",
+      "evidence": ["reports/phase-4/capture-path-rejection.json", "reports/phase-4.json", "reports/phase-4/verified/tested-source.json"],
+      "status": "capture_preserved_and_final_gates_revalidated",
+      "proposal": "Consumers should inspect the status envelope before command-result fields, and allocate a unique evidence directory before writing run-specific fingerprints.",
+      "limits": "The incorrect assumption was in an ignored project-local orchestration script. No shared framework source was changed."
+    },
+    {
       "id": "F004",
       "areas": ["teaching", "time_cost", "token_cost"],
       "situation": "Evaluate all requested framework outcomes",

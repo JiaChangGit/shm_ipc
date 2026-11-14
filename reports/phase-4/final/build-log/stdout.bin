@@ -1,0 +1,105 @@
+RUN cmake --preset release -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/release
+RUN cmake --build /home/user/src/shm_ipc/build/c/release --parallel 4
+[1/30] Building C object CMakeFiles/ipc-core.dir/src/region.c.o
+[2/30] Building C object CMakeFiles/ipc-core.dir/src/endpoint.c.o
+[3/30] Building C object CMakeFiles/ipc-core.dir/src/session.c.o
+[4/30] Building C object CMakeFiles/ipc-core.dir/src/layout.c.o
+[5/30] Building C object CMakeFiles/ipc-c.dir/src/main.c.o
+[6/30] Building C object CMakeFiles/ipc-core.dir/src/queue.c.o
+[7/30] Building C object CMakeFiles/ipc-c.dir/src/ctrl.c.o
+[8/30] Building C object CMakeFiles/ipc-core.dir/src/wait.c.o
+[9/30] Building C object CMakeFiles/ipc-selftest.dir/src/selftest.c.o
+[10/30] Building C object CMakeFiles/ipc-c.dir/src/cli.c.o
+[11/30] Linking C static library libipc-core.a
+[12/30] Linking C static library libipc-selftest.a
+[13/30] Building C object CMakeFiles/ipc-c.dir/src/worker.c.o
+[14/30] Building C object CMakeFiles/ipc-c.dir/src/controller.c.o
+[15/30] Building C object CMakeFiles/ipc-wait-edges.dir/tests/wait_edges.c.o
+[16/30] Building C object CMakeFiles/ipc-ctrl-runtime.dir/tests/ctrl_runtime.c.o
+[17/30] Building C object CMakeFiles/ipc-state-wait.dir/tests/state_wait.c.o
+[18/30] Building C object CMakeFiles/ipc-ctrl-runtime.dir/src/ctrl.c.o
+[19/30] Building C object CMakeFiles/ipc-worker-start.dir/tests/worker_start.c.o
+[20/30] Building C object CMakeFiles/ipc-worker-start.dir/src/ctrl.c.o
+[21/30] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o
+[22/30] Building C object CMakeFiles/ipc-state-failure.dir/tests/state_failure.c.o
+[23/30] Building C object CMakeFiles/ipc-worker-start.dir/src/worker.c.o
+[24/30] Linking C executable ipc-c
+[25/30] Linking C executable ipc-unit
+[26/30] Linking C executable ipc-wait-edges
+[27/30] Linking C executable ipc-state-wait
+[28/30] Linking C executable ipc-ctrl-runtime
+[29/30] Linking C executable ipc-worker-start
+[30/30] Linking C executable ipc-state-failure
+RUN cmake --preset asan -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/asan
+RUN cmake --build /home/user/src/shm_ipc/build/c/asan --parallel 4
+[1/30] Building C object CMakeFiles/ipc-core.dir/src/region.c.o
+[2/30] Building C object CMakeFiles/ipc-core.dir/src/endpoint.c.o
+[3/30] Building C object CMakeFiles/ipc-core.dir/src/session.c.o
+[4/30] Building C object CMakeFiles/ipc-core.dir/src/layout.c.o
+[5/30] Building C object CMakeFiles/ipc-core.dir/src/queue.c.o
+[6/30] Building C object CMakeFiles/ipc-c.dir/src/main.c.o
+[7/30] Building C object CMakeFiles/ipc-core.dir/src/wait.c.o
+[8/30] Linking C static library libipc-core.a
+[9/30] Building C object CMakeFiles/ipc-selftest.dir/src/selftest.c.o
+[10/30] Building C object CMakeFiles/ipc-c.dir/src/ctrl.c.o
+[11/30] Linking C static library libipc-selftest.a
+[12/30] Building C object CMakeFiles/ipc-c.dir/src/cli.c.o
+[13/30] Building C object CMakeFiles/ipc-wait-edges.dir/tests/wait_edges.c.o
+[14/30] Building C object CMakeFiles/ipc-c.dir/src/worker.c.o
+[15/30] Building C object CMakeFiles/ipc-c.dir/src/controller.c.o
+[16/30] Building C object CMakeFiles/ipc-state-wait.dir/tests/state_wait.c.o
+[17/30] Building C object CMakeFiles/ipc-ctrl-runtime.dir/src/ctrl.c.o
+[18/30] Building C object CMakeFiles/ipc-ctrl-runtime.dir/tests/ctrl_runtime.c.o
+[19/30] Building C object CMakeFiles/ipc-worker-start.dir/tests/worker_start.c.o
+[20/30] Building C object CMakeFiles/ipc-worker-start.dir/src/ctrl.c.o
+[21/30] Building C object CMakeFiles/ipc-state-failure.dir/tests/state_failure.c.o
+[22/30] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o
+[23/30] Linking C executable ipc-c
+[24/30] Linking C executable ipc-wait-edges
+[25/30] Building C object CMakeFiles/ipc-worker-start.dir/src/worker.c.o
+[26/30] Linking C executable ipc-unit
+[27/30] Linking C executable ipc-state-wait
+[28/30] Linking C executable ipc-ctrl-runtime
+[29/30] Linking C executable ipc-worker-start
+[30/30] Linking C executable ipc-state-failure
+RUN cmake --preset tsan -S /home/user/src/shm_ipc/c
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/c/tsan
+RUN cmake --build /home/user/src/shm_ipc/build/c/tsan --parallel 4
+[1/30] Building C object CMakeFiles/ipc-core.dir/src/endpoint.c.o
+[2/30] Building C object CMakeFiles/ipc-core.dir/src/region.c.o
+[3/30] Building C object CMakeFiles/ipc-core.dir/src/layout.c.o
+[4/30] Building C object CMakeFiles/ipc-core.dir/src/session.c.o
+[5/30] Building C object CMakeFiles/ipc-core.dir/src/queue.c.o
+[6/30] Building C object CMakeFiles/ipc-c.dir/src/main.c.o
+[7/30] Building C object CMakeFiles/ipc-core.dir/src/wait.c.o
+[8/30] Building C object CMakeFiles/ipc-selftest.dir/src/selftest.c.o
+[9/30] Building C object CMakeFiles/ipc-c.dir/src/ctrl.c.o
+[10/30] Linking C static library libipc-core.a
+[11/30] Linking C static library libipc-selftest.a
+[12/30] Building C object CMakeFiles/ipc-c.dir/src/cli.c.o
+[13/30] Building C object CMakeFiles/ipc-wait-edges.dir/tests/wait_edges.c.o
+[14/30] Building C object CMakeFiles/ipc-c.dir/src/controller.c.o
+[15/30] Building C object CMakeFiles/ipc-c.dir/src/worker.c.o
+[16/30] Building C object CMakeFiles/ipc-ctrl-runtime.dir/tests/ctrl_runtime.c.o
+[17/30] Building C object CMakeFiles/ipc-ctrl-runtime.dir/src/ctrl.c.o
+[18/30] Building C object CMakeFiles/ipc-state-wait.dir/tests/state_wait.c.o
+[19/30] Building C object CMakeFiles/ipc-worker-start.dir/src/ctrl.c.o
+[20/30] Building C object CMakeFiles/ipc-worker-start.dir/tests/worker_start.c.o
+[21/30] Building C object CMakeFiles/ipc-state-failure.dir/tests/state_failure.c.o
+[22/30] Building C object CMakeFiles/ipc-unit.dir/tests/unit.c.o
+[23/30] Building C object CMakeFiles/ipc-worker-start.dir/src/worker.c.o
+[24/30] Linking C executable ipc-c
+[25/30] Linking C executable ipc-wait-edges
+[26/30] Linking C executable ipc-unit
+[27/30] Linking C executable ipc-state-wait
+[28/30] Linking C executable ipc-ctrl-runtime
+[29/30] Linking C executable ipc-worker-start
+[30/30] Linking C executable ipc-state-failure

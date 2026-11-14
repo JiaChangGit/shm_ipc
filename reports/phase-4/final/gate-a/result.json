@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "build/c/release/ipc-c",
+    "run",
+    "--messages",
+    "100000",
+    "--varlen",
+    "--out-dir",
+    "reports/phase-4/final/p4a"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.083,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RESULT status=OK sessions=1 out=reports/phase-4/final/p4a\n",
+  "stdout_bytes": 58,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-4/final/gate-a",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-4/final/gate-a/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-4/final/gate-a/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-4/final/gate-a/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

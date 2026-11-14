@@ -1,0 +1,33 @@
+{
+  "kind": "Source review with separate root-executed regressions",
+  "scope": [
+    "CLI bounds and argv forwarding",
+    "control frame length and EOF",
+    "fd relocation and ownership",
+    "DONE versus EOF and wait4",
+    "lifecycle, abort cleanup and PDEATHSIG race",
+    "payload copy and latency timing",
+    "batch crash thresholds",
+    "state wake failure propagation"
+  ],
+  "resolved_findings": [
+    "D001 latency copy timing",
+    "D002 provisional STOPPED",
+    "D003 batch threshold crossing",
+    "D004 delayed START state progression",
+    "startup protocol errors exit 4",
+    "private attach config matches workload config",
+    "duration position overflow guard",
+    "checked state transition wake failures",
+    "worker crash count retains full uint64 range"
+  ],
+  "open_actionable_findings": [],
+  "evidence": [
+    "docs/deviations.md",
+    "c/tests/ctrl_runtime.c",
+    "c/tests/worker_start.c",
+    "c/tests/state_failure.c",
+    "tests/test_c_runtime.py"
+  ],
+  "limits": "Read-only agent review plus final integration review. Runtime tests were executed by the root agent; no claim of exhaustive static or scheduling proof."
+}

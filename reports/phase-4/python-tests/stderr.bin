@@ -1,0 +1,40 @@
+test_invalid_numeric_inputs_cannot_become_successful_noops (test_c_cli.CCommandTests.test_invalid_numeric_inputs_cannot_become_successful_noops) ... ok
+test_pattern_cli_matches_python_reference (test_c_cli.CCommandTests.test_pattern_cli_matches_python_reference) ... ok
+test_aborted_session_is_followed_by_fresh_sessions (test_c_runtime.CRuntimeTests.test_aborted_session_is_followed_by_fresh_sessions) ... ok
+test_batch_larger_than_capacity_latency_and_u32_crossing (test_c_runtime.CRuntimeTests.test_batch_larger_than_capacity_latency_and_u32_crossing) ... ok
+test_controller_crash_leaves_no_live_workers (test_c_runtime.CRuntimeTests.test_controller_crash_leaves_no_live_workers) ... ok
+test_done_does_not_hide_nonzero_exit (test_c_runtime.CRuntimeTests.test_done_does_not_hide_nonzero_exit) ... ok
+test_invalid_run_cannot_start_workers (test_c_runtime.CRuntimeTests.test_invalid_run_cannot_start_workers) ... ok
+test_perf_varlen_rate_burst_and_delays (test_c_runtime.CRuntimeTests.test_perf_varlen_rate_burst_and_delays) ... ok
+test_sigint_aborts_and_reaps_workers (test_c_runtime.CRuntimeTests.test_sigint_aborts_and_reaps_workers) ... ok
+test_small_runs_and_explicit_worker_executables (test_c_runtime.CRuntimeTests.test_small_runs_and_explicit_worker_executables) ... ok
+test_watchdog_and_first_worker_syscall_failure (test_c_runtime.CRuntimeTests.test_watchdog_and_first_worker_syscall_failure) ... ok
+test_worker_crash_points_abort_without_survivors (test_c_runtime.CRuntimeTests.test_worker_crash_points_abort_without_survivors) ... ok
+test_worker_rejects_missing_inherited_descriptors (test_c_runtime.CRuntimeTests.test_worker_rejects_missing_inherited_descriptors) ... ok
+test_explicit_source_replaces_stale_manifest_source (test_launchers.LauncherTests.test_explicit_source_replaces_stale_manifest_source) ... ok
+test_launch_keeps_arguments_literal_and_exit_status (test_launchers.LauncherTests.test_launch_keeps_arguments_literal_and_exit_status) ... ok
+test_wsl_checkout_and_windows_drive_are_distinct (test_launchers.LauncherTests.test_wsl_checkout_and_windows_drive_are_distinct) ... ok
+test_controls_do_not_fail_just_because_of_variant_name (test_model.ExplorationTests.test_controls_do_not_fail_just_because_of_variant_name) ... ok
+test_early_consumer_end_is_checked_before_other_actors_end (test_model.ExplorationTests.test_early_consumer_end_is_checked_before_other_actors_end) ... ok
+test_negative_witnesses_replay_as_real_transitions (test_model.ExplorationTests.test_negative_witnesses_replay_as_real_transitions) ... ok
+test_state_budget_is_incomplete_even_if_pass_was_expected (test_model.ExplorationTests.test_state_budget_is_incomplete_even_if_pass_was_expected) ... ok
+test_barrier_operations_wait_for_independent_drains (test_model.MemorySemanticsTests.test_barrier_operations_wait_for_independent_drains) ... ok
+test_controller_await_does_not_hide_two_sleeping_workers (test_model.MemorySemanticsTests.test_controller_await_does_not_hide_two_sleeping_workers) ... ok
+test_ended_actors_with_pending_stores_are_not_terminal (test_model.MemorySemanticsTests.test_ended_actors_with_pending_stores_are_not_terminal) ... ok
+test_load_forwards_latest_same_address_only_to_its_owner (test_model.MemorySemanticsTests.test_load_forwards_latest_same_address_only_to_its_owner) ... ok
+test_only_oldest_store_drains_and_finished_actor_can_drain (test_model.MemorySemanticsTests.test_only_oldest_store_drains_and_finished_actor_can_drain) ... ok
+test_invalid_parameters_and_incomplete_exploration_exit_nonzero (test_model.ModelCliTests.test_invalid_parameters_and_incomplete_exploration_exit_nonzero) ... ok
+test_unknown_expectation_cannot_turn_a_real_failure_into_success (test_model.ModelCliTests.test_unknown_expectation_cannot_turn_a_real_failure_into_success) ... ok
+test_memory_is_available_not_total (test_phase0_tools.EnvironmentParsingTests.test_memory_is_available_not_total) ... ok
+test_missing_required_and_optional_tools_have_distinct_status (test_phase0_tools.EnvironmentParsingTests.test_missing_required_and_optional_tools_have_distinct_status) ... ok
+test_nested_windows_mount_cannot_pass_as_linux_root (test_phase0_tools.EnvironmentParsingTests.test_nested_windows_mount_cannot_pass_as_linux_root) ... ok
+test_old_and_nightly_rust_do_not_satisfy_stable_requirement (test_phase0_tools.EnvironmentParsingTests.test_old_and_nightly_rust_do_not_satisfy_stable_requirement) ... ok
+test_rust_fallback_preserves_rustup_proxy_name (test_phase0_tools.EnvironmentParsingTests.test_rust_fallback_preserves_rustup_proxy_name) ... ok
+test_unknown_mount_is_not_assumed_native (test_phase0_tools.EnvironmentParsingTests.test_unknown_mount_is_not_assumed_native) ... ok
+test_invalid_reference_inputs_are_rejected (test_phase0_tools.ReferenceBoundaryTests.test_invalid_reference_inputs_are_rejected) ... ok
+test_sequence_and_timestamp_are_little_endian (test_phase0_tools.ReferenceBoundaryTests.test_sequence_and_timestamp_are_little_endian) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.193s
+
+OK

@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 1.128,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "",
+  "stdout_bytes": 0,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "test_invalid_numeric_inputs_cannot_become_successful_noops (test_c_cli.CCommandTests.test_invalid_numeric_inputs_cannot_become_successful_noops) ... ok\ntest_pattern_cli_matches_python_reference (test_c_cli.CCommandTests.test_pattern_cli_matches_python_reference) ... ok\ntest_aborted_session_is_followed_by_fresh_sessions (test_c_runtime.CRuntimeTests.test_aborted_session_is_followed_by_fresh_sessions) ... ok\ntest_batch_larger_than_capacity_latency_and_u32_crossing (test_c_runtime.CRuntimeTests.test_batch_larger_than_capacity_latency_and_u32_crossing) ... ok\ntest_controller_crash_leaves_no_live_workers (test_c_runtime.CRuntimeTests.test_controller_crash_leaves_no_live_workers) ... ok\ntest_done_does_not_hide_nonzero_exit (test_c_runtime.CRuntimeTests.test_done_does_not_hide_nonzero_exit) ... ok\ntest_invalid_run_cannot_start_workers (test_c_runtime.CRuntimeTests.test_invalid_run_cannot_start_workers) ... ok\ntest_perf_varlen_rate_burst_and_delays (test_c_runtime.CRuntimeTests.test_perf_varlen_rate_burst_and_delays) ... ok\ntest_sigint_aborts_and_reaps_workers (test_c_runtime.CRuntimeTests.test_sigint_aborts_and_reaps_workers) ... ok\ntest_small_runs_and_explicit_worker_executables (test_c_runtime.CRuntimeTests.test_small_runs_and_explicit_worker_executables) ... ok\ntest_watchdog_and_first_worker_syscall_failure (test_c_runtime.CRuntimeTests.test_watchdog_and_first_worker_syscall_failure) ... ok\ntest_worker_crash_points_abort_without_survivors (test_c_runtime.CRuntimeTests.test_worker_crash_points_abort_without_survivors) ... ok\ntest_worker_rejects_missing_inherited_descriptors (tes",
+  "stderr_bytes": 5066,
+  "stderr_truncated": true,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-4/verified/python-tests",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-4/verified/python-tests/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-4/verified/python-tests/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-4/verified/python-tests/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

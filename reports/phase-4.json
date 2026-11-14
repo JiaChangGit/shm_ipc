@@ -1,0 +1,267 @@
+{
+  "phase": 4,
+  "status": "PASS",
+  "recorded_at": "2026-11-14T02:58:36.986608+00:00",
+  "git_commit": "d765b92e751c4e307a1ccf275644c7c96238e89b",
+  "version_note": "Final gates ran before this implementation commit. Every committed tested source byte matches verified/tested-source.json; phase-4 tags the later evidence commit.",
+  "commands": [
+    {
+      "cmd": "python3 -B scripts/build_all.py --engine c --preset release,asan,tsan",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 1.116,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/build-log/result.json"
+    },
+    {
+      "cmd": "build/c/release/ipc-c run --messages 100000 --varlen --out-dir reports/phase-4/verified/p4a",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.082,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/gate-a/result.json"
+    },
+    {
+      "cmd": "build/c/release/ipc-c run --messages 100000 --varlen --batch 8 --notify cond --out-dir reports/phase-4/verified/p4b",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.032,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/gate-b/result.json"
+    },
+    {
+      "cmd": "build/c/release/ipc-c run --duration-s 2 --warmup-s 0.5 --profile perf --out-dir reports/phase-4/verified/p4c",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 2.521,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/gate-c/result.json"
+    },
+    {
+      "cmd": "build/c/release/ipc-c run --messages 100000 --crash-at producer:AFTER_TAIL_PUBLISH:500 --out-dir reports/phase-4/verified/p4d",
+      "exit": 2,
+      "expected_exit": 2,
+      "summary": "Expected session abort",
+      "duration_seconds": 0.022,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/gate-d/result.json"
+    },
+    {
+      "cmd": "ctest --test-dir build/c/release --verbose",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 5.577,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/ctest-release/result.json"
+    },
+    {
+      "cmd": "ctest --test-dir build/c/asan --verbose",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 5.348,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/ctest-asan/result.json"
+    },
+    {
+      "cmd": "ctest --test-dir build/c/tsan --verbose -R '^U14$'",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 3.666,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/ctest-tsan/result.json"
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 1.128,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/python-tests/result.json"
+    },
+    {
+      "cmd": "python3 -B model/check.py --all --output reports/phase-4/verified-model-regression.json",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.61,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/model-regression/result.json"
+    },
+    {
+      "cmd": "build/c/asan/ipc-c run --messages 20003 --capacity 4 --batch 8 --api lease --latency --varlen --notify cond --out-dir reports/phase-4/verified/asan-runtime-stats",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.325,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/asan-runtime/result.json"
+    },
+    {
+      "cmd": "build/c/asan/ipc-c run --messages 2003 --sessions 3 --batch 8 --notify cond --crash-at consumer:AFTER_HEAD_RELEASE:500 --out-dir reports/phase-4/verified/asan-abort-stats",
+      "exit": 2,
+      "expected_exit": 2,
+      "summary": "Expected session abort",
+      "duration_seconds": 0.073,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/asan-abort/result.json"
+    },
+    {
+      "cmd": "build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.68,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/corrupt-regression/result.json"
+    },
+    {
+      "cmd": "build/c/release/ipc-c probe --json",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.012,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/probe-regression/result.json"
+    },
+    {
+      "cmd": "python3 -B scripts/ipc_pattern.py --selftest",
+      "exit": 0,
+      "expected_exit": 0,
+      "summary": "PASS",
+      "duration_seconds": 0.032,
+      "capture_complete": true,
+      "evidence": "reports/phase-4/verified/reference-vectors/result.json"
+    },
+    {
+      "cmd": "python3 -B scripts/check_workspace.py",
+      "exit": 0,
+      "summary": "PASS; configuration, local links and syntax only",
+      "evidence": "reports/workspace.json"
+    }
+  ],
+  "tests": {
+    "passed": 80,
+    "failed": 0,
+    "skipped": [],
+    "counting": "45 native CTest executions across presets plus 35 Python methods. CLI gates and model cases are listed separately; this is not 80 unique behaviors."
+  },
+  "native_tests": {
+    "ctest-release": 22,
+    "ctest-asan": 22,
+    "ctest-tsan": 1
+  },
+  "python_tests": 35,
+  "gate_results": {
+    "a": {
+      "exit": 0,
+      "messages": 100000
+    },
+    "b": {
+      "exit": 0,
+      "messages": 100000,
+      "batch": 8,
+      "notify": "cond"
+    },
+    "c": {
+      "exit": 0,
+      "duration_s": 2,
+      "warmup_s": 0.5,
+      "measure_seconds": 1.999922071
+    },
+    "d": {
+      "exit": 2,
+      "abort_reason": 1,
+      "injection": "producer:AFTER_TAIL_PUBLISH:500"
+    }
+  },
+  "runtime_checks": "reports/phase-4/verified/runtime-checks.json",
+  "additional_validation": {
+    "source_fingerprints": "reports/phase-4/verified/tested-source.json",
+    "committed_source_bytes_match": true,
+    "source_scan": "reports/phase-4/source-checks.json",
+    "review": "reports/phase-4/review.json",
+    "framework_read_only": "reports/phase-4/framework-source-check.json",
+    "asan_latency_samples": 20003,
+    "asan_abort_then_fresh_sessions": [
+      "OK",
+      "OK"
+    ],
+    "deterministic_start_cases": 7,
+    "worker_crash_points": 10,
+    "controller_crash_points": 5,
+    "workspace": "reports/workspace.json"
+  },
+  "regression": {
+    "model_cases": 25,
+    "corrupt_seed": 1,
+    "corrupt_iterations": 200000,
+    "corrupt_output": "PASS corrupt seed=1 iters=200000 attach_rejections=11973 recv_calls=6208096 send_calls=6208768",
+    "required_capabilities_all_true": true
+  },
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "TSAN_OPTIONS": "halt_on_error=1:exitcode=66"
+  },
+  "verification_history": [
+    {
+      "cmd": "python3 -B .agf/run_phase4.py",
+      "exit": 1,
+      "reason": "Commands passed but source fingerprint detected two additional negative cases in worker_start.c after the first build.",
+      "resolution": "Focused rebuild and Release/ASan test passed; original fingerprint and captures retained.",
+      "evidence": "reports/phase-4/gate-source-update.json"
+    },
+    {
+      "cmd": "python3 -B .agf/run_phase4_final.py",
+      "exit": 0,
+      "reason": "Full gates passed after checked state transition support; preliminary captures retained under final/."
+    },
+    {
+      "cmd": "python3 -B .agf/run_phase4_final.py",
+      "exit": 1,
+      "reason": "A later revalidation attempt reused an existing capture path. The framework refused to start the command; the local orchestration then failed to handle the ERROR envelope.",
+      "resolution": "Used a fresh verified/ output path; no prior raw capture was overwritten."
+    },
+    {
+      "cmd": "python3 -B .agf/run_phase4_verified.py",
+      "exit": 0,
+      "reason": "Final application gates, all regressions, JSON invariants and unchanged source fingerprint passed."
+    }
+  ],
+  "known_limitations": [
+    "Phase 5 full scenario/stress/soak/syscall sweep and libFuzzer have not run; these finite Phase 4 tests do not replace them.",
+    "TSan covers only U14 single-process two-thread cases per PLAN 11.4; process runtime tests run under Release and ASan/UBSan.",
+    "SIGKILL-injected workers cannot run sanitizer shutdown or leak reporting. Normal workers and surviving cleanup paths were checked.",
+    "worker_start enters the worker directly after fork to force deterministic state ordering; the run gates separately validate fork plus exec.",
+    "sys_calls counts L0 wrapper entries, with a snapshot before stats/DONE/cleanup finish; it is not a strace total or exact count of libc-internal kernel calls.",
+    "Crash abort provides no delivery or exactly-once guarantee, and does not repair an old session.",
+    "Gate timing is functional evidence on this WSL/x86-64 host, not a controlled benchmark or arbitrary-scheduling proof.",
+    "C++/Rust, cross-language interop, benchmark conclusions, learner assessment and token-cost comparisons remain unverified."
+  ],
+  "deviations": [
+    {
+      "id": "D001",
+      "document": "docs/deviations.md"
+    },
+    {
+      "id": "D002",
+      "document": "docs/deviations.md"
+    },
+    {
+      "id": "D003",
+      "document": "docs/deviations.md"
+    },
+    {
+      "id": "D004",
+      "document": "docs/deviations.md"
+    }
+  ]
+}

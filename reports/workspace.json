@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-14T02:26:23.594942+00:00",
+  "recorded_at": "2026-11-14T02:59:24.615976+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -136,6 +136,10 @@
       "status": "PASS"
     },
     {
+      "path": "docs/deviations.md",
+      "status": "PASS"
+    },
+    {
       "path": "docs/framework/README.md",
       "status": "PASS"
     },
@@ -161,6 +165,10 @@
     },
     {
       "path": "docs/learning/phase-3.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/phase-4.md",
       "status": "PASS"
     },
     {
@@ -344,6 +352,574 @@
       "status": "PASS"
     },
     {
+      "path": "reports/phase-4/asan-abort/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/consumer.s1.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/consumer.s2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/producer.s1.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-abort-stats/producer.s2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-runtime/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-runtime-stats/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-runtime-stats/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-runtime-stats/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/asan-runtime-stats/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/build-update/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/capture-path-rejection.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/corrupt-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/consumer.s1.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/consumer.s2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/producer.s1.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-abort-stats/producer.s2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-runtime/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-runtime-stats/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-runtime-stats/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-runtime-stats/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/asan-runtime-stats/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/corrupt-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/gate-a/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/gate-b/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/gate-c/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/gate-d/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/model-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4a/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4a/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4a/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4a/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4b/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4b/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4b/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4b/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4c/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4c/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4c/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4c/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4d/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4d/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/p4d/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/probe-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/runtime-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/final-model-regression.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/framework-source-check.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/gate-a/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/gate-b/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/gate-c/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/gate-d/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/gate-source-update.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/model-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4a/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4a/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4a/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4a/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4b/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4b/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4b/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4b/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4c/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4c/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4c/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4c/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4d/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4d/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/p4d/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/probe-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/review.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/runtime-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/source-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/tested-source-initial.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/consumer.s1.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/consumer.s2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/producer.s1.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-abort-stats/producer.s2.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-runtime/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-runtime-stats/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-runtime-stats/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-runtime-stats/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/asan-runtime-stats/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/corrupt-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/gate-a/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/gate-b/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/gate-c/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/gate-d/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/model-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4a/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4a/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4a/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4a/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4b/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4b/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4b/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4b/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4c/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4c/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4c/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4c/producer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4d/consumer.s0.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4d/controller.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/p4d/live.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/probe-regression/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/runtime-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/verified-model-regression.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/worker-start-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4/worker-start-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4-model-regression.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-4.json",
+      "status": "PASS"
+    },
+    {
       "path": "reports/tooling.json",
       "status": "PASS"
     },
@@ -381,6 +957,10 @@
     },
     {
       "path": "tests/test_c_cli.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_c_runtime.py",
       "status": "PASS"
     },
     {
