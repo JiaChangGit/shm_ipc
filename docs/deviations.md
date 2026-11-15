@@ -53,3 +53,28 @@ fingerprint、完整案例目錄及參數，確認 C engine、共用檢核、案
 
 原中斷命令、退出碼 124、來源與輸出全部保留。資料面、單例時限、workload、seed
 與通過條件不變；這項調整只處理驗證工具的中斷與證據接續。
+
+## D006：atomic_ref 的適用欄位
+
+2026-11-14，Phase 6。§11.2 的「所有存取經 atomic_ref」若涵蓋整個 mapping，
+會與 §5.2「Slot 欄位不是 atomic」衝突，也未區分 attach 時快取的不可變組態。
+
+§11.2 改為明確指共享同步欄位：state、abort_reason、bench_phase、head、tail、
+epoch、waiters 與 attached 皆透過 atomic_ref 存取。不可變 header 欄位一次讀入
+區域值並驗證；slot metadata 保留普通寫入與單次讀取，可見性依原 release／acquire
+協定。只釐清 C++ 的表達方式，§5–§10 的 ABI、演算法與三語言行為不變。
+
+## D007：soak 取樣不跨越執行截止
+
+2026-11-15，Phase 6。T034 第一次執行的傳輸與排空正常，但 harness 在第 300 秒
+取樣已退出的 worker，讀取 `smaps_rollup` 得到 ESRCH。Controller 當時仍在寫報告，
+所以只看 Controller 是否存活，不能保證 worker 還可被取樣。該批仍保留 FAIL；
+當次 10–290 秒各有 29 份樣本、worker exit 0、計數相同與無殘留的紀錄均保存。
+
+最小修正：T034 的每十秒取樣只在 workload 截止前進行，不要求第 300 秒邊界上
+已退出的 worker 仍可讀取。以 harness 啟動時刻加 CLI 的 warmup 與 duration 作為
+保守截止；其後的正常排空仍由原本的 exit、統計、計數、fd 與程序回收檢查驗收。
+截止前的取樣錯誤仍為 FAIL，不事後豁免 ESRCH、不縮短 300 秒 workload，也不修改
+PSS、fd、最少樣本數或 timeout 判定。加入固定時鐘的截止前／等於截止／截止後測試，
+再重新執行完整 Gate。原始失敗與主動中斷的 Release 輸出留在
+`reports/phase-6/pre-soak-fix/`，不當作通過證據。

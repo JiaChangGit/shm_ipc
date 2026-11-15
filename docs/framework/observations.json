@@ -1,6 +1,6 @@
 {
   "recorded_on": "2026-11-13",
-  "updated_on": "2026-11-14",
+  "updated_on": "2026-11-15",
   "source_policy": "ai-general-framework is read-only; proposals remain in shm_ipc",
   "observations": [
     {
@@ -233,6 +233,43 @@
       "status": "explicit_resumption_and_full_case_validation_completed",
       "proposal": "Budget aggregate tool time from the full workload, distinguish case failure from tool interruption, and retain verifiable checkpoints. Process-group cleanup alone does not automatically cover descendants that create separate groups.",
       "limits": "The local resume facility trusts preserved local evidence, requires the same checkout and unchanged original decision functions, and rejects recorded failures. It does not authenticate arbitrary external reports or imply that the interrupted command itself passed."
+    },
+    {
+      "id": "F022",
+      "recorded_on": "2026-11-15",
+      "areas": ["debugging", "tool_reliability", "teaching"],
+      "situation": "Review the C++ single-process TSan test after its initial successful run",
+      "observation": "The first U14 attached one memfd through two mappings. The backing storage was shared, but different virtual addresses weakened the race detector's view of payload accesses. A successful TSan exit alone did not establish the intended observation.",
+      "action": "Keep the original 6a capture and source archive, record its limitation, and make both endpoints borrow the same virtual address in 6b. Run all three notify modes with copy and batch 8, one million messages per variant, then repeat the corrected test with the runtime integrated.",
+      "evidence": ["cpp/tests/core.cpp", "reports/phase-6/6a/summary.json", "reports/phase-6/6b/summary.json", "reports/phase-6/6c/summary.json", "docs/learning/phase-6.md"],
+      "status": "same_address_regression_verified",
+      "proposal": "Review whether a diagnostic tool observes the relevant identities and events before interpreting its success. Preserve weaker earlier evidence with its scope rather than silently replacing it.",
+      "limits": "The corrected TSan run covers one process with two threads. It does not prove cross-process races, arbitrary scheduling or weak-memory correctness; no matched time or token savings are measured."
+    },
+    {
+      "id": "F023",
+      "recorded_on": "2026-11-15",
+      "areas": ["debugging", "tool_reliability", "teaching"],
+      "situation": "The first C++ 300-second soak failed while reading worker resources at its completion boundary",
+      "observation": "Both workers exited cleanly with matching counts and 29 complete resource samples, but the Controller was still finishing its report when the collector attempted another sample at 300 seconds. A live Controller did not imply that its workers were still readable in procfs.",
+      "action": "Preserve the original FAIL and interrupted Release batch. Reproduce the boundary with a fixed clock and live Controller, then bound sampling by started plus CLI warmup and duration. Keep all pre-deadline sampling errors fatal, run the seven new regressions and full Python discovery, and rerun all C++ Gates from fresh sessions.",
+      "evidence": ["docs/deviations.md", "scripts/ipc_test_support.py", "tests/test_ipc_support.py", "reports/phase-6/pre-soak-fix/gate-large-soak/result.json", "reports/phase-6/soak-regression-before/result.json", "reports/phase-6/soak-regression-after/result.json", "reports/phase-6/final-python-tests/result.json"],
+      "status": "deterministic_fix_and_fresh_full_gates_verified",
+      "proposal": "Tie each external observation to the observed process's active interval. Test the observation boundary with a still-live supervisor so normal worker exit cannot be mistaken for a data-plane defect or silently ignored.",
+      "limits": "The original failed command remains FAIL. The correction does not shorten the workload, relax resource thresholds, add retries or prove a general absence of leaks. No learner or token-cost improvement is inferred."
+    },
+    {
+      "id": "F024",
+      "recorded_on": "2026-11-15",
+      "areas": ["debugging", "tool_reliability", "cross_host_handoff"],
+      "situation": "C++ chaos reported late_ready before WSL memory exhaustion and interrupted capture",
+      "observation": "The kernel recorded exhausted RAM and swap, killed a Python process with about 7.6 GiB resident memory, and the distro later restarted uncleanly. Completed seed05 still failed late_ready=3/5; the two batch result files were empty, so their Linux exits were unknown. Later WSL service failures also interrupted a single-session soak.",
+      "action": "Preserve the failed case, incomplete captures, kernel output and launcher exits separately. Verify all distros stopped before resetting the runtime without configuration changes. After capability checks, use one controlled same-input recheck and fresh sequential Gates, recording memory pressure and boot identity during execution.",
+      "evidence": ["reports/phase-6/host-oom/dmesg/result.json", "reports/phase-6/host-oom/interruption.json", "reports/phase-6/host-oom/seed05-case.json", "reports/phase-6/host-reset/recovery.json", "reports/phase-6/host-reset/probe/result.json", "reports/phase-6/host-reset/resources.jsonl"],
+      "status": "runtime_reset_and_fresh_full_gates_verified",
+      "user_reported_context": "The user confirmed that another high-memory Python task had been running and has now ended. Its PID was not independently matched to the kernel's killed process.",
+      "proposal": "Treat host health and capture validity as separate evidence from protocol success. A timeout followed by ready is not a per-event lost-wakeup proof; preserve the acceptance failure and causal uncertainty instead of increasing thresholds or inferring an exit from the bridge.",
+      "limits": "The killed Python process's origin and the cause of each late_ready increment were not established. The successful isolated recheck is partial evidence and does not replace a full Gate. No global settings, login information, core algorithm or acceptance thresholds were changed."
     },
     {
       "id": "F004",

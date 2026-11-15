@@ -785,7 +785,7 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 ### 11.2 C++20
 
 - 完全獨立重寫，不得 include 或 link C 版。
-- Mapping 內欄位宣告為純 `std::uint32_t / std::uint64_t` 的 standard-layout struct；所有存取經 `std::atomic_ref<T>`。`static_assert` 檢查 offset、`is_always_lock_free`、`required_alignment`。
+- Mapping 內欄位宣告為純 `std::uint32_t / std::uint64_t` 的 standard-layout struct；共享同步欄位的所有存取經 `std::atomic_ref<T>`。Attach 時一次讀取並快取的不可變 header 欄位，以及 §5.2 明定的非 atomic slot metadata，不在此範圍；slot 可見性仍由 head／tail 的 release／acquire 保護。`static_assert` 檢查 offset、`is_always_lock_free`、`required_alignment`，原因見 [D006](deviations.md#d006atomic_ref-的適用欄位)。
 - RAII、move-only：`UniqueFd`、`Mapping`、`Region`、`Session`、`Producer`、`Consumer`、`SendLease`（解構 = cancel）、`RecvLease`（解構 = defer，不自動 flush）。
 - `enum class Status`，回傳值標 `[[nodiscard]]`；hot path 函式 `noexcept`，不丟例外。
 - `Region` 同樣支援 fd 與呼叫端記憶體兩種來源。
@@ -992,7 +992,7 @@ controller: AFTER_CREATE  AFTER_SPAWN  AFTER_ATTACHED  RUNNING  DRAINING
 | T031 | Stress：10,000,000 筆，capacity 1024，payload 64，`always` 與 `poll` | 乾淨結束 |
 | T032 | Lost-wakeup 競爭：`--capacity 2 --messages 2000000 --wait-slice-ms 5000 --profile perf` | 乾淨結束；兩端 `late_ready == 0`；總時間 < 120 s |
 | T033 | Large：capacity 65536，payload 4096，1,000,000 筆 | 乾淨結束，或因記憶體不足 `SKIPPED` |
-| T034 | Soak：`--duration-s 300 --varlen`；harness 每 10 s 取樣 worker 的 fd 數與 PSS | 乾淨結束；fd 數不變；PSS 後半段不持續成長 |
+| T034 | Soak：`--duration-s 300 --varlen`；harness 每 10 s 在執行截止前取樣 worker 的 fd 數與 PSS，不取已到期的第 300 秒邊界（D007） | 乾淨結束；fd 數不變；PSS 後半段不持續成長 |
 | T035 | Chaos：`--chaos S`，S = 1 … 50；`--capacity 2 --messages 200000 --wait-slice-ms 5000`；S 為奇數時加 `--batch 4` | 乾淨結束；`late_ready == 0` |
 | T036 | Syscall 掃描（§13.4） | 全部符合判定 |
 | T040 | 互通：producer / consumer 執行檔的 9 種組合（Controller 用 producer 那個語言）× {T003、T004、T017 的 `--batch 8`、T021 的 `consumer:BEFORE_HEAD_RELEASE:1000`} × `always` / `cond` | 與原 scenario 相同的預期 |

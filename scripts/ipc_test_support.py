@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -72,6 +73,24 @@ def execute_case(binary: Path, arguments: list[str], out_dir: Path,
         raise ValueError(f"Unknown event: {event}")
     if timeout <= 0:
         raise ValueError("timeout must be positive")
+    soak_duration = 0.0
+    if event == "soak":
+        try:
+            if arguments.count("--duration-s") != 1:
+                raise ValueError
+            duration = float(arguments[arguments.index("--duration-s") + 1])
+            warmup = 0.0
+            for index, argument in enumerate(arguments):
+                if argument == "--warmup-s":
+                    warmup = float(arguments[index + 1])
+            soak_duration = duration + warmup
+            if (not math.isfinite(duration) or duration <= 0
+                    or not math.isfinite(warmup) or warmup < 0
+                    or not math.isfinite(soak_duration)):
+                raise ValueError
+        except (ValueError, IndexError):
+            raise ValueError("soak requires a positive finite --duration-s and "
+                             "a nonnegative finite --warmup-s") from None
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     if any(out_dir.iterdir()):
@@ -84,6 +103,8 @@ def execute_case(binary: Path, arguments: list[str], out_dir: Path,
               "event_evidence": {"name": event, "signals_sent": 0},
               "errors": [], "artifact_errors": [], "process_presence": {}}
     started = time.monotonic()
+    # 用啟動前的時基保守截止；到期時 worker 可已結束，但 Controller 仍在收尾。
+    soak_deadline = started + soak_duration
     live_at = None
     next_signal = 0.0
     next_sample = None
@@ -126,7 +147,8 @@ def execute_case(binary: Path, arguments: list[str], out_dir: Path,
                             record["errors"].append("Consumer PID is invalid, unrelated, or exited before signal storm completed")
                             next_signal = live_at + 2.5
                         next_signal += 0.01
-                    if event == "soak" and next_sample is not None and now >= next_sample:
+                    if (event == "soak" and next_sample is not None
+                            and next_sample <= now < soak_deadline):
                         for role in ("producer", "consumer"):
                             try:
                                 pid = _owned_worker(record["live"][f"{role}_pid"], proc.pid)

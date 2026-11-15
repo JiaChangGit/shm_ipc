@@ -12,7 +12,8 @@
 | Phase 3 | [等待、通知與 deadline](phase-3.md) | 解釋 epoch／recheck／futex 的握手、自動 flush、條件通知、時間切片、控制 fd 與測試證據 |
 | Phase 4 | [Controller、worker 與程序回收](phase-4.md) | 從 fd 繼承、控制 frame 追到啟動、排空、crash abort 與退出驗證；解讀統計與量測邊界 |
 | Phase 5 | [Harness、故障掃描與證據判定](phase-5.md) | 從案例選取追到 JSON、程序清理與完整性判定；區分 syscall 掃描、soak 與記憶體影像 fuzz 的保證 |
-| Phase 6 之後 | 隨各階段的實作補上 | 以當時的程式、測試與反例說明，避免先把設計稿當成完成結果 |
+| Phase 6 | [C++20 的資源歸屬與共享協定](phase-6.md) | 從 move-only owner、借用 lease 追到 atomic_ref、作用域內的 waiter 登記與程序收尾；區分 6a／6b 的歷史證據與最終 Gate |
+| Phase 7 之後 | 隨各階段的實作補上 | 以當時的程式、測試與反例說明，避免先把設計稿當成完成結果 |
 
 專案的行為定義以 [PLAN.md](../PLAN.md) 為準，完成狀態看 [PROGRESS.md](../../PROGRESS.md)，實際執行證據放在 [reports/](../../reports/)。教材中的預期輸出只用來協助判讀；某次執行是否通過，仍需回到該次報告與命令結果。
 

@@ -33,6 +33,13 @@
 | 局部重跑 | `python3 -B scripts/test_all.py --engine c --suite scenario --case 'T009*'` | 選取符合 ID 或 scenario 的案例；報告 `complete_coverage=false` |
 | Syscall 掃描 | `python3 -B scripts/sweep_syscalls.py --engine c` | ALWAYS／COND、三個 role 的 baseline 與 K+5 注入清單；可由 sweep suite 呼叫 |
 | C fuzz 建置 | `python3 -B scripts/build_all.py --engine c --preset fuzz` | Clang coverage、ASan／UBSan 與 libFuzzer driver；完整流程見 [fuzz 說明](c/fuzz/README.md) |
+| C++ 建置 | `python3 -B scripts/build_all.py --engine cpp --preset release,asan,tsan` | 獨立 C++20 核心與 runtime；不連結 C 版 |
+| C++ Release 單元測試 | `ctest --test-dir build/cpp/release --output-on-failure` | U1–U17，加上 wait_edges、state_wait、control、worker_start、state_failure，共 22 項 |
+| C++ ASan／UBSan | `ctest --test-dir build/cpp/asan --output-on-failure` | 同一組 22 項測試 |
+| C++ TSan | `ctest --test-dir build/cpp/tsan --output-on-failure -R '^U14$'` | 同一虛擬位址的兩個 endpoint；三模式 × copy／batch 8，每輪 100 萬筆 |
+| C++ 程序整合回歸 | `python3 -B -m unittest discover -s tests -p test_cpp_runtime.py -v` | 使用同一組 Python 判定，實際啟動 C++ binary |
+| C++ 傳輸與排空 | `build/cpp/release/ipc-cpp run --messages 100000 --varlen --batch 8 --notify cond --out-dir test-out/manual-cpp` | 計數一致、verify 全 0；每個 role 各自輸出統計 |
+| C++ 竄改 Gate | `build/cpp/asan/ipc-cpp selftest corrupt --seed 1 --iters 200000` | 不可信共享欄位與私有 buffer 的邊界檢查 |
 | 腳本回歸 | `python3 -B -m unittest discover -s tests -v` | 有關錯誤輸入與邊界行為的檢查 |
 | 設定與文件檢查 | `python3 -B scripts/check_workspace.py` | JSON/TOML、文件連結、技能副本與 Python 語法 |
 | 準備三宿主技能 | `python3 -B scripts/framework.py install --apply` | 寫入本專案；已有配置時改用 update |
@@ -54,6 +61,17 @@ python3 -B scripts/test_all.py --engine c --suite large,soak
 每次預設使用新的 `test-out/<engine>/<run-id>/`，保存各案 stdout／stderr、engine 統計、`case.json` 與整批 `report.json`。`test-out/` 不進 Git；正式驗收摘要與必要原始輸出另存 `reports/`。自行指定 `--output-dir` 時，目錄必須是新的或空的，避免覆蓋前次證據。`--case` 與 sweep 的 notify／role／target 篩選只適合局部除錯，不能當作完整 Gate。
 
 T035 包含全部 50 個 chaos seeds 與兩種通知模式；T034 固定跑五分鐘並每十秒取樣。完整執行可能耗時較長，不以減少 seeds 或縮短時間代替規格。Large 因記憶體不足而略過時，報告必須保留 SKIPPED 與實際資源依據。
+
+Phase 6 用同一份 harness 改驗 C++，不含 libFuzzer。四個批次均須完成；若外層工具也有執行上限，應在執行前依選定案例的 `timeout_seconds` 總和安排整批預算，不修改個別案例上限。
+
+```bash
+python3 -B scripts/test_all.py --engine cpp --suite smoke,scenario,crash,stress
+python3 -B scripts/test_all.py --engine cpp --suite scenario,crash --preset asan
+python3 -B scripts/test_all.py --engine cpp --suite sweep
+python3 -B scripts/test_all.py --engine cpp --suite large,soak
+```
+
+預設每批循序執行。若手動並行，T015 本身會啟動兩個 session，執行期間不能再開另一個傳輸案例。原生 U14 的 TSan 結果只涵蓋單一程序的兩個執行緒；C++ 物件生命週期、lease 借用及跨程序 atomic 的限制見 [Phase 6 帶讀](docs/learning/phase-6.md)。
 
 libFuzzer 的 120 秒 Gate 需要先建立 U13 corpus，再複製為可變動的工作目錄。以下路徑應未被前次實驗使用：
 
@@ -87,4 +105,4 @@ launcher 會把使用者的 `~/.cargo/bin` 放入子程序 PATH；不修改 shel
 wsl.exe -d Ubuntu-26.04 --cd /home/user/src/shm_ipc --exec python3 -B scripts/dev.py rustc --version
 ```
 
-`build_all.py` 已接受 c／cpp／rust／all 的建置要求，缺少 engine 來源或工具會明確回報 BLOCKED；目前已實作的是 C。Rust sanitizer、跨語言 interop、`run_loom.py` 與 benchmark scripts 仍屬後續 Phase，不能因 CLI 已接受 engine 名稱就當作功能完成。
+`build_all.py` 已接受 c／cpp／rust／all 的建置要求，缺少 engine 來源或工具會明確回報 BLOCKED；目前已有 C 與 C++ 的實作。Rust sanitizer、跨語言 interop、`run_loom.py` 與 benchmark scripts 仍屬後續 Phase，不能因 CLI 已接受 engine 名稱就當作功能完成。

@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {"name":"release","generator":"Ninja","binaryDir":"${sourceDir}/../build/cpp/release","cacheVariables":{"CMAKE_BUILD_TYPE":"Release","CMAKE_CXX_FLAGS_RELEASE":"-O3 -DNDEBUG -g","IPC_SANITIZER":"none"}},
+    {"name":"asan","generator":"Ninja","binaryDir":"${sourceDir}/../build/cpp/asan","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug","IPC_SANITIZER":"address"}},
+    {"name":"tsan","generator":"Ninja","binaryDir":"${sourceDir}/../build/cpp/tsan","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug","IPC_SANITIZER":"thread"}}
+  ],
+  "testPresets": [
+    {"name":"release","configurePreset":"release","output":{"outputOnFailure":true}},
+    {"name":"asan","configurePreset":"asan","output":{"outputOnFailure":true}},
+    {"name":"tsan","configurePreset":"tsan","filter":{"include":{"name":"^U14$"}},"output":{"outputOnFailure":true}}
+  ]
+}
