@@ -8,7 +8,7 @@
 | 3 | C 等待與通知 | PASS | 92b506f | [phase-3.json](reports/phase-3.json) |
 | 4 | C Controller、worker、CLI | PASS | d765b92 | [phase-4.json](reports/phase-4.json) |
 | 5 | Harness、C 驗證與規格凍結 | PASS | b3d675a | [phase-5.json](reports/phase-5.json) |
-| 6 | C++20 獨立實作 | NOT_STARTED | — | — |
+| 6 | C++20 獨立實作 | PASS | 3cf1e0f | [phase-6.json](reports/phase-6.json) |
 | 7 | Rust 獨立實作與 loom | NOT_STARTED | — | — |
 | 8 | 跨語言互通 | NOT_STARTED | — | — |
 | 9 | Benchmark 與報告 | NOT_STARTED | — | — |

@@ -1,0 +1,178 @@
+{
+  "subphase": "6c",
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/build_all.py",
+        "--engine",
+        "cpp",
+        "--preset",
+        "release,asan,tsan"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/build-log/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/release",
+        "--verbose"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/ctest-release/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/asan",
+        "--verbose"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/ctest-asan/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/tsan",
+        "--verbose",
+        "-R",
+        "^U14$"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/ctest-tsan/result.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/python-tests/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/asan/ipc-cpp",
+        "selftest",
+        "corrupt",
+        "--seed",
+        "1",
+        "--iters",
+        "200000"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/corrupt-asan/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "probe",
+        "--json"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/probe/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "run",
+        "--messages",
+        "100000",
+        "--varlen",
+        "--out-dir",
+        "test-out/phase-6/6c-copy"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/runtime-copy/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "run",
+        "--messages",
+        "100000",
+        "--varlen",
+        "--batch",
+        "8",
+        "--notify",
+        "cond",
+        "--out-dir",
+        "test-out/phase-6/6c-batch"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/runtime-batch/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "run",
+        "--duration-s",
+        "2",
+        "--warmup-s",
+        "0.5",
+        "--profile",
+        "perf",
+        "--out-dir",
+        "test-out/phase-6/6c-duration"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/runtime-duration/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "run",
+        "--messages",
+        "100000",
+        "--crash-at",
+        "producer:AFTER_TAIL_PUBLISH:500",
+        "--out-dir",
+        "test-out/phase-6/6c-crash"
+      ],
+      "exit": 2,
+      "expected_exit": 2,
+      "evidence": "reports/phase-6/6c/runtime-crash/result.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/ipc_pattern.py",
+        "--selftest"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "evidence": "reports/phase-6/6c/reference-vectors/result.json"
+    }
+  ],
+  "native_tests": {
+    "release": 22,
+    "asan": 22,
+    "tsan": 1
+  },
+  "corrupt_iterations": 200000,
+  "scope": "Independent C++ Controller, worker, CLI and RAII runtime; full Phase6 Gate suites are separate.",
+  "source_archive": "cpp-source.tar.gz",
+  "source_files": 25
+}

@@ -1,0 +1,26 @@
+{
+  "archive": "reports/phase-6/evidence/6c-duration.tar.gz",
+  "archive_sha256": "2c35b09f2873d8ff3073adc01b48dbc92545fa47a5bc2fc71444cac44eb38ab0",
+  "archive_bytes": 1170,
+  "files_count": 4,
+  "source_bytes": 2043,
+  "source": "test-out/phase-6/6c-duration",
+  "files": {
+    "consumer.s0.json": {
+      "bytes": 597,
+      "sha256": "b86913ee56aa6dbd9301f106c682cecf97163522d9bfa8b7baa27384dda2c8d3"
+    },
+    "controller.json": {
+      "bytes": 777,
+      "sha256": "f6dcffab298f16a5b1e47e01eac7cd59b633f2ee901b1269cbf6c4fde66a6adb"
+    },
+    "live.json": {
+      "bytes": 70,
+      "sha256": "6871d66e3e61e7e20c593f1da6619e2ac78d559d2755c327689640c7e96a86f5"
+    },
+    "producer.s0.json": {
+      "bytes": 599,
+      "sha256": "a29d15d0a0db33283da88f7c720c5d26f0e0b739e9d6952365e008378bd1cd96"
+    }
+  }
+}

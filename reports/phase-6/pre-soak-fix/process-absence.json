@@ -1,0 +1,4 @@
+{
+  "remaining_cpp_processes": [],
+  "scope": "After owned harness SIGINT cleanup; no new Gate started"
+}

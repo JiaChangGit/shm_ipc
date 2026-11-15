@@ -1,0 +1,78 @@
+{
+  "archive": "reports/phase-6/evidence/gate-large-soak.tar.gz",
+  "archive_sha256": "70be838c190dd9b18398f1fa8c4ec78d802c5f3ff77cf3079716547ac6301667",
+  "archive_bytes": 7200,
+  "files_count": 17,
+  "source_bytes": 62313,
+  "source": "test-out/phase-6/gate-large-soak",
+  "files": {
+    "cpp/T033/case.json": {
+      "bytes": 5404,
+      "sha256": "804e1f4b41fb59a3e54495833a05cf66434116dbb2ccf01732807d8c357f63ce"
+    },
+    "cpp/T033/consumer.s0.json": {
+      "bytes": 598,
+      "sha256": "fa9d54c7aa41fa1fbd92165c22ab065fe004bbf4a13bbe551c88ddf933ca2e10"
+    },
+    "cpp/T033/controller.json": {
+      "bytes": 931,
+      "sha256": "84c23b91a8e8f212d78e502313c7acac548e2222a3a29543d9c9dc3233207a41"
+    },
+    "cpp/T033/live.json": {
+      "bytes": 61,
+      "sha256": "319cb480c277523794bd98d3873246a74e4f6e1a29a110e5d24dbe7d2425436f"
+    },
+    "cpp/T033/producer.s0.json": {
+      "bytes": 585,
+      "sha256": "7e047b40d4cb7a88a87f437e11389e38fbb5b35feef075a152f9ec5256169652"
+    },
+    "cpp/T033/result.json": {
+      "bytes": 4808,
+      "sha256": "fc76ae293c1cd7d16a125552b40299ef01f0a50f21b5b3efa864739464afb6ec"
+    },
+    "cpp/T033/stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cpp/T033/stdout.bin": {
+      "bytes": 97,
+      "sha256": "f1f22bd81d00e0473195667f041b6a203fcd8542c9494c447665a14b69858211"
+    },
+    "cpp/T034/case.json": {
+      "bytes": 13328,
+      "sha256": "cb1e1be1a48e33055913ca38c70697eef86a4473b4a7b326495a5b5c69a01752"
+    },
+    "cpp/T034/consumer.s0.json": {
+      "bytes": 620,
+      "sha256": "a48412f3461cc1293f4c76c8bd9000b0a1de1a8a5ea6813e74883afe91133f08"
+    },
+    "cpp/T034/controller.json": {
+      "bytes": 911,
+      "sha256": "9b4b80259c6c8eef9c30a94507e6ab13c30fb1c6de5386756562199eee2e2be9"
+    },
+    "cpp/T034/live.json": {
+      "bytes": 61,
+      "sha256": "f3287c15489053becd91982bdacdc503d634eb7371c869f9c1d346db43bc318b"
+    },
+    "cpp/T034/producer.s0.json": {
+      "bytes": 620,
+      "sha256": "2686a4bcaddb81b225fb1a5bce843d18ae0a0dbed35ab79ca1a8d3497411cfe6"
+    },
+    "cpp/T034/result.json": {
+      "bytes": 12042,
+      "sha256": "3e16e1d5cb499356ce631f2ffc1edbeb91ff7a8b81f87130b8fa5eddcafecc5a"
+    },
+    "cpp/T034/stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cpp/T034/stdout.bin": {
+      "bytes": 97,
+      "sha256": "52769f98391ae03f175fb2f972f5f8bb1602397904e01de13ef490612181c54e"
+    },
+    "report.json": {
+      "bytes": 22150,
+      "sha256": "35337e05ce57510a9ad256b7e6ea610cbe8eee8c04477602a37f54f6ef42c2cb"
+    }
+  }
+}

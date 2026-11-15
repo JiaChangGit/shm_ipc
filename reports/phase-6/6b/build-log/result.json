@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/build_all.py",
+    "--engine",
+    "cpp",
+    "--preset",
+    "release,asan,tsan"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 6.643,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN cmake --preset release -S /home/user/src/shm_ipc/cpp\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/cpp/release\nRUN cmake --build /home/user/src/shm_ipc/build/cpp/release --parallel 4\n[1/9] Building CXX object CMakeFiles/ipc-cpp-core.dir/src/resources.cpp.o\n[2/9] Building CXX object CMakeFiles/ipc-cpp-core.dir/src/wait.cpp.o\n[3/9] Building CXX object CMakeFiles/ipc-cpp-core.dir/src/queue.cpp.o\n[4/9] Linking CXX static library libipc-cpp-core.a\n[5/9] Linking CXX executable ipc-cpp\n[6/9] Building CXX object CMakeFiles/ipc-cpp-unit.dir/tests/core.cpp.o\n[7/9] Linking CXX executable ipc-cpp-unit\n[8/9] Building CXX object CMakeFiles/ipc-cpp-wait-tests.dir/tests/wait.cpp.o\n[9/9] Linking CXX executable ipc-cpp-wait-tests\nRUN cmake --preset asan -S /home/user/src/shm_ipc/cpp\n-- Configuring done (0.0s)\n-- Generating done (0.0s)\n-- Build files have been written to: /home/user/src/shm_ipc/build/cpp/asan\nRUN cmake --build /home/user/src/shm_ipc/build/cpp/asan --parallel 4\n[1/9] Building CXX object CMakeFiles/ipc-cpp-core.dir/src/wait.cpp.o\n[2/9] Building CXX object CMakeFiles/ipc-cpp-core.dir/src/resources.cpp.o\n[3/9] Building CXX object CMakeFiles/ipc-cpp-core.dir/src/queue.cpp.o\n[4/9] Linking CXX static library libipc-cpp-core.a\n[5/9] Linking CXX executable ipc-cpp\n[6/9] Building CXX object CMakeFiles/ipc-cpp-unit.dir/tests/core.cpp.o\n[7/9] Building CXX object CMakeFiles/ipc-cpp-wait-tests.dir/tests/wait.cpp.o\n[8/9] Linking CXX executable ipc-cpp-unit\n[9/9] Linking CXX executable ipc-cpp-wait-tests\nRUN cmake -",
+  "stdout_bytes": 2379,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/6b/build-log",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/6b/build-log/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/6b/build-log/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/6b/build-log/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "dmesg",
+    "--ctime"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.013,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "[Sun Nov 15 11:13:57 2026] Linux version 6.18.33.2-microsoft-standard-WSL2 (root@f1bbfb02316b) (gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.41) #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026\n[Sun Nov 15 11:13:57 2026] Command line: initrd=\\initrd.img WSL_ROOT_INIT=1 panic=-1 nr_cpus=16 hv_utils.timesync_implicit=1 earlycon=uart8250,io,0x3f8,115200 console=hvc0 debug pty.legacy_count=0 WSL_ENABLE_CRASH_DUMP=1 lsm=landlock,lockdown,yama,loadpin,safesetid,integrity,selinux,apparmor,tomoyo,bpf\n[Sun Nov 15 11:13:57 2026] KERNEL supported cpus:\n[Sun Nov 15 11:13:57 2026]   Intel GenuineIntel\n[Sun Nov 15 11:13:57 2026]   AMD AuthenticAMD\n[Sun Nov 15 11:13:57 2026] BIOS-provided physical RAM map:\n[Sun Nov 15 11:13:57 2026] BIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable\n[Sun Nov 15 11:13:57 2026] BIOS-e820: [mem 0x00000000000e0000-0x00000000000e0fff] reserved\n[Sun Nov 15 11:13:57 2026] BIOS-e820: [mem 0x0000000000100000-0x00000000001fffff] ACPI data\n[Sun Nov 15 11:13:57 2026] BIOS-e820: [mem 0x0000000000200000-0x00000000f7ffffff] usable\n[Sun Nov 15 11:13:57 2026] BIOS-e820: [mem 0x0000000100000000-0x00000002337fffff] usable\n[Sun Nov 15 11:13:57 2026] earlycon: uart8250 at ",
+  "stdout_bytes": 66578,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/host-oom/dmesg",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/host-oom/dmesg/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/host-oom/dmesg/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/host-oom/dmesg/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

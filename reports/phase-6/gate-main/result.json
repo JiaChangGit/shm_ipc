@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/test_all.py",
+    "--engine",
+    "cpp",
+    "--preset",
+    "release",
+    "--suite",
+    "smoke,scenario,crash,stress",
+    "--output-dir",
+    "test-out/phase-6/gate-main"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 3361.572,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN engine=cpp case=T001-p64\nPASS engine=cpp case=T001-p64 duration=0.024\nRUN engine=cpp case=T001-p256\nPASS engine=cpp case=T001-p256 duration=0.020\nRUN engine=cpp case=T001-p4096\nPASS engine=cpp case=T001-p4096 duration=0.019\nRUN engine=cpp case=T002-n64\nPASS engine=cpp case=T002-n64 duration=0.019\nRUN engine=cpp case=T002-n65\nPASS engine=cpp case=T002-n65 duration=0.019\nRUN engine=cpp case=T002-n129\nPASS engine=cpp case=T002-n129 duration=0.020\nRUN engine=cpp case=T003\nPASS engine=cpp case=T003 duration=0.096\nRUN engine=cpp case=T004\nPASS engine=cpp case=T004 duration=4.138\nRUN engine=cpp case=T005\nPASS engine=cpp case=T005 duration=1.389\nRUN engine=cpp case=T006\nPASS engine=cpp case=T006 duration=0.154\nRUN engine=cpp case=T007\nPASS engine=cpp case=T007 duration=0.716\nRUN engine=cpp case=T008\nPASS engine=cpp case=T008 duration=0.103\nRUN engine=cpp case=T009\nPASS engine=cpp case=T009 duration=0.322\nRUN engine=cpp case=T010\nPASS engine=cpp case=T010 duration=3.023\nRUN engine=cpp case=T011\nPASS engine=cpp case=T011 duration=0.091\nRUN engine=cpp case=T012-always\nPASS engine=cpp case=T012-always duration=2.532\nRUN engine=cpp case=T012-poll\nPASS engine=cpp case=T012-poll duration=2.526\nRUN engine=cpp case=T013\nPASS engine=cpp case=T013 duration=0.665\nRUN engine=cpp case=T014-1000\nPASS engine=cpp case=T014-1000 duration=0.061\nRUN engine=cpp case=T014-auto\nPASS engine=cpp case=T014-auto duration=0.076\nRUN engine=cpp case=T015\nPASS engine=cpp case=T015 duration=0.166\nRUN engine=cpp case=T016\nPASS engine=cpp case=T016 duration=1.474\nRUN engine=cpp case=T017-batch8\nPASS engine=cpp ",
+  "stdout_bytes": 16997,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/gate-main",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/gate-main/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/gate-main/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/gate-main/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

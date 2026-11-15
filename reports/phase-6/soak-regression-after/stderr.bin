@@ -1,0 +1,12 @@
+test_soak_cutoff_includes_warmup (test_ipc_support.SoakSamplingTests.test_soak_cutoff_includes_warmup) ... ok
+test_soak_cutoff_uses_start_time_even_if_live_is_observed_later (test_ipc_support.SoakSamplingTests.test_soak_cutoff_uses_start_time_even_if_live_is_observed_later) ... ok
+test_soak_does_not_sample_at_or_after_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline) ... ok
+test_soak_keeps_the_ten_second_sampling_cadence (test_ipc_support.SoakSamplingTests.test_soak_keeps_the_ten_second_sampling_cadence) ... ok
+test_soak_requires_a_positive_finite_duration_and_nonnegative_finite_warmup (test_ipc_support.SoakSamplingTests.test_soak_requires_a_positive_finite_duration_and_nonnegative_finite_warmup) ... ok
+test_soak_sample_failure_before_cutoff_remains_a_failure (test_ipc_support.SoakSamplingTests.test_soak_sample_failure_before_cutoff_remains_a_failure) ... ok
+test_soak_samples_before_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_samples_before_the_workload_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+OK

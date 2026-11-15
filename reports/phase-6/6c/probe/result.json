@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "build/cpp/release/ipc-cpp",
+    "probe",
+    "--json"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.012,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "{\"status\":\"PASS\",\"required\":{\"memfd_seals\":true,\"fork_exec_shared_atomic32\":true,\"fork_exec_shared_atomic64\":true,\"atomic32_lock_free\":true,\"atomic64_lock_free\":true,\"shared_futex_wait_wake\":true,\"futex_eagain\":true,\"futex_timeout\":true,\"affinity\":true},\"optional\":{\"futex_waitv\":true},\"details\":{\"setup_status\":0,\"setup_errno\":0,\"seals_errno\":1,\"child_errno\":0,\"child_status\":0,\"wake_count\":1,\"eagain_errno\":11,\"timeout_errno\":110,\"affinity_errno\":0,\"waitv_errno\":11},\"syscall_count\":495}\n",
+  "stdout_bytes": 490,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/6c/probe",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/6c/probe/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/6c/probe/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/6c/probe/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

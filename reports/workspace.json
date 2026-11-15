@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-14T12:02:15.836179+00:00",
+  "recorded_at": "2026-11-15T05:02:32.088290+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -128,6 +128,10 @@
       "status": "PASS"
     },
     {
+      "path": "cpp/CMakePresets.json",
+      "status": "PASS"
+    },
+    {
       "path": "docs/PLAN.md",
       "status": "PASS"
     },
@@ -177,6 +181,10 @@
     },
     {
       "path": "docs/learning/phase-5.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/phase-6.md",
       "status": "PASS"
     },
     {
@@ -1108,6 +1116,330 @@
       "status": "PASS"
     },
     {
+      "path": "reports/phase-6/6a/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/corrupt-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/probe/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/summary.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6a/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/corrupt-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/probe/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/summary.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6b/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/build-log/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/corrupt-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/ctest-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/ctest-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/ctest-tsan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/probe/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/reference-vectors/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/runtime-batch/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/runtime-copy/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/runtime-crash/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/runtime-duration/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/summary.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/6c/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/6c-batch.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/6c-copy.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/6c-crash.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/6c-duration.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/gate-asan.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/gate-large-soak.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/gate-main.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/gate-sweep.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/evidence/host-oom-recheck-seed05.manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/final-python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/framework-source-check.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-large-soak/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-main/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-reports/gate-asan.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-reports/gate-large-soak.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-reports/gate-main.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/gate-sweep/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-oom/dmesg/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-oom/interruption.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-oom/raw-manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-oom/recheck-seed05/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-oom/seed05-case.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-oom/system-state-after.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-reset/probe/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-reset/raw-manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/host-reset/recovery.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/indexes/gate-asan.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/indexes/gate-large-soak.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/indexes/gate-main.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/indexes/gate-sweep.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/indexes/syscall-sweep.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/gate-large-soak/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/gate-main/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/ipc_test_support.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/original-gate-fingerprint.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/process-absence.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/raw-manifest.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/test_all.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/test_ipc_support.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/pre-soak-fix/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/soak-regression-after/ipc_test_support.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/soak-regression-after/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/soak-regression-after/run.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/soak-regression-after/test_ipc_support.py",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/soak-regression-before/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/source-checks.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6/tested-source.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-6.json",
+      "status": "PASS"
+    },
+    {
       "path": "reports/tooling.json",
       "status": "PASS"
     },
@@ -1169,6 +1501,14 @@
     },
     {
       "path": "tests/test_c_runtime.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_cpp_cli.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_cpp_runtime.py",
       "status": "PASS"
     },
     {

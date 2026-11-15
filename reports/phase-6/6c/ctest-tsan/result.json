@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "build/cpp/tsan",
+    "--verbose",
+    "-R",
+    "^U14$"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 5.816,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/cpp/tsan/DartConfiguration.tcl\nTest project /home/user/src/shm_ipc/build/cpp/tsan\nConstructing a list of tests\nDone constructing a list of tests\nUpdating test list for fixtures\nAdded 0 tests to meet fixture requirements\nChecking test dependency graph...\nChecking test dependency graph end\ntest 12\n    Start 12: U14\n\n12: Test command: /home/user/src/shm_ipc/build/cpp/tsan/ipc-cpp-unit \"U14\"\n12: Working Directory: /home/user/src/shm_ipc/build/cpp/tsan\n12: Test timeout computed to be: 40\n12: PASS U14 mode=0 batch=1 count=1000000 futex_waits=0/0\n12: PASS U14 mode=0 batch=8 count=1000000 futex_waits=0/0\n12: PASS U14 mode=1 batch=1 count=1000000 futex_waits=12062/11547\n12: PASS U14 mode=1 batch=8 count=1000000 futex_waits=2482/2392\n12: PASS U14 mode=2 batch=1 count=1000000 futex_waits=6077/5164\n12: PASS U14 mode=2 batch=8 count=1000000 futex_waits=3352/2454\n12: PASS U14\n1/1 Test #12: U14 ..............................   Passed    5.80 sec\n\nThe following tests passed:\n\tU14\n\n100% tests passed, 0 tests failed out of 1\n\nLabel Time Summary:\nqueue     =   5.80 sec*proc (1 test)\nthread    =   5.80 sec*proc (1 test)\n\nTotal Test time (real) =   5.80 sec\n",
+  "stdout_bytes": 1216,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/6c/ctest-tsan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/6c/ctest-tsan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/6c/ctest-tsan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/6c/ctest-tsan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

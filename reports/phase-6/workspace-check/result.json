@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/check_workspace.py"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 1.368,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "{\"status\": \"PASS\", \"checks\": 386, \"failed\": [], \"skipped\": [], \"report\": \"reports/workspace.json\"}\n",
+  "stdout_bytes": 99,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/.agf/phase6-workspace-check",
+    "stdout": "/home/user/src/shm_ipc/.agf/phase6-workspace-check/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/.agf/phase6-workspace-check/stderr.bin",
+    "result": "/home/user/src/shm_ipc/.agf/phase6-workspace-check/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

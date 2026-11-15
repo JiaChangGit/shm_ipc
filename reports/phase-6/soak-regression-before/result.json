@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0, 'tests'); suite=unittest.defaultTestLoader.loadTestsFromName('test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline'); result=unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(not result.wasSuccessful())"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 1,
+  "test_count": 1,
+  "failed_subtests": 2,
+  "output": "output.txt",
+  "capture": "Verbatim combined exec_command tool output from the actual pre-fix test execution; separate raw stdout and stderr were not captured.",
+  "tested_collector": "Original ipc_test_support.py before D007 cutoff patch; the parent preserved this version under reports/phase-6/pre-soak-fix.",
+  "test_source_snapshot": "Not captured before the test source was extended; the tested boundary method and helper are present in the final test file."
+}

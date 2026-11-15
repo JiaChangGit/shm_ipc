@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/test_all.py",
+    "--engine",
+    "cpp",
+    "--preset",
+    "release",
+    "--suite",
+    "large,soak",
+    "--output-dir",
+    "test-out/phase-6/gate-large-soak"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 1,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 303.475,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 1,
+  "stdout": "RUN engine=cpp case=T033\nPASS engine=cpp case=T033 duration=3.391\nRUN engine=cpp case=T034\nSAMPLE soak elapsed=10.0s\nSAMPLE soak elapsed=20.0s\nSAMPLE soak elapsed=30.0s\nSAMPLE soak elapsed=40.0s\nSAMPLE soak elapsed=50.0s\nSAMPLE soak elapsed=60.0s\nSAMPLE soak elapsed=70.0s\nSAMPLE soak elapsed=80.0s\nSAMPLE soak elapsed=90.0s\nSAMPLE soak elapsed=100.0s\nSAMPLE soak elapsed=110.0s\nSAMPLE soak elapsed=120.0s\nSAMPLE soak elapsed=130.0s\nSAMPLE soak elapsed=140.0s\nSAMPLE soak elapsed=150.0s\nSAMPLE soak elapsed=160.0s\nSAMPLE soak elapsed=170.0s\nSAMPLE soak elapsed=180.0s\nSAMPLE soak elapsed=190.0s\nSAMPLE soak elapsed=200.0s\nSAMPLE soak elapsed=210.0s\nSAMPLE soak elapsed=220.0s\nSAMPLE soak elapsed=230.0s\nSAMPLE soak elapsed=240.0s\nSAMPLE soak elapsed=250.0s\nSAMPLE soak elapsed=260.0s\nSAMPLE soak elapsed=270.0s\nSAMPLE soak elapsed=280.0s\nSAMPLE soak elapsed=290.0s\nSAMPLE soak elapsed=300.0s\nFAIL engine=cpp case=T034 duration=300.021\nRESULT status=FAIL passed=1 failed=1 skipped=0 report=/home/user/src/shm_ipc/test-out/phase-6/gate-large-soak/report.json\n",
+  "stdout_bytes": 1057,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "ERROR: Cannot sample producer: [Errno 3] No such process: '/proc/241817/smaps_rollup'; Cannot sample consumer: [Errno 3] No such process: '/proc/241818/smaps_rollup'\nREPRO: /usr/bin/python3 -B scripts/test_all.py --engine cpp --preset release --suite large,soak --case T034\n",
+  "stderr_bytes": 274,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "FAIL",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/gate-large-soak",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/gate-large-soak/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/gate-large-soak/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/gate-large-soak/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

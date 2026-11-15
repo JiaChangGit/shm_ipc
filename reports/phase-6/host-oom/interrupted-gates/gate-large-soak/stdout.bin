@@ -1,0 +1,19 @@
+RUN engine=cpp case=T033
+PASS engine=cpp case=T033 duration=3.698
+RUN engine=cpp case=T034
+SAMPLE soak elapsed=10.0s
+SAMPLE soak elapsed=20.0s
+SAMPLE soak elapsed=30.0s
+SAMPLE soak elapsed=40.0s
+SAMPLE soak elapsed=50.0s
+SAMPLE soak elapsed=60.0s
+SAMPLE soak elapsed=70.0s
+SAMPLE soak elapsed=80.0s
+SAMPLE soak elapsed=90.0s
+SAMPLE soak elapsed=100.0s
+SAMPLE soak elapsed=110.0s
+SAMPLE soak elapsed=121.6s
+SAMPLE soak elapsed=131.7s
+SAMPLE soak elapsed=140.0s
+SAMPLE soak elapsed=151.8s
+SAMPLE soak elapsed=160.7s

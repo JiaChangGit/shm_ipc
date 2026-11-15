@@ -1,0 +1,46 @@
+{
+  "archive": "reports/phase-6/evidence/host-oom-recheck-seed05.tar.gz",
+  "archive_sha256": "e4c571317e92ab99a0c95a96bb53b8cba98c20bd1b60cbceff8c2919e4f15f85",
+  "archive_bytes": 3794,
+  "files_count": 9,
+  "source_bytes": 19821,
+  "source": "test-out/phase-6/host-oom/recheck-seed05",
+  "files": {
+    "cpp/T035-seed05/case.json": {
+      "bytes": 5619,
+      "sha256": "0d8b2ee18c5094ab2b61fca7a9d2275501d7bdc0f90a9183782648c4505fd941"
+    },
+    "cpp/T035-seed05/consumer.s0.json": {
+      "bytes": 592,
+      "sha256": "c542e943f8d2895a5b57c4101cac27c5c21b19aa635e060925d09528a085c3ec"
+    },
+    "cpp/T035-seed05/controller.json": {
+      "bytes": 963,
+      "sha256": "ef048abc21e5be1857dda4cc83ea362ce8537db2d9521107e7e02d7a6c2b2b2d"
+    },
+    "cpp/T035-seed05/live.json": {
+      "bytes": 64,
+      "sha256": "a92e23042b5d5cc248278073bfb290b2a7c426d510f90d7ce76ebb89f35d6f50"
+    },
+    "cpp/T035-seed05/producer.s0.json": {
+      "bytes": 591,
+      "sha256": "33c6e9da86eeadb9c7ffb6930c929899b80a1966cfd326076e8ae63216320e2e"
+    },
+    "cpp/T035-seed05/result.json": {
+      "bytes": 4983,
+      "sha256": "2faabaff111c301f737aa80cfa9af9906659dc2424f1dba01d22636ce08a0460"
+    },
+    "cpp/T035-seed05/stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cpp/T035-seed05/stdout.bin": {
+      "bytes": 112,
+      "sha256": "48a02d703fa9872523a4fbe8bc0d2ca5b5127e0f9233eec2fab04fc436066ad0"
+    },
+    "report.json": {
+      "bytes": 6897,
+      "sha256": "cec4d37a3bd88b9f80b4a4c976a46d653f93dd9191ff618aa084d297619c88e1"
+    }
+  }
+}

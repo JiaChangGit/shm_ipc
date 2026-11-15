@@ -1,0 +1,231 @@
+UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/cpp/asan/DartConfiguration.tcl
+Test project /home/user/src/shm_ipc/build/cpp/asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: U1
+
+1: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U1"
+1: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+1: Test timeout computed to be: 40
+1: PASS U1
+ 1/22 Test  #1: U1 ...............................   Passed    0.01 sec
+test 2
+      Start  2: U2
+
+2: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U2"
+2: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+2: Test timeout computed to be: 40
+2: PASS U2
+ 2/22 Test  #2: U2 ...............................   Passed    0.01 sec
+test 3
+      Start  3: U3
+
+3: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U3"
+3: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+3: Test timeout computed to be: 40
+3: PASS U3
+ 3/22 Test  #3: U3 ...............................   Passed    0.01 sec
+test 4
+      Start  4: U4
+
+4: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U4"
+4: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+4: Test timeout computed to be: 40
+4: PASS U4
+ 4/22 Test  #4: U4 ...............................   Passed    0.01 sec
+test 5
+      Start  5: U5
+
+5: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U5"
+5: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+5: Test timeout computed to be: 40
+5: PASS U5
+ 5/22 Test  #5: U5 ...............................   Passed    0.02 sec
+test 6
+      Start  6: U6
+
+6: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U6"
+6: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+6: Test timeout computed to be: 40
+6: PASS U6
+ 6/22 Test  #6: U6 ...............................   Passed    0.01 sec
+test 7
+      Start  7: U7
+
+7: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U7"
+7: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+7: Test timeout computed to be: 40
+7: PASS U7
+ 7/22 Test  #7: U7 ...............................   Passed    0.01 sec
+test 8
+      Start  8: U8
+
+8: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U8"
+8: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+8: Test timeout computed to be: 40
+8: PASS U8
+ 8/22 Test  #8: U8 ...............................   Passed    0.01 sec
+test 9
+      Start  9: U9
+
+9: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U9"
+9: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+9: Test timeout computed to be: 40
+9: PASS U9
+ 9/22 Test  #9: U9 ...............................   Passed    0.01 sec
+test 10
+      Start 10: U10
+
+10: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U10"
+10: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+10: Test timeout computed to be: 40
+10: PASS U10
+10/22 Test #10: U10 ..............................   Passed    0.01 sec
+test 11
+      Start 11: U13
+
+11: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U13"
+11: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+11: Test timeout computed to be: 40
+11: PASS corrupt seed=1 iters=5000 recv_calls=160000 send_calls=160000 attach_rejections=3366
+11: PASS U13
+11/22 Test #11: U13 ..............................   Passed    0.06 sec
+test 12
+      Start 12: U14
+
+12: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U14"
+12: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+12: Test timeout computed to be: 40
+12: PASS U14 mode=0 batch=1 count=1000000 futex_waits=0/0
+12: PASS U14 mode=0 batch=8 count=1000000 futex_waits=0/0
+12: PASS U14 mode=1 batch=1 count=1000000 futex_waits=27975/18656
+12: PASS U14 mode=1 batch=8 count=1000000 futex_waits=3707/4617
+12: PASS U14 mode=2 batch=1 count=1000000 futex_waits=1551/2159
+12: PASS U14 mode=2 batch=8 count=1000000 futex_waits=3837/4129
+12: PASS U14
+12/22 Test #12: U14 ..............................   Passed    2.09 sec
+test 13
+      Start 13: U16
+
+13: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit "U16"
+13: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+13: Test timeout computed to be: 40
+13: PASS U16
+13/22 Test #13: U16 ..............................   Passed    0.01 sec
+test 14
+      Start 14: U11
+
+14: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-wait-tests "U11"
+14: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+14: Test timeout computed to be: 40
+14: PASS U11 mode=0 elapsed_ms=200
+14: PASS U11 mode=1 elapsed_ms=200
+14: PASS U11 mode=2 elapsed_ms=200
+14: PASS U11
+14/22 Test #14: U11 ..............................   Passed    0.61 sec
+test 15
+      Start 15: U12
+
+15: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-wait-tests "U12"
+15: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+15: Test timeout computed to be: 40
+15: PASS U12 mode=0 producer_autoflush=OK consumer_autorelease=OK
+15: PASS U12 mode=1 producer_autoflush=OK consumer_autorelease=OK
+15: PASS U12 mode=2 producer_autoflush=OK consumer_autorelease=OK
+15: PASS U12
+15/22 Test #15: U12 ..............................   Passed    0.02 sec
+test 16
+      Start 16: U15
+
+16: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-wait-tests "U15"
+16: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+16: Test timeout computed to be: 40
+16: PASS U15 mode=1 count=200000 late_ready=0/0 futex_waits=22826/27301 eagain=19843/24136 slice_timeouts=0/0
+16: PASS U15 mode=2 count=200000 late_ready=0/0 futex_waits=6744/7498 eagain=2583/3069 slice_timeouts=0/0
+16: PASS U15
+16/22 Test #16: U15 ..............................   Passed    0.76 sec
+test 17
+      Start 17: U17
+
+17: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-wait-tests "U17"
+17: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+17: Test timeout computed to be: 40
+17: PASS U17 vectors=64 final_limit=16
+17: PASS U17
+17/22 Test #17: U17 ..............................   Passed    0.01 sec
+test 18
+      Start 18: wait_edges
+
+18: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-wait-tests "wait_edges"
+18: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+18: Test timeout computed to be: 40
+18: PASS controls packet=preserved zero_packet=preserved peer_lost_ms=50
+18: PASS signal_deadline elapsed_ms=200 sent=6 handled=6 futex_eintr=6
+18: PASS spurious wake_count=1 status=TIMEOUT marker=true,false
+18: PASS chaos seed=1 role=2 hooks=128 final=13462145905490453932 sleeps=2 disabled=unchanged
+18: PASS wait_edges
+18/22 Test #18: wait_edges .......................   Passed    0.47 sec
+test 19
+      Start 19: state_wait
+
+19: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-wait-tests "state_wait"
+19: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+19: Test timeout computed to be: 40
+19: PASS state_wait mode=1 role=consumer state=4 status=3 futex_waits=1 eagain=1
+19: PASS state_wait mode=1 role=consumer state=6 status=8 futex_waits=1 eagain=1
+19: PASS state_wait mode=1 role=producer state=3 status=4 futex_waits=1 eagain=1
+19: PASS state_wait mode=1 role=producer state=6 status=8 futex_waits=1 eagain=1
+19: PASS state_wait mode=2 role=consumer state=4 status=3 futex_waits=1 eagain=0
+19: PASS state_wait mode=2 role=consumer state=6 status=8 futex_waits=1 eagain=1
+19: PASS state_wait mode=2 role=producer state=3 status=4 futex_waits=1 eagain=1
+19: PASS state_wait mode=2 role=producer state=6 status=8 futex_waits=1 eagain=0
+19: PASS state_wait
+19/22 Test #19: state_wait .......................   Passed    0.02 sec
+test 20
+      Start 20: control
+
+20: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-control-tests
+20: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+20: Test timeout computed to be: 5
+20: PASS control endian=LE16 invalid_lengths=0,1,17,100 eof=OK msg_nosignal=OK
+20/22 Test #20: control ..........................   Passed    0.01 sec
+test 21
+      Start 21: worker_start
+
+21: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-worker-start "/home/user/src/shm_ipc/build/cpp/asan/worker-start-output"
+21: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+21: Test timeout computed to be: 5
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker consumer: PROTOCOL_ERROR during startup
+21: ERROR worker producer: PROTOCOL_ERROR during startup
+21: PASS worker_start case=consumer_draining exit=0 code=0
+21: PASS worker_start case=producer_stopping exit=0 code=0
+21: PASS worker_start case=bad_type exit=4 code=9
+21: PASS worker_start case=bad_code exit=4 code=9
+21: PASS worker_start case=bad_arg exit=4 code=9
+21: PASS worker_start case=still_ready exit=4 code=9
+21: PASS worker_start case=producer_draining exit=4 code=9
+21/22 Test #21: worker_start .....................   Passed    0.04 sec
+test 22
+      Start 22: state_failure
+
+22: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-state-failure
+22: Working Directory: /home/user/src/shm_ipc/build/cpp/asan
+22: Test timeout computed to be: 5
+22: PASS state_failure status=SYSTEM_ERROR attempts=4 first_errno=EIO state=ABORTED reason=7
+22/22 Test #22: state_failure ....................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 22
+
+Label Time Summary:
+queue     =   2.09 sec*proc (1 test)
+thread    =   2.09 sec*proc (1 test)
+
+Total Test time (real) =   4.23 sec

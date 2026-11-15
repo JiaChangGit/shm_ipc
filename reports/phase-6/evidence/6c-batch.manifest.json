@@ -1,0 +1,26 @@
+{
+  "archive": "reports/phase-6/evidence/6c-batch.tar.gz",
+  "archive_sha256": "91903cdb02ee3a2b20e6082cd1bfd0cf0267159bc15953dc01defc8890bae9e5",
+  "archive_bytes": 1115,
+  "files_count": 4,
+  "source_bytes": 1989,
+  "source": "test-out/phase-6/6c-batch",
+  "files": {
+    "consumer.s0.json": {
+      "bytes": 577,
+      "sha256": "4610ab0a5d46dcb6f91ce0c8cd622ae44d0f50c77e7cada6d03241e3fba417fb"
+    },
+    "controller.json": {
+      "bytes": 764,
+      "sha256": "d4ffedfde4e9cd7eb8158cc752a5bdccd4f9a9d519020927e0e8274e3931fa73"
+    },
+    "live.json": {
+      "bytes": 70,
+      "sha256": "eb81851cd25703b0f494df3b82a788c88ebe41044c48a69706896376ab11513d"
+    },
+    "producer.s0.json": {
+      "bytes": 578,
+      "sha256": "9b1e5c3695e1d5e4237482d5fe3ccc7af294527554897523a4c26b12d1899328"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+RUN cmake --preset release -S /home/user/src/shm_ipc/cpp
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/cpp/release
+RUN cmake --build /home/user/src/shm_ipc/build/cpp/release --parallel 4
+[1/2] Building CXX object CMakeFiles/ipc-cpp-unit.dir/tests/core.cpp.o
+[2/2] Linking CXX executable ipc-cpp-unit
+RUN cmake --preset asan -S /home/user/src/shm_ipc/cpp
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/cpp/asan
+RUN cmake --build /home/user/src/shm_ipc/build/cpp/asan --parallel 4
+[1/2] Building CXX object CMakeFiles/ipc-cpp-unit.dir/tests/core.cpp.o
+[2/2] Linking CXX executable ipc-cpp-unit
+RUN cmake --preset tsan -S /home/user/src/shm_ipc/cpp
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/src/shm_ipc/build/cpp/tsan
+RUN cmake --build /home/user/src/shm_ipc/build/cpp/tsan --parallel 4
+[1/2] Building CXX object CMakeFiles/ipc-cpp-unit.dir/tests/core.cpp.o
+[2/2] Linking CXX executable ipc-cpp-unit

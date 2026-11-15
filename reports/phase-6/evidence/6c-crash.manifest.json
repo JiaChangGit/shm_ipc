@@ -1,0 +1,22 @@
+{
+  "archive": "reports/phase-6/evidence/6c-crash.tar.gz",
+  "archive_sha256": "b50bbba14c5d2e0ba3ccac17b7afe8d240d6422300dc7c046d8b7654f144b197",
+  "archive_bytes": 1012,
+  "files_count": 3,
+  "source_bytes": 1399,
+  "source": "test-out/phase-6/6c-crash",
+  "files": {
+    "consumer.s0.json": {
+      "bytes": 569,
+      "sha256": "d234d28897ca11ddb0fd66d7211c9f012d7167b38b6ca9fe6ef6c866dd98a1be"
+    },
+    "controller.json": {
+      "bytes": 760,
+      "sha256": "56cb0478c68c56836e8853443baa9cdbe2b4344883fd4569f76850c76196a154"
+    },
+    "live.json": {
+      "bytes": 70,
+      "sha256": "847b03967568da0ae68f092a93c89b475aab56b373b0cdcd560d1b5dacee5428"
+    }
+  }
+}

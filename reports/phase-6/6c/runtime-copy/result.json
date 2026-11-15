@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "build/cpp/release/ipc-cpp",
+    "run",
+    "--messages",
+    "100000",
+    "--varlen",
+    "--out-dir",
+    "test-out/phase-6/6c-copy"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 0.093,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RESULT status=OK sessions=1 out=test-out/phase-6/6c-copy\n",
+  "stdout_bytes": 57,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/6c/runtime-copy",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/6c/runtime-copy/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/6c/runtime-copy/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/6c/runtime-copy/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

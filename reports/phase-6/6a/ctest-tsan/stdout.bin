@@ -1,0 +1,29 @@
+UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/cpp/tsan/DartConfiguration.tcl
+Test project /home/user/src/shm_ipc/build/cpp/tsan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 12
+    Start 12: U14
+
+12: Test command: /home/user/src/shm_ipc/build/cpp/tsan/ipc-cpp-unit "U14"
+12: Working Directory: /home/user/src/shm_ipc/build/cpp/tsan
+12: Test timeout computed to be: 40
+12: PASS U14 mode=poll batch=1 count=1000000
+12: PASS U14 mode=poll batch=8 count=1000000
+12: PASS U14
+1/1 Test #12: U14 ..............................   Passed    0.89 sec
+
+The following tests passed:
+	U14
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+queue     =   0.89 sec*proc (1 test)
+thread    =   0.89 sec*proc (1 test)
+
+Total Test time (real) =   0.90 sec

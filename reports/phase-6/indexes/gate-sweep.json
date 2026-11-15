@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "preset": "release",
+  "suites": [
+    "sweep"
+  ],
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0
+  },
+  "duration_seconds": 19.12676,
+  "cases": [
+    {
+      "id": "T036",
+      "scenario": "T036",
+      "status": "PASS",
+      "duration_seconds": 19.107688,
+      "checks": [],
+      "record": {
+        "summary": "Full injection matrix validated separately",
+        "suite": "sweep"
+      }
+    }
+  ]
+}

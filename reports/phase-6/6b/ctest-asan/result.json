@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "build/cpp/asan",
+    "--verbose"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 4.605,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "UpdateCTestConfiguration  from :/home/user/src/shm_ipc/build/cpp/asan/DartConfiguration.tcl\nTest project /home/user/src/shm_ipc/build/cpp/asan\nConstructing a list of tests\nDone constructing a list of tests\nUpdating test list for fixtures\nAdded 0 tests to meet fixture requirements\nChecking test dependency graph...\nChecking test dependency graph end\ntest 1\n      Start  1: U1\n\n1: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit \"U1\"\n1: Working Directory: /home/user/src/shm_ipc/build/cpp/asan\n1: Test timeout computed to be: 40\n1: PASS U1\n 1/19 Test  #1: U1 ...............................   Passed    0.01 sec\ntest 2\n      Start  2: U2\n\n2: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit \"U2\"\n2: Working Directory: /home/user/src/shm_ipc/build/cpp/asan\n2: Test timeout computed to be: 40\n2: PASS U2\n 2/19 Test  #2: U2 ...............................   Passed    0.01 sec\ntest 3\n      Start  3: U3\n\n3: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit \"U3\"\n3: Working Directory: /home/user/src/shm_ipc/build/cpp/asan\n3: Test timeout computed to be: 40\n3: PASS U3\n 3/19 Test  #3: U3 ...............................   Passed    0.01 sec\ntest 4\n      Start  4: U4\n\n4: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit \"U4\"\n4: Working Directory: /home/user/src/shm_ipc/build/cpp/asan\n4: Test timeout computed to be: 40\n4: PASS U4\n 4/19 Test  #4: U4 ...............................   Passed    0.01 sec\ntest 5\n      Start  5: U5\n\n5: Test command: /home/user/src/shm_ipc/build/cpp/asan/ipc-cpp-unit \"U5\"\n5: Working Directory: /home/user/src/s",
+  "stdout_bytes": 7938,
+  "stdout_truncated": true,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-6/6b/ctest-asan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-6/6b/ctest-asan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-6/6b/ctest-asan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-6/6b/ctest-asan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

@@ -1,0 +1,399 @@
+RUN engine=cpp case=T001-p64
+PASS engine=cpp case=T001-p64 duration=0.024
+RUN engine=cpp case=T001-p256
+PASS engine=cpp case=T001-p256 duration=0.020
+RUN engine=cpp case=T001-p4096
+PASS engine=cpp case=T001-p4096 duration=0.019
+RUN engine=cpp case=T002-n64
+PASS engine=cpp case=T002-n64 duration=0.019
+RUN engine=cpp case=T002-n65
+PASS engine=cpp case=T002-n65 duration=0.019
+RUN engine=cpp case=T002-n129
+PASS engine=cpp case=T002-n129 duration=0.020
+RUN engine=cpp case=T003
+PASS engine=cpp case=T003 duration=0.096
+RUN engine=cpp case=T004
+PASS engine=cpp case=T004 duration=4.138
+RUN engine=cpp case=T005
+PASS engine=cpp case=T005 duration=1.389
+RUN engine=cpp case=T006
+PASS engine=cpp case=T006 duration=0.154
+RUN engine=cpp case=T007
+PASS engine=cpp case=T007 duration=0.716
+RUN engine=cpp case=T008
+PASS engine=cpp case=T008 duration=0.103
+RUN engine=cpp case=T009
+PASS engine=cpp case=T009 duration=0.322
+RUN engine=cpp case=T010
+PASS engine=cpp case=T010 duration=3.023
+RUN engine=cpp case=T011
+PASS engine=cpp case=T011 duration=0.091
+RUN engine=cpp case=T012-always
+PASS engine=cpp case=T012-always duration=2.532
+RUN engine=cpp case=T012-poll
+PASS engine=cpp case=T012-poll duration=2.526
+RUN engine=cpp case=T013
+PASS engine=cpp case=T013 duration=0.665
+RUN engine=cpp case=T014-1000
+PASS engine=cpp case=T014-1000 duration=0.061
+RUN engine=cpp case=T014-auto
+PASS engine=cpp case=T014-auto duration=0.076
+RUN engine=cpp case=T015
+PASS engine=cpp case=T015 duration=0.166
+RUN engine=cpp case=T016
+PASS engine=cpp case=T016 duration=1.474
+RUN engine=cpp case=T017-batch8
+PASS engine=cpp case=T017-batch8 duration=0.256
+RUN engine=cpp case=T017-batch64
+PASS engine=cpp case=T017-batch64 duration=1.156
+RUN engine=cpp case=T017-capacity4
+PASS engine=cpp case=T017-capacity4 duration=6.788
+RUN engine=cpp case=T017-lease
+PASS engine=cpp case=T017-lease duration=0.241
+RUN engine=cpp case=T018
+PASS engine=cpp case=T018 duration=0.024
+RUN engine=cpp case=T020-before_slot_write-1
+PASS engine=cpp case=T020-before_slot_write-1 duration=0.019
+RUN engine=cpp case=T020-before_slot_write-1000
+PASS engine=cpp case=T020-before_slot_write-1000 duration=0.025
+RUN engine=cpp case=T020-before_tail_publish-1
+PASS engine=cpp case=T020-before_tail_publish-1 duration=0.020
+RUN engine=cpp case=T020-before_tail_publish-1000
+PASS engine=cpp case=T020-before_tail_publish-1000 duration=0.021
+RUN engine=cpp case=T020-after_tail_publish-1
+PASS engine=cpp case=T020-after_tail_publish-1 duration=0.025
+RUN engine=cpp case=T020-after_tail_publish-1000
+PASS engine=cpp case=T020-after_tail_publish-1000 duration=0.025
+RUN engine=cpp case=T020-after_wake-1
+PASS engine=cpp case=T020-after_wake-1 duration=0.020
+RUN engine=cpp case=T020-after_wake-1000
+PASS engine=cpp case=T020-after_wake-1000 duration=0.339
+RUN engine=cpp case=T020-before_wait-1
+PASS engine=cpp case=T020-before_wait-1 duration=0.019
+RUN engine=cpp case=T021-before_slot_read-1
+PASS engine=cpp case=T021-before_slot_read-1 duration=0.019
+RUN engine=cpp case=T021-before_slot_read-1000
+PASS engine=cpp case=T021-before_slot_read-1000 duration=0.024
+RUN engine=cpp case=T021-before_head_release-1
+PASS engine=cpp case=T021-before_head_release-1 duration=0.019
+RUN engine=cpp case=T021-before_head_release-1000
+PASS engine=cpp case=T021-before_head_release-1000 duration=0.024
+RUN engine=cpp case=T021-after_head_release-1
+PASS engine=cpp case=T021-after_head_release-1 duration=0.020
+RUN engine=cpp case=T021-after_head_release-1000
+PASS engine=cpp case=T021-after_head_release-1000 duration=0.024
+RUN engine=cpp case=T021-after_wake-1
+PASS engine=cpp case=T021-after_wake-1 duration=0.019
+RUN engine=cpp case=T021-after_wake-1000
+PASS engine=cpp case=T021-after_wake-1000 duration=0.345
+RUN engine=cpp case=T021-before_wait-1
+PASS engine=cpp case=T021-before_wait-1 duration=0.019
+RUN engine=cpp case=T022-after_create
+PASS engine=cpp case=T022-after_create duration=0.010
+RUN engine=cpp case=T022-after_spawn
+PASS engine=cpp case=T022-after_spawn duration=0.009
+RUN engine=cpp case=T022-after_attached
+PASS engine=cpp case=T022-after_attached duration=0.009
+RUN engine=cpp case=T022-running
+PASS engine=cpp case=T022-running duration=0.215
+RUN engine=cpp case=T022-draining
+PASS engine=cpp case=T022-draining duration=0.091
+RUN engine=cpp case=T023-producer
+PASS engine=cpp case=T023-producer duration=0.020
+RUN engine=cpp case=T023-consumer
+PASS engine=cpp case=T023-consumer duration=0.024
+RUN engine=cpp case=T024
+PASS engine=cpp case=T024 duration=0.200
+RUN engine=cpp case=T025
+PASS engine=cpp case=T025 duration=0.231
+RUN engine=cpp case=T026
+PASS engine=cpp case=T026 duration=2.076
+RUN engine=cpp case=T030-c64-p64
+PASS engine=cpp case=T030-c64-p64 duration=0.731
+RUN engine=cpp case=T030-c64-p256
+PASS engine=cpp case=T030-c64-p256 duration=0.817
+RUN engine=cpp case=T030-c64-p4096
+PASS engine=cpp case=T030-c64-p4096 duration=1.982
+RUN engine=cpp case=T030-c1024-p64
+PASS engine=cpp case=T030-c1024-p64 duration=0.652
+RUN engine=cpp case=T030-c1024-p256
+PASS engine=cpp case=T030-c1024-p256 duration=0.682
+RUN engine=cpp case=T030-c1024-p4096
+PASS engine=cpp case=T030-c1024-p4096 duration=1.517
+RUN engine=cpp case=T031-always
+PASS engine=cpp case=T031-always duration=6.337
+RUN engine=cpp case=T031-poll
+PASS engine=cpp case=T031-poll duration=1.261
+RUN engine=cpp case=T032
+PASS engine=cpp case=T032 duration=3.017
+RUN engine=cpp case=T035-seed01
+PASS engine=cpp case=T035-seed01 duration=33.636
+RUN engine=cpp case=T035-seed02
+PASS engine=cpp case=T035-seed02 duration=41.963
+RUN engine=cpp case=T035-seed03
+PASS engine=cpp case=T035-seed03 duration=33.857
+RUN engine=cpp case=T035-seed04
+PASS engine=cpp case=T035-seed04 duration=42.264
+RUN engine=cpp case=T035-seed05
+PASS engine=cpp case=T035-seed05 duration=33.371
+RUN engine=cpp case=T035-seed06
+PASS engine=cpp case=T035-seed06 duration=42.292
+RUN engine=cpp case=T035-seed07
+PASS engine=cpp case=T035-seed07 duration=30.447
+RUN engine=cpp case=T035-seed08
+PASS engine=cpp case=T035-seed08 duration=38.593
+RUN engine=cpp case=T035-seed09
+PASS engine=cpp case=T035-seed09 duration=29.612
+RUN engine=cpp case=T035-seed10
+PASS engine=cpp case=T035-seed10 duration=37.055
+RUN engine=cpp case=T035-seed11
+PASS engine=cpp case=T035-seed11 duration=28.286
+RUN engine=cpp case=T035-seed12
+PASS engine=cpp case=T035-seed12 duration=36.490
+RUN engine=cpp case=T035-seed13
+PASS engine=cpp case=T035-seed13 duration=28.303
+RUN engine=cpp case=T035-seed14
+PASS engine=cpp case=T035-seed14 duration=36.605
+RUN engine=cpp case=T035-seed15
+PASS engine=cpp case=T035-seed15 duration=28.367
+RUN engine=cpp case=T035-seed16
+PASS engine=cpp case=T035-seed16 duration=36.395
+RUN engine=cpp case=T035-seed17
+PASS engine=cpp case=T035-seed17 duration=28.577
+RUN engine=cpp case=T035-seed18
+PASS engine=cpp case=T035-seed18 duration=37.654
+RUN engine=cpp case=T035-seed19
+PASS engine=cpp case=T035-seed19 duration=28.809
+RUN engine=cpp case=T035-seed20
+PASS engine=cpp case=T035-seed20 duration=36.857
+RUN engine=cpp case=T035-seed21
+PASS engine=cpp case=T035-seed21 duration=28.962
+RUN engine=cpp case=T035-seed22
+PASS engine=cpp case=T035-seed22 duration=37.199
+RUN engine=cpp case=T035-seed23
+PASS engine=cpp case=T035-seed23 duration=29.207
+RUN engine=cpp case=T035-seed24
+PASS engine=cpp case=T035-seed24 duration=37.611
+RUN engine=cpp case=T035-seed25
+PASS engine=cpp case=T035-seed25 duration=28.551
+RUN engine=cpp case=T035-seed26
+PASS engine=cpp case=T035-seed26 duration=38.084
+RUN engine=cpp case=T035-seed27
+PASS engine=cpp case=T035-seed27 duration=28.720
+RUN engine=cpp case=T035-seed28
+PASS engine=cpp case=T035-seed28 duration=37.712
+RUN engine=cpp case=T035-seed29
+PASS engine=cpp case=T035-seed29 duration=28.944
+RUN engine=cpp case=T035-seed30
+PASS engine=cpp case=T035-seed30 duration=36.817
+RUN engine=cpp case=T035-seed31
+PASS engine=cpp case=T035-seed31 duration=28.700
+RUN engine=cpp case=T035-seed32
+PASS engine=cpp case=T035-seed32 duration=36.814
+RUN engine=cpp case=T035-seed33
+PASS engine=cpp case=T035-seed33 duration=28.724
+RUN engine=cpp case=T035-seed34
+PASS engine=cpp case=T035-seed34 duration=37.349
+RUN engine=cpp case=T035-seed35
+PASS engine=cpp case=T035-seed35 duration=27.774
+RUN engine=cpp case=T035-seed36
+PASS engine=cpp case=T035-seed36 duration=38.322
+RUN engine=cpp case=T035-seed37
+PASS engine=cpp case=T035-seed37 duration=27.135
+RUN engine=cpp case=T035-seed38
+PASS engine=cpp case=T035-seed38 duration=38.312
+RUN engine=cpp case=T035-seed39
+PASS engine=cpp case=T035-seed39 duration=27.210
+RUN engine=cpp case=T035-seed40
+PASS engine=cpp case=T035-seed40 duration=38.018
+RUN engine=cpp case=T035-seed41
+PASS engine=cpp case=T035-seed41 duration=28.560
+RUN engine=cpp case=T035-seed42
+PASS engine=cpp case=T035-seed42 duration=36.071
+RUN engine=cpp case=T035-seed43
+PASS engine=cpp case=T035-seed43 duration=28.242
+RUN engine=cpp case=T035-seed44
+PASS engine=cpp case=T035-seed44 duration=36.405
+RUN engine=cpp case=T035-seed45
+PASS engine=cpp case=T035-seed45 duration=28.650
+RUN engine=cpp case=T035-seed46
+PASS engine=cpp case=T035-seed46 duration=36.742
+RUN engine=cpp case=T035-seed47
+PASS engine=cpp case=T035-seed47 duration=28.187
+RUN engine=cpp case=T035-seed48
+PASS engine=cpp case=T035-seed48 duration=36.655
+RUN engine=cpp case=T035-seed49
+PASS engine=cpp case=T035-seed49 duration=28.126
+RUN engine=cpp case=T035-seed50
+PASS engine=cpp case=T035-seed50 duration=36.279
+RUN engine=cpp case=T003c
+PASS engine=cpp case=T003c duration=0.034
+RUN engine=cpp case=T004c
+PASS engine=cpp case=T004c duration=3.915
+RUN engine=cpp case=T005c
+PASS engine=cpp case=T005c duration=1.224
+RUN engine=cpp case=T009c
+PASS engine=cpp case=T009c duration=0.319
+RUN engine=cpp case=T014c-1000
+PASS engine=cpp case=T014c-1000 duration=0.024
+RUN engine=cpp case=T014c-auto
+PASS engine=cpp case=T014c-auto duration=0.029
+RUN engine=cpp case=T017c-batch8
+PASS engine=cpp case=T017c-batch8 duration=0.151
+RUN engine=cpp case=T017c-batch64
+PASS engine=cpp case=T017c-batch64 duration=0.956
+RUN engine=cpp case=T017c-capacity4
+PASS engine=cpp case=T017c-capacity4 duration=10.251
+RUN engine=cpp case=T017c-lease
+PASS engine=cpp case=T017c-lease duration=0.146
+RUN engine=cpp case=T020c-before_slot_write-1
+PASS engine=cpp case=T020c-before_slot_write-1 duration=0.019
+RUN engine=cpp case=T020c-before_slot_write-1000
+PASS engine=cpp case=T020c-before_slot_write-1000 duration=0.018
+RUN engine=cpp case=T020c-before_tail_publish-1
+PASS engine=cpp case=T020c-before_tail_publish-1 duration=0.018
+RUN engine=cpp case=T020c-before_tail_publish-1000
+PASS engine=cpp case=T020c-before_tail_publish-1000 duration=0.018
+RUN engine=cpp case=T020c-after_tail_publish-1
+PASS engine=cpp case=T020c-after_tail_publish-1 duration=0.018
+RUN engine=cpp case=T020c-after_tail_publish-1000
+PASS engine=cpp case=T020c-after_tail_publish-1000 duration=0.018
+RUN engine=cpp case=T020c-after_wake-1
+PASS engine=cpp case=T020c-after_wake-1 duration=0.018
+RUN engine=cpp case=T020c-after_wake-1000
+PASS engine=cpp case=T020c-after_wake-1000 duration=0.319
+RUN engine=cpp case=T020c-before_wait-1
+PASS engine=cpp case=T020c-before_wait-1 duration=0.018
+RUN engine=cpp case=T021c-before_slot_read-1
+PASS engine=cpp case=T021c-before_slot_read-1 duration=0.018
+RUN engine=cpp case=T021c-before_slot_read-1000
+PASS engine=cpp case=T021c-before_slot_read-1000 duration=0.019
+RUN engine=cpp case=T021c-before_head_release-1
+PASS engine=cpp case=T021c-before_head_release-1 duration=0.018
+RUN engine=cpp case=T021c-before_head_release-1000
+PASS engine=cpp case=T021c-before_head_release-1000 duration=0.018
+RUN engine=cpp case=T021c-after_head_release-1
+PASS engine=cpp case=T021c-after_head_release-1 duration=0.018
+RUN engine=cpp case=T021c-after_head_release-1000
+PASS engine=cpp case=T021c-after_head_release-1000 duration=0.018
+RUN engine=cpp case=T021c-after_wake-1
+PASS engine=cpp case=T021c-after_wake-1 duration=0.018
+RUN engine=cpp case=T021c-after_wake-1000
+PASS engine=cpp case=T021c-after_wake-1000 duration=0.320
+RUN engine=cpp case=T021c-before_wait-1
+PASS engine=cpp case=T021c-before_wait-1 duration=0.019
+RUN engine=cpp case=T030c-c64-p64
+PASS engine=cpp case=T030c-c64-p64 duration=0.166
+RUN engine=cpp case=T030c-c64-p256
+PASS engine=cpp case=T030c-c64-p256 duration=0.218
+RUN engine=cpp case=T030c-c64-p4096
+PASS engine=cpp case=T030c-c64-p4096 duration=1.126
+RUN engine=cpp case=T030c-c1024-p64
+PASS engine=cpp case=T030c-c1024-p64 duration=0.156
+RUN engine=cpp case=T030c-c1024-p256
+PASS engine=cpp case=T030c-c1024-p256 duration=0.200
+RUN engine=cpp case=T030c-c1024-p4096
+PASS engine=cpp case=T030c-c1024-p4096 duration=1.031
+RUN engine=cpp case=T032c
+PASS engine=cpp case=T032c duration=3.724
+RUN engine=cpp case=T035c-seed01
+PASS engine=cpp case=T035c-seed01 duration=28.453
+RUN engine=cpp case=T035c-seed02
+PASS engine=cpp case=T035c-seed02 duration=36.322
+RUN engine=cpp case=T035c-seed03
+PASS engine=cpp case=T035c-seed03 duration=28.449
+RUN engine=cpp case=T035c-seed04
+PASS engine=cpp case=T035c-seed04 duration=36.671
+RUN engine=cpp case=T035c-seed05
+PASS engine=cpp case=T035c-seed05 duration=28.368
+RUN engine=cpp case=T035c-seed06
+PASS engine=cpp case=T035c-seed06 duration=36.443
+RUN engine=cpp case=T035c-seed07
+PASS engine=cpp case=T035c-seed07 duration=28.650
+RUN engine=cpp case=T035c-seed08
+PASS engine=cpp case=T035c-seed08 duration=36.185
+RUN engine=cpp case=T035c-seed09
+PASS engine=cpp case=T035c-seed09 duration=28.536
+RUN engine=cpp case=T035c-seed10
+PASS engine=cpp case=T035c-seed10 duration=36.419
+RUN engine=cpp case=T035c-seed11
+PASS engine=cpp case=T035c-seed11 duration=28.382
+RUN engine=cpp case=T035c-seed12
+PASS engine=cpp case=T035c-seed12 duration=36.211
+RUN engine=cpp case=T035c-seed13
+PASS engine=cpp case=T035c-seed13 duration=28.171
+RUN engine=cpp case=T035c-seed14
+PASS engine=cpp case=T035c-seed14 duration=35.768
+RUN engine=cpp case=T035c-seed15
+PASS engine=cpp case=T035c-seed15 duration=28.478
+RUN engine=cpp case=T035c-seed16
+PASS engine=cpp case=T035c-seed16 duration=36.326
+RUN engine=cpp case=T035c-seed17
+PASS engine=cpp case=T035c-seed17 duration=28.366
+RUN engine=cpp case=T035c-seed18
+PASS engine=cpp case=T035c-seed18 duration=36.162
+RUN engine=cpp case=T035c-seed19
+PASS engine=cpp case=T035c-seed19 duration=28.614
+RUN engine=cpp case=T035c-seed20
+PASS engine=cpp case=T035c-seed20 duration=37.023
+RUN engine=cpp case=T035c-seed21
+PASS engine=cpp case=T035c-seed21 duration=28.858
+RUN engine=cpp case=T035c-seed22
+PASS engine=cpp case=T035c-seed22 duration=36.056
+RUN engine=cpp case=T035c-seed23
+PASS engine=cpp case=T035c-seed23 duration=28.454
+RUN engine=cpp case=T035c-seed24
+PASS engine=cpp case=T035c-seed24 duration=36.338
+RUN engine=cpp case=T035c-seed25
+PASS engine=cpp case=T035c-seed25 duration=28.018
+RUN engine=cpp case=T035c-seed26
+PASS engine=cpp case=T035c-seed26 duration=36.275
+RUN engine=cpp case=T035c-seed27
+PASS engine=cpp case=T035c-seed27 duration=28.485
+RUN engine=cpp case=T035c-seed28
+PASS engine=cpp case=T035c-seed28 duration=36.322
+RUN engine=cpp case=T035c-seed29
+PASS engine=cpp case=T035c-seed29 duration=28.413
+RUN engine=cpp case=T035c-seed30
+PASS engine=cpp case=T035c-seed30 duration=36.479
+RUN engine=cpp case=T035c-seed31
+PASS engine=cpp case=T035c-seed31 duration=28.428
+RUN engine=cpp case=T035c-seed32
+PASS engine=cpp case=T035c-seed32 duration=36.207
+RUN engine=cpp case=T035c-seed33
+PASS engine=cpp case=T035c-seed33 duration=28.380
+RUN engine=cpp case=T035c-seed34
+PASS engine=cpp case=T035c-seed34 duration=36.076
+RUN engine=cpp case=T035c-seed35
+PASS engine=cpp case=T035c-seed35 duration=28.130
+RUN engine=cpp case=T035c-seed36
+PASS engine=cpp case=T035c-seed36 duration=35.885
+RUN engine=cpp case=T035c-seed37
+PASS engine=cpp case=T035c-seed37 duration=28.185
+RUN engine=cpp case=T035c-seed38
+PASS engine=cpp case=T035c-seed38 duration=36.001
+RUN engine=cpp case=T035c-seed39
+PASS engine=cpp case=T035c-seed39 duration=28.121
+RUN engine=cpp case=T035c-seed40
+PASS engine=cpp case=T035c-seed40 duration=36.322
+RUN engine=cpp case=T035c-seed41
+PASS engine=cpp case=T035c-seed41 duration=28.559
+RUN engine=cpp case=T035c-seed42
+PASS engine=cpp case=T035c-seed42 duration=36.410
+RUN engine=cpp case=T035c-seed43
+PASS engine=cpp case=T035c-seed43 duration=28.306
+RUN engine=cpp case=T035c-seed44
+PASS engine=cpp case=T035c-seed44 duration=36.444
+RUN engine=cpp case=T035c-seed45
+PASS engine=cpp case=T035c-seed45 duration=28.682
+RUN engine=cpp case=T035c-seed46
+PASS engine=cpp case=T035c-seed46 duration=36.416
+RUN engine=cpp case=T035c-seed47
+PASS engine=cpp case=T035c-seed47 duration=28.178
+RUN engine=cpp case=T035c-seed48
+PASS engine=cpp case=T035c-seed48 duration=36.039
+RUN engine=cpp case=T035c-seed49
+PASS engine=cpp case=T035c-seed49 duration=28.043
+RUN engine=cpp case=T035c-seed50
+PASS engine=cpp case=T035c-seed50 duration=35.796
+RESULT status=PASS passed=199 failed=0 skipped=0 report=/home/user/src/shm_ipc/test-out/phase-6/gate-main/report.json

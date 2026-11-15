@@ -1,0 +1,17 @@
+{
+  "interrupted_gate_linux_exit": null,
+  "windows_wsl_launcher_exit": 1,
+  "capture_complete": false,
+  "observed_error": "Wsl/Service/E_UNEXPECTED; all three distributions reported Stopped while WslService was Running.",
+  "scope": "Second launch after OOM was interrupted during soak; no new completed case failure was reported.",
+  "recovery_command": [
+    "wsl.exe",
+    "--shutdown"
+  ],
+  "recovery_exit": 0,
+  "authorization_scope": "Development runtime recovery after verifying all distributions were stopped; no configuration or login changes.",
+  "post_reset_boot_id": "f92db1e7-e4fc-4ec1-abad-5e0ce9856397",
+  "post_reset_uptime": "51.67 804.72",
+  "post_reset_meminfo": "MemTotal:        8818340 kB\nMemFree:         6765880 kB\nMemAvailable:    8147692 kB\nBuffers:           62560 kB\nCached:          1451316 kB\nSwapCached:            0 kB\nActive:           159788 kB\nInactive:        1520612 kB\nActive(anon):       2964 kB\nInactive(anon):   167232 kB\nActive(file):     156824 kB\nInactive(file):  1353380 kB\nUnevictable:           0 kB\nMlocked:               0 kB\nSwapTotal:       3145728 kB\nSwapFree:        3145728 kB\nDirty:               196 kB\nWriteback:             0 kB\nAnonPages:        167196 kB\nMapped:           226928 kB\nShmem:              3652 kB\nKReclaimable:      28908 kB\nSlab:             103656 kB\nSReclaimable:      28908 kB\nSUnreclaim:        74748 kB\nKernelStack:        5280 kB\nPageTables:         4780 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     7554896 kB\nCommitted_AS:    1029712 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       34304 kB\nVmallocChunk:          0 kB\nPercpu:             6784 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:      8192 kB\nFilePmdMapped:         0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:       68608 kB\nDirectMap2M:     6934528 kB\nDirectMap1G:    10485760 kB\n",
+  "attribution_limit": "The later service failure is observed; its exact connection to the earlier OOM is not established."
+}

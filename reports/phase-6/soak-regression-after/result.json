@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0, 'tests'); suite=unittest.defaultTestLoader.loadTestsFromName('test_ipc_support.SoakSamplingTests'); result=unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(not result.wasSuccessful())"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "duration_seconds": 0.07512431899999683,
+  "stdout": "stdout.bin",
+  "stderr": "stderr.bin",
+  "test_count": 7,
+  "sources": {
+    "scripts/ipc_test_support.py": {
+      "sha256": "75b1b3e6224ce2e7c9e543d4565701065c6cc17c5cecab75f50a27f945f89195",
+      "snapshot": "ipc_test_support.py"
+    },
+    "tests/test_ipc_support.py": {
+      "sha256": "1fbc042f14a550569bad0e2f74a94c7acfa63481f72d5cc1860a94b33f0388fd",
+      "snapshot": "test_ipc_support.py"
+    }
+  },
+  "scope": "Mocked clock/process; no IPC engine sessions"
+}

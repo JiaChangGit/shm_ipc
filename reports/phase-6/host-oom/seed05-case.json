@@ -1,0 +1,216 @@
+{
+  "id": "T035-seed05",
+  "scenario": "T035",
+  "status": "FAIL",
+  "errors": [
+    "late_ready is not zero"
+  ],
+  "duration_seconds": 54.401854,
+  "out_dir": "/home/user/src/shm_ipc/test-out/phase-6/gate-main/cpp/T035-seed05",
+  "record": {
+    "command": [
+      "/home/user/src/shm_ipc/build/cpp/release/ipc-cpp",
+      "run",
+      "--capacity",
+      "64",
+      "--max-payload",
+      "64",
+      "--notify",
+      "always",
+      "--profile",
+      "correctness",
+      "--chaos",
+      "5",
+      "--capacity",
+      "2",
+      "--messages",
+      "200000",
+      "--wait-slice-ms",
+      "5000",
+      "--batch",
+      "4",
+      "--out-dir",
+      "/home/user/src/shm_ipc/test-out/phase-6/gate-main/cpp/T035-seed05"
+    ],
+    "out_dir": "/home/user/src/shm_ipc/test-out/phase-6/gate-main/cpp/T035-seed05",
+    "exit": 0,
+    "duration_seconds": 43.68877757599989,
+    "timed_out": false,
+    "cleanup": "not_needed",
+    "live": {
+      "controller_pid": 425468,
+      "producer_pid": 425469,
+      "consumer_pid": 425470
+    },
+    "controller": {
+      "engine": "cpp",
+      "argv": [
+        "/home/user/src/shm_ipc/build/cpp/release/ipc-cpp",
+        "run",
+        "--capacity",
+        "64",
+        "--max-payload",
+        "64",
+        "--notify",
+        "always",
+        "--profile",
+        "correctness",
+        "--chaos",
+        "5",
+        "--capacity",
+        "2",
+        "--messages",
+        "200000",
+        "--wait-slice-ms",
+        "5000",
+        "--batch",
+        "4",
+        "--out-dir",
+        "/home/user/src/shm_ipc/test-out/phase-6/gate-main/cpp/T035-seed05"
+      ],
+      "fds_at_start": 4,
+      "fds_at_end": 4,
+      "sys_calls": 9023,
+      "sessions": [
+        {
+          "index": 0,
+          "result": "OK",
+          "abort_reason": 0,
+          "capacity": 2,
+          "max_payload": 64,
+          "slot_stride": 128,
+          "shm_bytes": 4352,
+          "notify": "always",
+          "initial_position": 0,
+          "head_final": 200000,
+          "tail_final": 200000,
+          "wall_ms": 40352.561,
+          "producer": {
+            "pid": 425469,
+            "exe": "/proc/self/exe",
+            "exit_kind": "exit",
+            "exit_code": 0,
+            "signal": 0,
+            "utime_us": 241231,
+            "stime_us": 5556794,
+            "nvcsw": 83904,
+            "nivcsw": 27495,
+            "maxrss_kb": 3708
+          },
+          "consumer": {
+            "pid": 425470,
+            "exe": "/proc/self/exe",
+            "exit_kind": "exit",
+            "exit_code": 0,
+            "signal": 0,
+            "utime_us": 300685,
+            "stime_us": 4383236,
+            "nvcsw": 81694,
+            "nivcsw": 26619,
+            "maxrss_kb": 3732
+          }
+        }
+      ]
+    },
+    "workers": {
+      "0": {
+        "consumer": {
+          "engine": "cpp",
+          "role": "consumer",
+          "status": "OK",
+          "count": 200000,
+          "bytes": 12800000,
+          "first_seq": 0,
+          "last_seq": 199999,
+          "would_block": 100000,
+          "spins": 0,
+          "spin_limit_final": 0,
+          "flushes": 100000,
+          "futex_waits": 73996,
+          "futex_wakes": 100000,
+          "futex_eagain": 4308,
+          "futex_eintr": 0,
+          "slice_timeouts": 89,
+          "late_ready": 5,
+          "sys_calls": 261747,
+          "op_timeouts": 0,
+          "first_timeout_elapsed_ms": 0.0,
+          "rate_lag": 0,
+          "verify": {
+            "gaps": 0,
+            "dups": 0,
+            "corrupt": 0,
+            "len_errors": 0
+          },
+          "measure": {
+            "count": 200000,
+            "bytes": 12800000,
+            "t_start_ns": 1874077750306,
+            "t_end_ns": 1912239947659
+          },
+          "latency_hist": [],
+          "latency_hist_after_wait": [],
+          "ts_negative": 0
+        },
+        "producer": {
+          "engine": "cpp",
+          "role": "producer",
+          "status": "OK",
+          "count": 200000,
+          "bytes": 12800000,
+          "first_seq": 0,
+          "last_seq": 199999,
+          "would_block": 99999,
+          "spins": 0,
+          "spin_limit_final": 0,
+          "flushes": 100000,
+          "futex_waits": 76215,
+          "futex_wakes": 100000,
+          "futex_eagain": 4306,
+          "futex_eintr": 0,
+          "slice_timeouts": 22,
+          "late_ready": 3,
+          "sys_calls": 265733,
+          "op_timeouts": 0,
+          "first_timeout_elapsed_ms": 0.0,
+          "rate_lag": 0,
+          "verify": {
+            "gaps": 0,
+            "dups": 0,
+            "corrupt": 0,
+            "len_errors": 0
+          },
+          "measure": {
+            "count": 200000,
+            "bytes": 12800000,
+            "t_start_ns": 1874077747491,
+            "t_end_ns": 1907939977861
+          },
+          "latency_hist": [],
+          "latency_hist_after_wait": [],
+          "ts_negative": 0
+        }
+      }
+    },
+    "samples": {
+      "producer": [],
+      "consumer": []
+    },
+    "event_evidence": {
+      "name": null,
+      "signals_sent": 0,
+      "live_elapsed_seconds": 0.00731771599998865
+    },
+    "errors": [],
+    "artifact_errors": [],
+    "process_presence": {
+      "425469": false,
+      "425470": false
+    },
+    "controller_pid": 425468,
+    "group_members_after_controller_exit": [],
+    "worker_reap_elapsed_seconds": 10.702954199000033,
+    "stdout": "/home/user/src/shm_ipc/test-out/phase-6/gate-main/cpp/T035-seed05/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/test-out/phase-6/gate-main/cpp/T035-seed05/stderr.bin"
+  }
+}

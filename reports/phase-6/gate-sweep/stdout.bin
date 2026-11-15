@@ -1,0 +1,3 @@
+RUN engine=cpp case=T036
+PASS engine=cpp case=T036 duration=19.108
+RESULT status=PASS passed=1 failed=0 skipped=0 report=/home/user/src/shm_ipc/test-out/phase-6/gate-sweep/report.json

@@ -1,0 +1,95 @@
+{
+  "subphase": "6a",
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/build_all.py",
+        "--engine",
+        "cpp",
+        "--preset",
+        "release,asan,tsan"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/build-log/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/release",
+        "--verbose"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/ctest-release/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/asan",
+        "--verbose"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/ctest-asan/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/tsan",
+        "--verbose",
+        "-R",
+        "^U14$"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/ctest-tsan/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/asan/ipc-cpp",
+        "selftest",
+        "corrupt",
+        "--seed",
+        "1",
+        "--iters",
+        "200000"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/corrupt-asan/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "probe",
+        "--json"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/probe/result.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/ipc_pattern.py",
+        "--selftest"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6a/reference-vectors/result.json"
+    }
+  ],
+  "native_tests": {
+    "release": 13,
+    "asan": 13,
+    "tsan": 1
+  },
+  "corrupt_iterations": 200000,
+  "scope": "Core, RAII, raw/fd regions, copy and staging; notifications are intentionally no-op before 6b.",
+  "source_archive": "cpp-source.tar.gz",
+  "source_files": 16,
+  "known_limitations": [
+    "Original U14 endpoints used separate fd mappings. Its TSan execution passed, but aliasing limited payload race visibility. Phase 6b corrects both endpoints to the same raw mapping and reruns all three modes."
+  ]
+}

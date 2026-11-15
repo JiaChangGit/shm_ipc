@@ -1,0 +1,34 @@
+test_soak_does_not_sample_at_or_after_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline) ... SAMPLE soak elapsed=300.0s
+
+  test_soak_does_not_sample_at_or_after_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline) (elapsed=300.0) ... FAIL
+SAMPLE soak elapsed=300.0s
+  test_soak_does_not_sample_at_or_after_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline) (elapsed=300.006) ... FAIL
+
+======================================================================
+FAIL: test_soak_does_not_sample_at_or_after_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline) (elapsed=300.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/src/shm_ipc/tests/test_ipc_support.py", line 209, in test_soak_does_not_sample_at_or_after_the_workload_deadline
+    sampling.assert_not_called()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 947, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected '_worker_sample' to not have been called. Called 2 times.
+Calls: [call(999999992, 300.0), call(999999993, 300.0)].
+
+======================================================================
+FAIL: test_soak_does_not_sample_at_or_after_the_workload_deadline (test_ipc_support.SoakSamplingTests.test_soak_does_not_sample_at_or_after_the_workload_deadline) (elapsed=300.006)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/src/shm_ipc/tests/test_ipc_support.py", line 209, in test_soak_does_not_sample_at_or_after_the_workload_deadline
+    sampling.assert_not_called()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 947, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected '_worker_sample' to not have been called. Called 2 times.
+Calls: [call(999999992, 300.006), call(999999993, 300.006)].
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=2)

@@ -1,0 +1,92 @@
+{
+  "subphase": "6b",
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/build_all.py",
+        "--engine",
+        "cpp",
+        "--preset",
+        "release,asan,tsan"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/build-log/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/release",
+        "--verbose"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/ctest-release/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/asan",
+        "--verbose"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/ctest-asan/result.json"
+    },
+    {
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/cpp/tsan",
+        "--verbose",
+        "-R",
+        "^U14$"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/ctest-tsan/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/asan/ipc-cpp",
+        "selftest",
+        "corrupt",
+        "--seed",
+        "1",
+        "--iters",
+        "200000"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/corrupt-asan/result.json"
+    },
+    {
+      "argv": [
+        "build/cpp/release/ipc-cpp",
+        "probe",
+        "--json"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/probe/result.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/ipc_pattern.py",
+        "--selftest"
+      ],
+      "exit": 0,
+      "evidence": "reports/phase-6/6b/reference-vectors/result.json"
+    }
+  ],
+  "native_tests": {
+    "release": 19,
+    "asan": 19,
+    "tsan": 1
+  },
+  "corrupt_iterations": 200000,
+  "scope": "Waits, notifications, scoped waiter cleanup, spin, chaos and corrected single-mapping two-thread sanitizer cases.",
+  "source_archive": "cpp-source.tar.gz",
+  "source_files": 17
+}

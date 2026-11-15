@@ -1,0 +1,30 @@
+{
+  "status": "ENVIRONMENT_INTERRUPTED",
+  "gate_linux_exit_codes": {
+    "gate-main": null,
+    "gate-large-soak": null
+  },
+  "windows_wsl_launcher_exit_codes": {
+    "gate-main": 1,
+    "gate-large-soak": 1
+  },
+  "capture_complete": false,
+  "empty_capture_metadata": "Original empty result.json bytes preserved in tar; renamed result.incomplete.bin in extracted history to distinguish incomplete JSON from an executed command result.",
+  "completed_case_failure": {
+    "id": "T035-seed05",
+    "status": "FAIL",
+    "errors": [
+      "late_ready is not zero"
+    ]
+  },
+  "observed_environment": "Kernel allocation failures, exhausted RAM and swap, OOM kill of Python PID16009 and unclean distro restart; origin of the killed Python process is unknown.",
+  "attribution_limit": "Environment pressure is a competing explanation; no per-event futex/publication timeline identifies each late_ready increment.",
+  "action": "No core or acceptance change. Preserve all failures, verify current process absence and available memory, then use one controlled seed05 run and fresh full sequential Gates.",
+  "user_reported_context": {
+    "classification": "USER_REPORTED",
+    "original_reply": "有，已結束",
+    "reported_context": "The user confirmed that another high-memory Python task existed and has now ended.",
+    "identity_limit": "No recorded PID or command line matches the reported task to the OOM victim PID16009.",
+    "causal_limit": "This report adds host-load context; it does not identify the cause of each of the eight late_ready increments."
+  }
+}
