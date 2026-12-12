@@ -25,8 +25,9 @@ ENVIRONMENT = {"commit": "a"*40, "modified_sources": [], "affinity": AFFINITY,
 HOST = {"load_before": [0.1, 0.1, 0.1], "load_after": [0.5, 0.2, 0.1], "other_cpu_seconds": 0.25}
 
 
-def record(workload, engine, per_second=1_000_000):
+def record(planned, per_second=1_000_000):
     """一筆完整而且有效的 execute_case 紀錄；各測試再改壞其中一處。"""
+    workload, engine = planned["workload"], planned["engine"]
     payload = 4096 if workload == "B3" else 64
     measured, total = per_second*5, per_second*6
     def worker(role):
@@ -43,7 +44,7 @@ def record(workload, engine, per_second=1_000_000):
         workers["consumer"]["latency_hist"] = [[63, measured-measured//100], [100, measured//100]]
     process = {"exit_kind": "exit", "exit_code": 0, "signal": 0, "utime_us": 3_000_000, "stime_us": 3_000_000}
     binary = f"/elsewhere/build/{engine}/release/ipc-{engine}"
-    return {"command": [binary, "run", *bench.arguments(workload, AFFINITY), "--out-dir", "/elsewhere/out"],
+    return {"command": [binary, "run", *bench.arguments(workload, AFFINITY), "--out-dir", f"/elsewhere/{planned['directory']}"],
             "exit": 0, "timed_out": False, "errors": [], "process_presence": {"10": False, "11": False},
             "live": {"controller_pid": 9, "producer_pid": 10, "consumer_pid": 11},
             "controller": {"engine": engine, "fds_at_start": 4, "fds_at_end": 4, "sessions": [{
@@ -59,7 +60,7 @@ def write_results(directory, change=None, speeds=None):
     runs = []
     for planned in bench.plan():
         speed = (speeds or {}).get((planned["workload"], planned["engine"], planned["round"]), 1_000_000)
-        data = record(planned["workload"], planned["engine"], speed)
+        data = record(planned, speed)
         if change is not None:
             data = change(planned, data)
         runs.append({**planned, "host": HOST})
@@ -129,7 +130,7 @@ class RunnerTests(unittest.TestCase):
         def execute(binary, arguments, directory, timeout):
             planned = bench.plan()[len(seen)]
             seen.append(directory.name)
-            data = record(planned["workload"], planned["engine"])
+            data = record(planned)
             directory.mkdir(parents=True)
             (directory/"result.json").write_text(json.dumps(data))
             return data
@@ -147,7 +148,7 @@ class RunnerTests(unittest.TestCase):
         def execute(binary, arguments, directory, timeout):
             planned = bench.plan()[len(calls)]
             calls.append(directory.name)
-            data = record(planned["workload"], planned["engine"])
+            data = record(planned)
             if planned["index"] == 5:
                 data["exit"] = 2
             directory.mkdir(parents=True)
@@ -240,6 +241,20 @@ class AnalysisTests(unittest.TestCase):
                 self.assertEqual((result["status"], sample["status"], result["valid"]), ("FAIL", "INVALID", 23))
                 self.assertTrue(sample["errors"])
 
+    def test_a_copied_sample_does_not_count_twice(self):
+        plan = bench.plan()
+        twin = next(run for run in plan if (run["workload"], run["engine"], run["round"]) == ("B1", "c", 1))
+        chosen = self.only("B1", "c", 2)
+        result = self.analyze(lambda planned, data: record(twin) if chosen(planned) else data)
+        sample = next(s for s in result["samples"] if chosen(s))
+        self.assertEqual((result["status"], sample["status"]), ("FAIL", "INVALID"))
+        self.assertIn("another run", "; ".join(sample["errors"]))
+
+    def test_percentile_ranks_do_not_drift(self):
+        thousand = [[8, 998], [9, 1], [10, 1]]
+        self.assertEqual(analysis.percentile(thousand, 99.9), 10)  # 第 999 筆在 bucket 9，上界是 10
+        self.assertEqual(analysis.percentile(thousand, 99), 9)
+
     def test_an_untraceable_or_unfinished_batch_fails_even_with_good_samples(self):
         def dirty(manifest): manifest["environment"]["modified_sources"] = ["c/src/queue.c"]
         def unknown(manifest): manifest["environment"]["commit"] = None
@@ -288,7 +303,13 @@ class ReportTests(unittest.TestCase):
     def test_the_report_states_how_the_rate_was_kept(self):
         _, files = self.render()
         report = files["report.md"].decode()
-        self.assertIn("50.0%", report)  # 測試資料中，一半的訊息送出時已落後時程
+        self.assertIn("C 有 50.0%、C++ 有 50.0%", report)  # 測試資料中，一半的訊息送出時已落後時程
+        self.assertIn("含熱身", report)
+        chosen = lambda planned: (planned["workload"], planned["engine"]) == ("B8", "cpp")
+        _, files = self.render(lambda planned, data: None if chosen(planned) else data)
+        report_with_one = files["report.md"].decode()
+        self.assertIn("C 有 50.0%", report_with_one)
+        self.assertNotIn("C++ 有", report_with_one)
         for phrase in ("WSL2", "不比較語言", "可能出現負值", "CPU 頻率"):
             self.assertIn(phrase, report)
 

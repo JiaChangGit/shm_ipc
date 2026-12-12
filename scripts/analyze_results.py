@@ -45,6 +45,8 @@ def sample_errors(planned, record, affinity):
         errors.append("a different program was measured")
     if command[1:-2] != ["run", *bench.arguments(workload, affinity)] or command[-2] != "--out-dir":
         errors.append("the arguments differ from the plan")
+    if Path(command[-1]).name != planned["directory"]:
+        errors.append(f"the result belongs to another run: {Path(command[-1]).name}")
     workers = record["workers"]["0"]
     if {record["controller"]["engine"], *(workers[role]["engine"] for role in ("producer", "consumer"))} != {engine}:
         errors.append("the statistics name another engine")
@@ -152,7 +154,8 @@ def render(result):
     throughput = [pair for pair in pairs if pair[0] != "B8"]
     latency = [pair for pair in pairs if pair[0] == "B8"]
     label = lambda pair: f"{pair[0]} {NAMES[pair[1]]}"
-    late = [groups[pair]["late_share"]["median"] for pair in latency if groups[pair]["status"] == "VALID"]
+    late = [f"{NAMES[pair[1]]} 有 {groups[pair]['late_share']['median']*100:.1f}%"
+            for pair in latency if groups[pair]["status"] == "VALID"]
     lines = [
         "# C／C++ 的效能觀察值", "",
         f"狀態：{result['status']}，有效樣本 {result['valid']}／{len(result['samples'])}。"
@@ -189,8 +192,8 @@ def render(result):
         "延遲從 Producer 寫入 slot 之前，算到 Consumer 看見訊息、複製之前。", ""]
     if late:
         lines += [
-            f"**每秒 100,000 筆只是平均值。** 兩個 engine 的中位數分別有 {'、'.join(f'{value*100:.1f}%' for value in late)} "
-            "的訊息，在送出時已經落後時程。Producer 睡過頭之後不再睡，直接把欠的訊息連續送出，所以訊息是一小批一小批到的，"
+            f"**每秒 100,000 筆只是平均值。** 取三次的中位數，{'、'.join(late)} "
+            "的訊息在送出時已經落後時程。Producer 睡過頭之後不再睡，直接把欠的訊息連續送出，所以訊息是一小批一小批到的，"
             "延遲包含在批次裡排隊的時間。這不是「每 10 微秒一筆」的延遲。", ""]
     lines += [
         "## 解讀用的計數", "",
@@ -199,6 +202,7 @@ def render(result):
              cell(groups[pair], "producer_waits_per_million", "{:,.1f}"),
              cell(groups[pair], "consumer_waits_per_million", "{:,.1f}"),
              cell(groups[pair], "cpu_seconds_per_million", "{:.3f}")] for pair in pairs]), "",
+        "這張表的次數與 CPU 秒數都取自整個 session，含熱身；吞吐量與延遲只算量測的 5 秒。"
         "always 模式每發布一次就呼叫一次 futex wake，不管對方有沒有在睡。B1 與 B4 只差在通知方式。", "",
         "## 全部樣本", "",
         *table(["#", "輪", "workload", "engine", "狀態", "百萬筆／秒", "P50 µs", "P99 µs", "其他程式的 CPU 秒數", "開始前負載"], [
