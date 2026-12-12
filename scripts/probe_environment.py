@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MIN_MEMORY_BYTES = 2 * 1024 ** 3
 NATIVE_FILESYSTEMS = {"ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "overlay", "tmpfs"}
 INSTALL_COMMAND = ("sudo apt-get update && sudo apt-get install -y build-essential cmake "
-                   "ninja-build clang rustc cargo python3 python3-matplotlib gdb strace")
+                   "ninja-build python3")
 LIBFUZZER_DOC = "https://llvm.org/docs/LibFuzzer.html#fuzzer-usage"
 
 
@@ -164,22 +164,19 @@ def collect(repo_root: Path = REPO_ROOT) -> dict[str, object]:
         "gcc": tool_info("gcc", True, (12, 0, 0)),
         "g++": tool_info("g++", True, (12, 0, 0)),
         "cmake": tool_info("cmake", True, (3, 22, 0)),
-        "rustc": tool_info("rustc", True, (1, 75, 0), stable=True),
-        "cargo": tool_info("cargo", True),
+        "ninja": tool_info("ninja", True),
     }
     python_ok = sys.version_info >= (3, 10)
     tools["python3"] = {"required": True, "status": "PASS" if python_ok else "FAIL",
                         "path": sys.executable, "version": platform.python_version(),
                         "minimum_version": [3, 10, 0], "resolution": "running interpreter"}
-    optional = {name: tool_info(name, False) for name in ("clang", "ninja", "gdb", "strace")}
+    optional = {name: tool_info(name, False) for name in ("clang", "gdb", "strace", "cargo")}
+    optional["rustc"] = tool_info("rustc", False, (1, 75, 0), stable=True)
     optional["libfuzzer"] = libfuzzer_info(optional["clang"])
     matplotlib_available = importlib.util.find_spec("matplotlib") is not None
     optional["matplotlib"] = {"required": False,
                               "status": "PASS" if matplotlib_available else "SKIPPED",
                               "reason": "module found" if matplotlib_available else "module not found"}
-    genmc = shutil.which("GenMC") or shutil.which("genmc")
-    optional["genmc"] = {"required": False, "status": "NOT_CHECKED" if genmc else "SKIPPED",
-                         "path": genmc, "reason": "Phase 12 compatibility is not checked in Phase 0"}
     failed = [entry["id"] for entry in checks if entry["status"] == "FAIL"]
     failed.extend(name for name, entry in tools.items() if entry["status"] == "FAIL")
     warnings = []
@@ -187,7 +184,7 @@ def collect(repo_root: Path = REPO_ROOT) -> dict[str, object]:
         warnings.append("At least 4 usable CPUs are recommended; hiccup needs a third CPU.")
     return {"schema_version": 1, "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "status": "BLOCKED" if failed else "PASS", "failed_requirements": failed,
-            "scope": "Phase 0 environment preflight; not engine capability verification",
+            "scope": "C/C++ mainline environment preflight; optional Rust availability is not engine verification",
             "host": {"kernel_release": platform.release(), "kernel_version": platform.version(),
                      "wsl_detected": "microsoft" in platform.release().lower(),
                      "os_release": read_text("/etc/os-release"), "logical_cpus": os.cpu_count()},
@@ -197,20 +194,20 @@ def collect(repo_root: Path = REPO_ROOT) -> dict[str, object]:
             "not_run": ["per-engine memfd/seals and cross-process mapping probes",
                         "per-engine lock-free atomic and shared futex probes",
                         "affinity and futex_waitv capability probes", "IPC tests and benchmarks",
-                        "loom and GenMC model checks"],
+                        "optional Rust implementation and model checks"],
             "installation_commands": [INSTALL_COMMAND] if failed else [],
             "installation_note": "Commands are suggestions only; this script never installs packages or runs sudo."}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Check Phase 0 prerequisites without installing packages or running IPC tests.")
+        description="Check C/C++ prerequisites without installing packages or running IPC tests.")
     parser.add_argument("--output", type=Path, default=REPO_ROOT / "reports" / "environment.json")
     args = parser.parse_args(argv)
     report = collect()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{report['status']} Phase 0 environment preflight")
+    print(f"{report['status']} C/C++ environment preflight")
     for entry in report["checks"]:
         print(f"{entry['status']} required {entry['id']}: {entry['actual']}")
     for name, entry in report["tools"].items():

@@ -11,6 +11,42 @@ import probe_environment
 
 
 class EnvironmentParsingTests(unittest.TestCase):
+    def collect_without(self, missing):
+        def tool(name, required, minimum=None, stable=False):
+            status = ("FAIL" if required else "SKIPPED") if name in missing else "PASS"
+            return {"required": required, "status": status, "path": None if name in missing else name}
+
+        with patch.object(probe_environment, "tool_info", side_effect=tool), \
+                patch.object(probe_environment, "libfuzzer_info", return_value={
+                    "required": False, "status": "SKIPPED"}), \
+                patch.object(probe_environment.platform, "system", return_value="Linux"), \
+                patch.object(probe_environment.platform, "machine", return_value="x86_64"), \
+                patch.object(probe_environment.os, "sysconf", return_value=4096, create=True), \
+                patch.object(probe_environment.os, "sched_getaffinity", return_value={0, 1}, create=True), \
+                patch.object(probe_environment.sys, "byteorder", "little"), \
+                patch.object(probe_environment, "native_repo_path", return_value=True), \
+                patch.object(probe_environment, "read_text", return_value="MemAvailable: 4194304 kB\n"):
+            return probe_environment.collect()
+
+    def test_missing_optional_languages_and_debuggers_do_not_block_c_cpp(self):
+        report = self.collect_without({"rustc", "cargo", "clang", "gdb", "strace"})
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["failed_requirements"], [])
+        for name in ("rustc", "cargo"):
+            self.assertNotIn(name, report["tools"])
+            self.assertFalse(report["optional_tools"][name]["required"])
+            self.assertEqual(report["optional_tools"][name]["status"], "SKIPPED")
+
+    def test_missing_ninja_blocks_the_presets_without_requiring_rust(self):
+        report = self.collect_without({"ninja", "rustc", "cargo"})
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertEqual(report["failed_requirements"], ["ninja"])
+        self.assertTrue(report["tools"]["ninja"]["required"])
+        installation = report["installation_commands"][0]
+        self.assertIn("ninja-build", installation)
+        for optional in ("rustc", "cargo", "clang", "matplotlib", "gdb", "strace"):
+            self.assertNotIn(optional, installation)
+
     def test_memory_is_available_not_total(self):
         self.assertEqual(probe_environment.mem_available_bytes(
             "MemTotal: 99999999 kB\nMemAvailable: 2097152 kB\n"), 2 * 1024 ** 3)
