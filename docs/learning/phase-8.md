@@ -63,7 +63,15 @@ always 的規則很簡單：發布之後一律呼叫 futex wake。這是一次�
 | cond | 10.53 | 0.0016 |
 | poll | 16.49 | 0 |
 
-拿掉沒有用的喚醒，速度就回來大半。cond 和 poll 仍有差距，合理的解釋是 cond 每次發布後要用 `seq_cst` 確認對方的旗標（Phase 1、Phase 3 的 store buffer 問題），這個順序保證在 x86 上需要等 store buffer 清空。這一句是推論，沒有另外量。
+拿掉沒有用的喚醒，速度就回來大半。cond 和 poll 仍有差距。看編譯出來的指令，可以找到一個不同：
+
+```bash
+objdump -d --no-show-raw-insn build/c/release/ipc-c --disassemble=ipc_send_flush | grep -E 'xchg|mov +%rax,\(%rdx\)'
+```
+
+同一個函式有兩種發布 tail 的寫法。always 與 poll 用 release store，編譯成普通的 `mov`；cond 用 `seq_cst` store，編譯成 `xchg`。對記憶體的 `xchg` 自帶 lock，要等這個核心的 store buffer 清空才算完成。cond 需要它，因為「先發布、再看對方有沒有在睡」的順序不能對調（Phase 1 的反例）。接著讀旗標雖然也寫成 `seq_cst`，在 x86 上只是普通的 `mov`，**貴的是寫，不是讀**。
+
+指令不同是看得到的事實；剩下的差距有多少來自這一條指令，沒有另外量，是推論。
 
 那為什麼不永遠用 poll？poll 在沒有訊息時會一直空轉，把一整個核心用滿。always 最笨但最容易證明正確，cond 最難寫對，卻能兼顧兩邊。這就是專案先用模型檢查驗證 cond，再動手寫的原因。
 
