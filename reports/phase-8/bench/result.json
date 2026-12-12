@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/bench_all.py",
+    "--profile",
+    "showcase",
+    "--output-dir",
+    "bench/results/showcase"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 169.094,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN 01/24 round=1 workload=B1 engine=c\nRUN 02/24 round=1 workload=B1 engine=cpp\nRUN 03/24 round=1 workload=B3 engine=c\nRUN 04/24 round=1 workload=B3 engine=cpp\nRUN 05/24 round=1 workload=B4 engine=c\nRUN 06/24 round=1 workload=B4 engine=cpp\nRUN 07/24 round=1 workload=B8 engine=c\nRUN 08/24 round=1 workload=B8 engine=cpp\nRUN 09/24 round=2 workload=B1 engine=cpp\nRUN 10/24 round=2 workload=B1 engine=c\nRUN 11/24 round=2 workload=B3 engine=cpp\nRUN 12/24 round=2 workload=B3 engine=c\nRUN 13/24 round=2 workload=B4 engine=cpp\nRUN 14/24 round=2 workload=B4 engine=c\nRUN 15/24 round=2 workload=B8 engine=cpp\nRUN 16/24 round=2 workload=B8 engine=c\nRUN 17/24 round=3 workload=B1 engine=c\nRUN 18/24 round=3 workload=B1 engine=cpp\nRUN 19/24 round=3 workload=B3 engine=c\nRUN 20/24 round=3 workload=B3 engine=cpp\nRUN 21/24 round=3 workload=B4 engine=c\nRUN 22/24 round=3 workload=B4 engine=cpp\nRUN 23/24 round=3 workload=B8 engine=c\nRUN 24/24 round=3 workload=B8 engine=cpp\nRESULT status=PASS valid=24 invalid=0 results=/home/user/src/shm_ipc/bench/results/showcase\n",
+  "stdout_bytes": 1052,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-8/bench",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-8/bench/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-8/bench/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-8/bench/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

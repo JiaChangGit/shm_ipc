@@ -1,0 +1,258 @@
+{
+  "phase": 8,
+  "status": "PASS",
+  "recorded_at": "2026-12-12T16:57:58.752424+00:00",
+  "git_commit": "f4d63f07d2644b2b0e2ce591fe70869f90996b5a",
+  "version_note": "The 24 samples were measured on this commit. Afterwards analyze_results.py only changed how it finds the newest batch when no input is named; the report was regenerated with it and is byte-identical. No engine or test harness source changed since phase-7.",
+  "commands": [
+    {
+      "cmd": "python3 -B scripts/bench_all.py --profile showcase --output-dir bench/results/showcase",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/bench_all.py",
+        "--profile",
+        "showcase",
+        "--output-dir",
+        "bench/results/showcase"
+      ],
+      "exit": 0,
+      "duration_seconds": 169.094,
+      "capture_complete": true,
+      "evidence": "reports/phase-8/bench/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/analyze_results.py --input bench/results/showcase",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/analyze_results.py",
+        "--input",
+        "bench/results/showcase"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.052,
+      "capture_complete": true,
+      "evidence": "reports/phase-8/analyze/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "duration_seconds": 5.155,
+      "capture_complete": true,
+      "evidence": "reports/phase-8/python-tests/result.json",
+      "summary": "PASS"
+    }
+  ],
+  "tests": {
+    "passed": 152,
+    "failed": 0,
+    "skipped": [],
+    "counting": "Python test methods. The 24 measurements are counted under gate."
+  },
+  "gate": {
+    "planned": 24,
+    "valid": 24,
+    "invalid": 0,
+    "repeated_or_replaced": 0,
+    "environment": {
+      "commit": "f4d63f07d2644b2b0e2ce591fe70869f90996b5a",
+      "modified_sources": [],
+      "kernel": "6.18.58.1-microsoft-standard-WSL2",
+      "wsl": true,
+      "cpu_model": "AMD Ryzen 7 7840H w/ Radeon 780M Graphics",
+      "logical_cpus": 16,
+      "physical_cores": 8,
+      "memory_total_bytes": 9032302592,
+      "affinity": {
+        "producer": 2,
+        "consumer": 4,
+        "harness": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      "engines": {
+        "c": {
+          "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+          "flags": [
+            "-O3 -DNDEBUG -g -std=c11 -Wall -Wextra -Wshadow -Wconversion -Werror"
+          ],
+          "sha256": "870edaff8ec5092a9d3dd0ba259b279e05a9eefe4c3e77972ae5a836ed9e8d1f"
+        },
+        "cpp": {
+          "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+          "flags": [
+            "-O3 -DNDEBUG -g -std=c++20 -Wall -Wextra -Wshadow -Wconversion -Werror"
+          ],
+          "sha256": "4f3575da3a317fb995dbc62f9777b0f54e3a7f98a22e11af54322cc675656ed3"
+        }
+      }
+    },
+    "medians_min_max": {
+      "B1 c": {
+        "messages_per_second": {
+          "median": 1965055.323664,
+          "min": 1942937.343266,
+          "max": 1969918.536691
+        }
+      },
+      "B1 cpp": {
+        "messages_per_second": {
+          "median": 1941037.73408,
+          "min": 1907241.47746,
+          "max": 1943735.495937
+        }
+      },
+      "B3 c": {
+        "messages_per_second": {
+          "median": 1738323.414723,
+          "min": 1726845.119651,
+          "max": 1758921.085854
+        }
+      },
+      "B3 cpp": {
+        "messages_per_second": {
+          "median": 1741103.100953,
+          "min": 1734758.356805,
+          "max": 1744529.551246
+        }
+      },
+      "B4 c": {
+        "messages_per_second": {
+          "median": 16430896.227447,
+          "min": 16237242.938989,
+          "max": 16522611.892382
+        }
+      },
+      "B4 cpp": {
+        "messages_per_second": {
+          "median": 15171337.745433,
+          "min": 15147522.938722,
+          "max": 15201257.549585
+        }
+      },
+      "B8 c": {
+        "messages_per_second": {
+          "median": 99994.423848,
+          "min": 99993.592723,
+          "max": 99999.279948
+        },
+        "p50_ns": {
+          "median": 11264,
+          "min": 11264,
+          "max": 11264
+        },
+        "p95_ns": {
+          "median": 28672,
+          "min": 28672,
+          "max": 28672
+        },
+        "p99_ns": {
+          "median": 49152,
+          "min": 45056,
+          "max": 49152
+        },
+        "p99.9_ns": {
+          "median": 147456,
+          "min": 147456,
+          "max": 163840
+        },
+        "late_share": {
+          "median": 0.892843,
+          "min": 0.892031,
+          "max": 0.895891
+        }
+      },
+      "B8 cpp": {
+        "messages_per_second": {
+          "median": 99995.695775,
+          "min": 99994.842905,
+          "max": 99999.942668
+        },
+        "p50_ns": {
+          "median": 11264,
+          "min": 11264,
+          "max": 11264
+        },
+        "p95_ns": {
+          "median": 28672,
+          "min": 28672,
+          "max": 28672
+        },
+        "p99_ns": {
+          "median": 45056,
+          "min": 45056,
+          "max": 45056
+        },
+        "p99.9_ns": {
+          "median": 147456,
+          "min": 131072,
+          "max": 147456
+        },
+        "late_share": {
+          "median": 0.894824,
+          "min": 0.890411,
+          "max": 0.894989
+        }
+      }
+    }
+  },
+  "report": {
+    "report.md": {
+      "path": "bench/report/report.md",
+      "sha256": "bae52a2006bc97077df60ad1029657ca4135caa03ef7922accc33d0b187e7305"
+    },
+    "samples.csv": {
+      "path": "bench/report/samples.csv",
+      "sha256": "1809b4f6b15a582d5cd7379ad9a60ba722104eabd057d4b7d8cdfae5e09c544b"
+    },
+    "summary.csv": {
+      "path": "bench/report/summary.csv",
+      "sha256": "3ab047b732a7f14628c5a3c143ddd25e3bbb09e8ddd26a3c6d5d302e89dc50f6"
+    }
+  },
+  "raw_results": {
+    "path": "reports/phase-8/evidence/raw.tar.gz",
+    "sha256": "2ce46e2d3dfa1da617c062410071886b16241f574fc7d40c6ce6496a97dea064",
+    "regenerated": "In a fresh clone all three report files came out byte-identical from this archive."
+  },
+  "checks_of_the_tools": [
+    "A trial batch of 24 valid samples was refused because the tools were not committed yet.",
+    "Copies of real results with two engines swapped, a truncated file and a missing run were each refused.",
+    "Review found that a sample copied from another round was accepted; the planned output directory is checked since f4d63f0."
+  ],
+  "known_limitations": [
+    "One laptop, one WSL2 guest, one compiler. CPU frequency, temperature and work on the Windows host are not visible.",
+    "Three samples per group: descriptive only, no significance and no comparison of languages. In the refused trial batch the B4 ranges of C and C++ overlapped; in this batch they did not.",
+    "B8 keeps 100,000 messages per second only on average; about 89% are sent late and in small bursts, so latency includes queueing.",
+    "Latency percentiles are upper bounds of histogram buckets up to 12.5% wide.",
+    "other_cpu_seconds comes from tick-based accounting and can be negative for B8."
+  ],
+  "deviations": {
+    "new_in_phase_8": [],
+    "document": "docs/deviations.md"
+  }
+}

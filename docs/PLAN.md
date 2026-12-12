@@ -2,7 +2,7 @@
 
 C11／C++20 獨立實作 · x86-64 Linux user space · WSL2 可重跑
 
-修訂：2026-11-19。Phase 0–7 已完成；後續主線見 §15。Rust 為選配，不是主線完成條件（D008）。
+修訂：2026-11-19。Phase 0–8 已完成；後續主線見 §15。Rust 為選配，不是主線完成條件（D008）。
 
 > 本檔是唯一權威規格。先讀 [交接入口](../HANDOFF.md) 與 [進度](../PROGRESS.md)，再讀 §0、§15 當前 Phase 及其「讀」欄列出的章節；不預設讀完整規格或歷史報告。
 
@@ -996,13 +996,13 @@ Benchmark 用來展示可重現的量測方法與 C／C++ 在同一環境的觀�
 
 共同條件：Release、`--profile perf`、`--api copy --batch 1 --spin 0`、warmup 1 秒、量測 5 秒、每組各 3 次。每輪交換 C／C++ 執行次序；同輪使用相同主機與核心設定。記錄 commit、編譯器與 flags、kernel、CPU、affinity、完整參數及 raw 結果。失敗、無效資料與變異都保留說明，不挑樣本或補跑到符合預期。
 
-`scripts/bench_all.py --profile showcase` 執行 24 次量測；raw JSON 放在 gitignore 的 `bench/results/`。`scripts/analyze_results.py` 產生 `bench/report/report.md` 與 CSV，保留所有樣本及中位數、最小值、最大值；B8 另列 latency 百分位。缺失或不完整資料標為 `INVALID`。
+`scripts/bench_all.py --profile showcase` 執行 24 次量測；raw JSON 放在 gitignore 的 `bench/results/`。`scripts/analyze_results.py` 產生 `bench/report/report.md` 與 CSV，保留所有樣本及中位數、最小值、最大值；B8 另列 latency 百分位。缺失或不完整資料標為 `INVALID`。正式那一批的原始結果另存 `reports/phase-8/evidence/raw.tar.gz`，全新 clone 才能重生報告。
 
 Gate 要求兩個 engine、四種 workload 各有 3 筆有效結果、環境可追溯。小樣本只作描述性比較，不做顯著性或效能回歸結論。
 
 ## 15. 分階段計畫
 
-Phase 0–7 已完成。每階段 Gate 通過、報告完成並提交後才進入下一階段。
+Phase 0–8 已完成。每階段 Gate 通過、報告完成並提交後才進入下一階段。
 
 ### Phase 7 — C／C++ 跨語言互通
 

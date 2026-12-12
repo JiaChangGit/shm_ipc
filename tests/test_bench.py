@@ -268,6 +268,18 @@ class AnalysisTests(unittest.TestCase):
                 self.assertTrue(result["problems"])
 
 
+class NewestBatchTests(unittest.TestCase):
+    def test_the_default_input_is_the_batch_measured_last_whatever_its_name(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name, run_id in (("showcase", "20260101T000000Z"), ("20260202T000000Z", "20260202T000000Z"),
+                                 ("a-trial", "20260303T000000Z")):
+                (root/name).mkdir()
+                (root/name/"manifest.json").write_text(json.dumps({"run_id": run_id}))
+            self.assertEqual(analysis.newest_batch(root).name, "a-trial")
+            self.assertIsNone(analysis.newest_batch(root/"empty"))
+
+
 class ReportTests(unittest.TestCase):
     def render(self, change=None):
         with tempfile.TemporaryDirectory() as temporary:

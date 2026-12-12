@@ -30,11 +30,15 @@
 
 互通 suite 會跑 C／C++ 的四種有序配對，兩個 engine 的 Release 都要先建好；它不接受 --engine，也不和其他 suite 合併。單獨重跑一個方向可加 --case 'T040-c-cpp-*'。
 
+    python3 -B scripts/bench_all.py --profile showcase
+    python3 -B scripts/analyze_results.py
+
+前者量測 24 次，約三分鐘，要三個以上的實體核心，期間不要跑其他重工作；後者由最新一批的原始結果產生 bench/report/。只想看自己的數字時，後者加 --output，避免蓋掉正式報告。原始碼和 commit 不同時，整批會判 FAIL。
+
 以上是完整 Gate 指令，不代表目前工作樹剛重跑。狀態看 PROGRESS.md 與 reports/phase-*.json；timeout、完整案例集合和證據規則見 PLAN §0、§13–§15。
 
 ## 尚未實作
 
-- Phase 8 benchmark runner 與分析報告。
 - Phase 9 README／設計說明、面試導讀與 fresh-clone 驗收。
 - --engine all 保留舊 C／C++／Rust 語義；Rust 尚未加入，該選項目前會 BLOCKED。主線 Gate 明列 --engine c 或 --engine cpp。
 

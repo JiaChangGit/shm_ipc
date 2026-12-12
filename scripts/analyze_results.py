@@ -133,6 +133,13 @@ def analyze(directory):
             "problems": problems, "samples": samples, "groups": groups, "manifest": manifest}
 
 
+def newest_batch(root):
+    """依量測開始的時間找最新的一批；資料夾可以自訂名稱，不能靠名稱排序。"""
+    batches = [(json.loads(path.read_text(encoding="utf-8"))["run_id"], path.parent)
+               for path in Path(root).glob("*/manifest.json")]
+    return max(batches)[1] if batches else None
+
+
 def table(header, rows, text_columns=1):
     return ["| "+" | ".join(header)+" |",
             "|"+"|".join("---" if i < text_columns else "---:" for i in range(len(header)))+"|",
@@ -236,10 +243,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     source = args.input
     if source is None:
-        batches = sorted(path.parent for path in (ROOT/"bench/results").glob("*/manifest.json"))
-        if not batches:
+        source = newest_batch(ROOT/"bench/results")
+        if source is None:
             parser.error("No batch in bench/results; run scripts/bench_all.py first")
-        source = batches[-1]
     try:
         result = analyze(source)
     except (OSError, ValueError, KeyError, TypeError) as error:

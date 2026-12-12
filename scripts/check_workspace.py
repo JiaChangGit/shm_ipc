@@ -23,7 +23,9 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 def source_files():
     for path in sorted(ROOT.rglob("*")):
         relative = path.relative_to(ROOT)
-        if any(part in EXCLUDED for part in relative.parts) or not path.is_file():
+        # bench/results 是不進版控的原始量測，和 test-out 相同；bench/report 仍要檢查。
+        if (any(part in EXCLUDED for part in relative.parts) or relative.parts[:2] == ("bench", "results")
+                or not path.is_file()):
             continue
         yield path
 

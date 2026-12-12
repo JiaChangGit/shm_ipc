@@ -13,22 +13,22 @@
 
 ## 已完成
 
-Phase 0–7 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 runtime 已獨立完成，含 lease/copy、batch、poll/always/cond、正常排空、crash abort、syscall sweep、ASan/UBSan、TSan 與長時間案例。Gate 數字與限制以 reports/phase-5.json、reports/phase-6.json 為準；歷史失敗保留在報告中，不得改寫成通過。
+Phase 0–8 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 runtime 已獨立完成，含 lease/copy、batch、poll/always/cond、正常排空、crash abort、syscall sweep、ASan/UBSan、TSan 與長時間案例。Gate 數字與限制以 reports/phase-5.json、reports/phase-6.json 為準；歷史失敗保留在報告中，不得改寫成通過。
 
 Phase 7 的互通 suite 由既有案例展開，另查兩端的 engine 與喚醒方式（D010）。報告出現「waits ended by the slice」時，先查兩邊的 epoch、waiters 位置，不要放寬門檻或重跑到通過。
 
-## 下一步：Phase 8
+## 下一步：Phase 9
 
-目標：固定 workload 的描述性量測，C 與 C++ 各四種 workload、每種 3 次，共 24 次。不改核心演算法或 ABI。
+目標：整理面試展示，並用全新的 clone 驗收。不改核心演算法、ABI 或既有判定。
 
 開始前只讀：
 
-- PLAN §0、§15 Phase 8
-- PLAN §9.5–§9.7、§10、§13 的結果驗收規則、§14
+- PLAN §0、§15 Phase 9、§19
+- README、各階段報告的摘要與限制；設計細節按需讀 docs/learning/
 
-要建立 scripts/bench_all.py 與 scripts/analyze_results.py；bench/results/ 不進版控，bench/report/ 的報告要能由原始結果重生。數字只描述這台機器，不做顯著性或「哪個語言較快」的結論。
+要建立 docs/design-notes.md 與 docs/interview-guide.md，並整理 README 的 quick start。Gate 要在新 clone 依 README 建置、C 與 C++ 各過 smoke、跑完 32 案互通，再由 reports/phase-8/evidence/raw.tar.gz 重生量測報告並逐位元組比對。
 
-Gate 未過不得進 Phase 9。不可新增 Rust、MPMC、MCP server、其他 workload 或核心功能。
+不可重跑量測來換成比較好看的數字；要更新數字，就重做整個 Phase 8 的 Gate。
 
 ## 工作邊界
 
