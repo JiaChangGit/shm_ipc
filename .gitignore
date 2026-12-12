@@ -1,29 +1,90 @@
-# 本機框架狀態、來源路徑與回復紀錄
+# 本機框架狀態與受管理技能副本
 .agf/
 .agents/skills/
 .claude/skills/
 
-# 建置、測試與原始量測
-build/
-rust/target/
-test-out/
-bench/results/
-# Fuzz corpus 以附雜湊清單的壓縮檔保存；解開後的副本留在本機。
+# 建置產物
+/build/
+/cmake-build-*/
+/target/
+/rust/target/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+.ninja_deps
+.ninja_log
+Testing/
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+/core
+/core.[0-9]*
+*.core
+*.dmp
+
+# 測試與量測輸出；reports/ 內的正式證據仍納入版控
+/test-out/
+/bench/results/
 reports/**/initial-corpus/
 reports/**/working-corpus/
+
+# Python 暫存與虛擬環境
 __pycache__/
 *.py[cod]
 .venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+htmlcov/
 
-# 各宿主的個人設定與登入資料
+# 本機設定、憑證與私鑰
 .claude/settings.local.json
 opencode.local.json
 .env
 .env.*
 !.env.example
+!.env.*.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.ppk
+id_rsa
+id_ecdsa
+id_ed25519
+id_ed25519_sk
+id_dsa
+.netrc
+.git-credentials
+.npmrc
+.pypirc
+.aws/credentials
+.config/gh/hosts.yml
 
-# 編輯器暫存
+# 作業系統、編輯器與暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
 *.swp
+*.swo
 *~
+*.tmp
+*.bak
+*.orig
+*.rej
+.#*
