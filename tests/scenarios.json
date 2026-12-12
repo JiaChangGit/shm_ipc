@@ -18,6 +18,25 @@
     "soak_sample_interval_seconds": 10,
     "soak_pss_criterion": "Fail when the latter half is nondecreasing with positive net PSS growth."
   },
+  "interop": {
+    "scenario": "T040",
+    "pairs": [
+      ["c", "c"],
+      ["c", "cpp"],
+      ["cpp", "c"],
+      ["cpp", "cpp"]
+    ],
+    "cases": [
+      "T003",
+      "T003c",
+      "T004",
+      "T004c",
+      "T017-batch8",
+      "T017c-batch8",
+      "T021-before_head_release-1000",
+      "T021c-before_head_release-1000"
+    ]
+  },
   "cases": [
     {
       "id": "T001-p64",

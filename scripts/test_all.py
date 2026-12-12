@@ -21,14 +21,16 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "tests/scenarios.json"
+INTEROP_ENGINES = ("c", "cpp")
 SUITES = {"smoke", "scenario", "crash", "stress", "sweep", "large", "soak", "interop"}
 CHECKS_BY_EXPECTED = {
     "clean": {"producer_waited", "consumer_waited", "no_futex", "epoch_mismatch",
               "no_late_ready", "under_2_seconds", "under_120_seconds", "timeout_preserved",
               "measure_2_seconds", "batched_flushes", "100_sessions", "fds_equal",
-              "signal_storm_delivered", "soak_resources"},
+              "signal_storm_delivered", "soak_resources", "interop_engines",
+              "woken_by_peer"},
     "aborted": {"under_5_seconds", "injected_worker_killed", "three_fresh_sessions",
-                "sigint_delivered"},
+                "sigint_delivered", "interop_engines", "woken_by_peer"},
     "controller_crash": {"controller_sigkill"},
     "parallel_clean": {"parallel_overlap"},
     "sweep": set(),
@@ -81,11 +83,46 @@ def load_catalog(path=CATALOG):
                 or any(not isinstance(values, list) or any(not isinstance(v, str) for v in values)
                        for values in case["parallel_arguments"])):
             raise ValueError(f"Parallel case must contain exactly two commands: {identifier}")
+    validate_interop(document)
     return document
+
+
+def validate_interop(document):
+    """互通矩陣只引用既有案例；寫錯或重複時拒絕，不能讓矩陣默默變小。"""
+    if "interop" not in document:
+        return
+    matrix = document["interop"]
+    pairs = matrix.get("pairs") if isinstance(matrix, dict) else None
+    names = matrix.get("cases") if isinstance(matrix, dict) else None
+    if (not isinstance(pairs, list) or not pairs or any(
+            not isinstance(pair, list) or len(pair) != 2 or any(engine not in INTEROP_ENGINES for engine in pair)
+            for pair in pairs) or len({tuple(pair) for pair in pairs}) != len(pairs)):
+        raise ValueError("Interop pairs must be distinct [producer, consumer] engines")
+    cases = {case["id"]: case for case in document["cases"]}
+    if not isinstance(names, list) or not names or len(set(names)) != len(names):
+        raise ValueError("Interop cases must be distinct scenario IDs")
+    for name in names:
+        if name not in cases or cases[name]["expected"] not in {"clean", "aborted"} or cases[name].get("event"):
+            raise ValueError(f"Interop needs an existing single-run case: {name}")
+
+
+def interop_cases(document):
+    """由既有案例展開，參數、期限與判定逐字沿用；另加兩端的 engine 與喚醒方式兩項檢查（D010）。"""
+    matrix = document.get("interop")
+    if matrix is None:
+        return []
+    bases = {case["id"]: case for case in document["cases"]}
+    return [{**bases[name], "id": f"{matrix['scenario']}-{producer}-{consumer}-{name}",
+             "scenario": matrix["scenario"], "suites": ["interop"], "base_case": name,
+             "checks": [*bases[name].get("checks", []), "interop_engines", "woken_by_peer"],
+             "producer_engine": producer, "consumer_engine": consumer}
+            for producer, consumer in matrix["pairs"] for name in matrix["cases"]]
 
 
 def select_cases(document, suites, patterns=()):
     selected = [case for case in document["cases"] if set(case["suites"]) & set(suites)]
+    if "interop" in suites:
+        selected += interop_cases(document)
     if patterns:
         selected = [case for case in selected if any(
             fnmatch.fnmatchcase(case["id"], pattern) or fnmatch.fnmatchcase(case["scenario"], pattern)
@@ -137,6 +174,52 @@ def large_memory_check(case):
 
 def _worker(record, role, session="0"):
     return record.get("workers", {}).get(str(session), {}).get(role, {})
+
+
+def interop_errors(case, record, preset):
+    """兩端都要是指定的 engine。否則同語言的兩個 worker 也會通過其他所有檢查。
+
+    統計檔的 engine 由各語言的 worker 自己寫；Controller 另記實際啟動的路徑。被 SIGKILL 的
+    worker 來不及寫統計檔，只有這個角色可以只靠路徑判斷。
+    """
+    wanted = {role: case.get(f"{role}_engine") for role in ("producer", "consumer")}
+    if preset is None or any(engine not in INTEROP_ENGINES for engine in wanted.values()):
+        return ["Interop case does not name both engines"]
+    controller = record.get("controller")
+    sessions = controller.get("sessions") if isinstance(controller, dict) else None
+    if not isinstance(sessions, list) or len(sessions) != 1 or not isinstance(sessions[0], dict):
+        return ["Interop run has no single controller session"]
+    errors = []
+    if controller.get("engine") != wanted["producer"]:
+        errors.append(f"controller engine {controller.get('engine')} is not {wanted['producer']}")
+    for role, engine in wanted.items():
+        process = sessions[0].get(role)
+        path = process.get("exe") if isinstance(process, dict) else None
+        if path != str(binary_path(engine, preset)):
+            errors.append(f"{role} ran {path}, expected the {engine} binary")
+        if case["expected"] == "aborted" and role == case.get("crash_role"):
+            continue
+        if _worker(record, role).get("engine") != engine:
+            errors.append(f"{role} statistics name engine {_worker(record, role).get('engine')}, expected {engine}")
+    return errors
+
+
+def wake_errors(case, record):
+    """等待應由對方喚醒，不是靠切片逾時（D010）。
+
+    兩個 engine 對 epoch 或 waiters 的位置看法不同時，通知會送錯地方；50 ms 的切片仍讓
+    傳輸完成，其他判定都看不出來。一次逾時可能只是系統停頓（D009），超過一半才算失敗。
+    """
+    errors = []
+    for role in ("producer", "consumer"):
+        if case["expected"] == "aborted" and role == case.get("crash_role"):
+            continue
+        waits, timeouts = (_worker(record, role).get(key) for key in ("futex_waits", "slice_timeouts"))
+        if type(waits) is not int or type(timeouts) is not int:
+            errors.append(f"{role}: wait counters are missing")
+        elif timeouts > 1 and 2 * timeouts > waits:
+            errors.append(f"{role}: {timeouts} of {waits} waits ended by the slice, not by the peer")
+    return errors
 
 
 def validate_soak(record):
@@ -243,6 +326,10 @@ def check_expectations(case, record):
                 errors.append("SIGINT was not delivered")
         elif check == "soak_resources":
             errors.extend(validate_soak(record))
+        elif check == "interop_engines":
+            errors.extend(interop_errors(case, record, case.get("preset")))
+        elif check == "woken_by_peer":
+            errors.extend(wake_errors(case, record))
     return errors
 
 
@@ -345,8 +432,14 @@ def run_case(case, engine, preset, directory, defaults):
     elif case["expected"] == "parallel_clean":
         record, errors = run_parallel(case, binary_path(engine, preset), directory, defaults)
     else:
+        arguments = [*defaults, *case["arguments"]]
+        if "producer_engine" in case:
+            # 同語言的配對也明確指定兩個路徑，四種配對走相同的啟動方式。
+            case = {**case, "preset": preset}
+            arguments += ["--producer-exe", str(binary_path(case["producer_engine"], preset)),
+                          "--consumer-exe", str(binary_path(case["consumer_engine"], preset))]
         record = support_module().execute_case(binary_path(engine, preset),
-                    [*defaults, *case["arguments"]], directory,
+                    arguments, directory,
                     timeout=case["timeout_seconds"], event=case.get("event"))
         errors = check_expectations(case, record)
     result = {"id": case["id"], "scenario": case["scenario"],
@@ -435,7 +528,8 @@ def load_resume_context(source_dir, hashfile, validator_source, catalog, engine,
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--engine", choices=("c", "cpp", "rust", "all"), default="c")
+    parser.add_argument("--engine", choices=("c", "cpp", "rust", "all"),
+                        help="Default: c. Not used by the interop suite, which runs every C/C++ pair")
     parser.add_argument("--preset", choices=("release", "asan"), default="release")
     parser.add_argument("--suite", default="smoke")
     parser.add_argument("--case", action="append", default=[], help="Match an exact ID or glob; repeatable")
@@ -448,8 +542,10 @@ def main(argv=None):
     suites = [suite for suite in args.suite.split(",") if suite]
     if not suites or any(suite not in SUITES for suite in suites):
         parser.error("Unknown or empty suite")
-    if "interop" in suites:
-        parser.error("The interop suite belongs to Phase 7 and is not available yet")
+    interop = "interop" in suites
+    if interop and (len(suites) != 1 or args.engine is not None or args.resume_from):
+        parser.error("The interop suite runs alone, without --engine or --resume-from")
+    engine_name = "interop" if interop else (args.engine or "c")
     try:
         document = load_catalog()
         cases = select_cases(document, suites, args.case)
@@ -464,7 +560,8 @@ def main(argv=None):
     if sys.platform != "linux":
         print(json.dumps({"status": "BLOCKED", "errors": ["Run the harness in Linux/WSL"]}))
         return 2
-    engines = ["c", "cpp", "rust"] if args.engine == "all" else [args.engine]
+    engines = (list(INTEROP_ENGINES) if interop else
+               ["c", "cpp", "rust"] if engine_name == "all" else [engine_name])
     missing = [str(binary_path(engine, args.preset)) for engine in engines
                if not binary_path(engine, args.preset).is_file() or
                (engine == "rust" and args.preset != "release")]
@@ -473,7 +570,7 @@ def main(argv=None):
                           "missing": missing}))
         return 2
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    output = args.output_dir.resolve() if args.output_dir else ROOT/f"test-out/{args.engine}/{run_id}"
+    output = args.output_dir.resolve() if args.output_dir else ROOT/f"test-out/{engine_name}/{run_id}"
     if output.exists() and any(output.iterdir()):
         parser.error("Output directory must be new or empty; previous evidence is preserved")
     output.mkdir(parents=True, exist_ok=True)
@@ -491,37 +588,42 @@ def main(argv=None):
     results = []
     reused_count = 0
     started = time.monotonic()
-    for engine in engines:
-        for case in cases:
-            print(f"RUN engine={engine} case={case['id']}", flush=True)
-            directory = output/engine/case["id"]
-            try:
-                cached = resume["reusable"].get(case["id"]) if resume else None
-                if cached is not None:
-                    shutil.copytree(cached["source"], directory)
-                    result = dict(cached["result"])
-                    result["reused_from"] = str(cached["source"])
-                    result["original_case_sha256"] = cached["case_sha256"]
-                    (directory/"case.json").write_text(json.dumps(result, indent=2)+"\n")
-                    reused_count += 1
-                else:
-                    result = run_case(case, engine, args.preset, directory, document["defaults"])
-            except (OSError, ValueError, KeyError, TypeError) as error:
-                result = {"id": case["id"], "status": "FAIL", "errors": [str(error)], "out_dir": str(directory)}
-            result["engine"] = engine
-            results.append(result)
-            print(f"{result['status']} engine={engine} case={case['id']} "
-                  f"duration={result.get('duration_seconds', 0):.3f}", flush=True)
-            if result["status"] == "FAIL":
-                print("ERROR: " + "; ".join(result["errors"]), file=sys.stderr, flush=True)
-                print(f"REPRO: {sys.executable} -B scripts/test_all.py --engine {engine} "
-                      f"--preset {args.preset} --suite {','.join(suites)} --case {case['id']}",
-                      file=sys.stderr, flush=True)
+    # 互通案例由 Producer 的 engine 擔任 Controller；其他 suite 是每個 engine 各跑一遍。
+    plan = ([(case["producer_engine"], case) for case in cases] if interop else
+            [(engine, case) for engine in engines for case in cases])
+    for engine, case in plan:
+        print(f"RUN engine={engine} case={case['id']}", flush=True)
+        directory = output/("interop" if interop else engine)/case["id"]
+        try:
+            cached = resume["reusable"].get(case["id"]) if resume else None
+            if cached is not None:
+                shutil.copytree(cached["source"], directory)
+                result = dict(cached["result"])
+                result["reused_from"] = str(cached["source"])
+                result["original_case_sha256"] = cached["case_sha256"]
+                (directory/"case.json").write_text(json.dumps(result, indent=2)+"\n")
+                reused_count += 1
+            else:
+                result = run_case(case, engine, args.preset, directory, document["defaults"])
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            result = {"id": case["id"], "status": "FAIL", "errors": [str(error)], "out_dir": str(directory)}
+        result["engine"] = engine
+        if interop:
+            result.update({key: case[key] for key in ("base_case", "producer_engine", "consumer_engine")})
+        results.append(result)
+        print(f"{result['status']} engine={engine} case={case['id']} "
+              f"duration={result.get('duration_seconds', 0):.3f}", flush=True)
+        if result["status"] == "FAIL":
+            print("ERROR: " + "; ".join(result["errors"]), file=sys.stderr, flush=True)
+            print(f"REPRO: {sys.executable} -B scripts/test_all.py "
+                  f"{'' if interop else f'--engine {engine} '}"
+                  f"--preset {args.preset} --suite {','.join(suites)} --case {case['id']}",
+                  file=sys.stderr, flush=True)
     passed = sum(result["status"] == "PASS" for result in results)
     failed = sum(result["status"] == "FAIL" for result in results)
     skipped = sum(result["status"] == "SKIPPED" for result in results)
     report = {"schema_version": 1, "status": "FAIL" if failed else ("SKIPPED" if not passed and skipped else "PASS"),
-              "engine": args.engine, "preset": args.preset, "suites": suites,
+              "engine": engine_name, "preset": args.preset, "suites": suites,
               "complete_coverage": not args.case, "case_filters": args.case,
               "started_at": run_id, "duration_seconds": round(time.monotonic()-started, 6),
               "counts": {"passed": passed, "failed": failed, "skipped": skipped},

@@ -950,7 +950,7 @@ controller: AFTER_CREATE  AFTER_SPAWN  AFTER_ATTACHED  RUNNING  DRAINING
 | T034 | Soak：`--duration-s 300 --varlen`；harness 每 10 s 在執行截止前取樣 worker 的 fd 數與 PSS，不取已到期的第 300 秒邊界（D007） | 乾淨結束；fd 數不變；PSS 後半段不持續成長 |
 | T035 | Chaos：`--chaos S`，S = 1 … 50；`--capacity 2 --messages 200000 --wait-slice-ms 5000`；S 為奇數時加 `--batch 4` | 乾淨結束；`late_ready == 0` |
 | T036 | Syscall 掃描（§13.4） | 全部符合判定 |
-| T040 | 互通：有序 Producer／Consumer 為 C/C、C/C++、C++/C、C++/C++；Controller 使用 Producer 的 engine。每組跑 T003、T004、T017 batch 8、T021 Consumer crash，各用 always／cond，共 32 案 | 與原 scenario 相同的預期 |
+| T040 | 互通：有序 Producer／Consumer 為 C/C、C/C++、C++/C、C++/C++；Controller 使用 Producer 的 engine。每組跑 T003、T004、T017 batch 8、T021 的 `consumer:BEFORE_HEAD_RELEASE:1000`，各用 always／cond，共 32 案 | 與原 scenario 相同的預期；另查兩端的 engine 與喚醒方式（D010） |
 
 `cond` 變體：T003、T004、T005、T009、T014、T017、T020、T021、T030、T032、T035 另以 `--notify cond` 各跑一次（ID 加後綴 `c`）。
 
@@ -967,7 +967,7 @@ soak     : T034
 interop  : T040
 ```
 
-主線使用 `scripts/test_all.py --engine c|cpp --suite <name> [--preset release|asan]`。`rust` 與 `all` 保留舊版三 engine 選擇語義，不屬於目前 Gate；Rust 未實作時，`all` 會因缺 engine 回報 `BLOCKED`。每個 scenario 有獨立 `out-dir`（`test-out/<engine>/<id>/`），失敗時保留並印出重跑指令。Harness 對每個 scenario 設外層 timeout，逾時視為 FAIL 並 kill 整個 process group。
+主線使用 `scripts/test_all.py --engine c|cpp --suite <name> [--preset release|asan]`。`interop` 自己決定兩端的 engine，要單獨執行：`scripts/test_all.py --suite interop [--preset release|asan]`。`rust` 與 `all` 保留舊版三 engine 選擇語義，不屬於目前 Gate；Rust 未實作時，`all` 會因缺 engine 回報 `BLOCKED`。每個 scenario 有獨立 `out-dir`（`test-out/<engine>/<id>/`），失敗時保留並印出重跑指令。Harness 對每個 scenario 設外層 timeout，逾時視為 FAIL 並 kill 整個 process group。
 
 整批執行若被外部工具中斷，可依 [D005](deviations.md#d005整批工具中斷後的測試續跑)
 
@@ -1010,9 +1010,9 @@ Phase 0–6 已完成。每階段 Gate 通過、報告完成並提交後才進�
 
 **建立**：在 `scripts/test_all.py` 實作 interop suite。Controller 使用 Producer 所屬 engine；每案使用全新輸出目錄並沿用原 scenario 驗收。
 
-**矩陣**：C/C、C/C++、C++/C、C++/C++ 四種有序 Producer／Consumer 配對；各跑 T003、T004、T017（`--batch 8`）、T021（Consumer crash），並分別使用 `always`、`cond`，共 32 案。
+**矩陣**：C/C、C/C++、C++/C、C++/C++ 四種有序 Producer／Consumer 配對；各跑 T003、T004、T017（`--batch 8`）、T021（`consumer:BEFORE_HEAD_RELEASE:1000`），並分別使用 `always`、`cond`，共 32 案。
 
-**Gate**：32 案完整 PASS；檢查 exit、統計、payload verify、abort 結果與程序回收，不放寬原 scenario 判定。
+**Gate**：32 案完整 PASS；檢查 exit、統計、payload verify、abort 結果與程序回收，不放寬原 scenario 判定；另查兩端的 engine 與喚醒方式（D010）。
 
 ### Phase 8 — 聚焦 Benchmark
 
