@@ -39,7 +39,6 @@
 
 ## 尚未實作
 
-- Phase 9 README／設計說明、面試導讀與 fresh-clone 驗收。
 - --engine all 保留舊 C／C++／Rust 語義；Rust 尚未加入，該選項目前會 BLOCKED。主線 Gate 明列 --engine c 或 --engine cpp。
 
 ## 共享框架

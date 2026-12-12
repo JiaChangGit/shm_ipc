@@ -2,9 +2,10 @@
 
 ## 專案主線
 
-- [開發交接](HANDOFF.md)：Phase 9 接手內容。
+- [設計說明](docs/design-notes.md)：全貌、取捨與界線。
+- [開發交接](HANDOFF.md)：目前狀態。
 - [PLAN](docs/PLAN.md)：唯一有效規格。原始 v3 Markdown 與舊 HTML 只作歷史來源。
-- [PROGRESS](PROGRESS.md)：Phase 0–8 實際狀態及報告。
+- [PROGRESS](PROGRESS.md)：Phase 0–9 實際狀態及報告。
 - [Phase 1 模型](model/README.md)：SC／TSO 簡化模型與反例界線。
 - [C 核心介面](c/include/ipc.h)、[Phase 2 帶讀](docs/learning/phase-2.md)：ABI、資源所有權、lease 與 copy API。
 - [Phase 3 帶讀](docs/learning/phase-3.md)：等待、通知、deadline 與測試證據界線。

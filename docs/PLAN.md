@@ -2,7 +2,7 @@
 
 C11／C++20 獨立實作 · x86-64 Linux user space · WSL2 可重跑
 
-修訂：2026-11-19。Phase 0–8 已完成；後續主線見 §15。Rust 為選配，不是主線完成條件（D008）。
+修訂：2026-11-19。Phase 0–9 已完成；後續主線見 §15。Rust 為選配，不是主線完成條件（D008）。
 
 > 本檔是唯一權威規格。先讀 [交接入口](../HANDOFF.md) 與 [進度](../PROGRESS.md)，再讀 §0、§15 當前 Phase 及其「讀」欄列出的章節；不預設讀完整規格或歷史報告。
 
@@ -1002,7 +1002,7 @@ Gate 要求兩個 engine、四種 workload 各有 3 筆有效結果、環境可�
 
 ## 15. 分階段計畫
 
-Phase 0–8 已完成。每階段 Gate 通過、報告完成並提交後才進入下一階段。
+Phase 0–9 已完成。每階段 Gate 通過、報告完成並提交後才進入下一階段。
 
 ### Phase 7 — C／C++ 跨語言互通
 
@@ -1026,7 +1026,7 @@ Phase 0–8 已完成。每階段 Gate 通過、報告完成並提交後才進�
 
 **讀**：§19、README、各階段報告摘要及限制；設計細節按需讀 learning guide。
 
-**建立**：整理 README quick start 與能力展示；`docs/design-notes.md` 說明 ABI、等待協定、資源所有權、故障處理與保證邊界；`docs/interview-guide.md` 列出可重跑展示及常見追問。
+**建立**：整理 README quick start 與能力展示；`docs/design-notes.md` 說明 ABI、等待協定、資源所有權、故障處理與保證邊界。個人的面試準備筆記不屬於 repo（D011）。
 
 **Gate**：新 clone 依 README 建置 C、C++ Release 並各自通過 smoke；跑完 32 案互通；benchmark 報告能由 raw records 重生；文件連結、命令與負面保證一致。
 
@@ -1092,7 +1092,6 @@ shm_ipc/
 │   ├── PLAN.md
 │   ├── deviations.md
 │   ├── design-notes.md       # Phase 9
-│   ├── interview-guide.md    # Phase 9
 │   ├── framework/
 │   └── learning/
 ├── model/
