@@ -1,9 +1,10 @@
-# Shared-Memory IPC Engine — Claude Code 實作方案（最終版 v3）
+# Shared-Memory IPC Engine：權威規格與開發計畫
 
-C11 / C++20 / Rust 三套獨立實作 · Linux user space · WSL2 Ubuntu 26.04 · RAM 12 GiB
-修訂：2026-11-11（取代 v2 與 2026-11-10 版 HTML 規格）
+C11／C++20 獨立實作 · x86-64 Linux user space · WSL2 可重跑
 
-> 本檔是唯一權威規格。放進 repo 的 `docs/PLAN.md`。Claude Code 每個 Phase 只需讀 §0、§15 的該 Phase，以及它「讀」欄列出的章節。
+修訂：2026-11-19。Phase 0–6 已完成；後續主線見 §15。Rust 為選配，不是主線完成條件（D008）。
+
+> 本檔是唯一權威規格。先讀 [交接入口](../HANDOFF.md) 與 [進度](../PROGRESS.md)，再讀 §0、§15 當前 Phase 及其「讀」欄列出的章節；不預設讀完整規格或歷史報告。
 
 ---
 
@@ -25,16 +26,16 @@ Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → 
 ### 0.3 硬性規則
 
 - R1 **不擴張範圍**：§1.2 的 Non-Goals 一律不做。
-- R2 **三語言核心互不依賴**：不得跨語言 FFI、不得 link 另一語言的 library。共用的只有本檔、test vectors、Python 腳本。（§8.8 的互通測試是「不同語言的 process 共用一塊記憶體」，不是共用程式碼。）
+- R2 **C／C++ 核心互不依賴**：不得跨語言 FFI、不得 link 另一語言的 library。共用的只有本檔、test vectors、Python 腳本。（§8.8 的互通測試是不同語言的 process 共用一塊記憶體。）
 - R3 **Baseline 不可被實驗改壞**：實驗功能一律由執行期參數或獨立目錄隔離（§12.1）。每加一個功能，先跑該功能的測試，再跑完整 regression。
 - R4 **不虛構結果**：沒執行過的測試不得寫 PASS。環境不足寫 `SKIPPED` 加原因；`SKIPPED` 不等於 `PASS`。
 - R5 **規格有錯或做不到時**：停下來，把原因與最小修改方案寫進 `docs/deviations.md`，再照修改方案做。不得默默換演算法。
-- R6 **相依套件**：C / C++ 只用標準函式庫與 Linux API。Rust 執行期只允許 `libc`；`loom` 只能出現在 `cfg(loom)` 之下。Python 只用 stdlib，`matplotlib` 選配。
+- R6 **相依套件**：C／C++ 只用標準函式庫與 Linux API；Python 只用 stdlib，`matplotlib` 選配。Rust 的額外相依在選配啟動時另外審查，不阻擋主線。
 - R7 **語言慣例**：程式輸出、log、錯誤訊息、JSON key 用英文；程式註解與文件用台灣繁體中文。
 - R8 **協定檢查不可用 `assert()`**：Release build 帶 `-DNDEBUG`。所有協定 / 參數檢查用一般 `if` 回傳 Status。
 - R9 **不自行使用 sudo**：缺套件時印出安裝指令，把 Phase 標為 `BLOCKED`。
 - R10 **所有 syscall 都經過 L0 `sys` 模組**（§4.1）。其他模組不得直接呼叫 syscall。這是 §13.4 syscall 掃描的前提。
-- R11 **外部工具的用法以當下官方文件為準**：`loom`、GenMC、libFuzzer、`futex_waitv` 的版本與參數，實作前先查文件確認；與本檔不符時依 R5 記錄。
+- R11 **外部工具的用法以當下官方文件為準**：新增工具或啟動選配前，查官方文件確認版本與參數；與本檔不符時依 R5 記錄。
 
 ### 0.4 Phase 證據格式 `reports/phase-<N>.json`
 
@@ -62,9 +63,9 @@ Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → 
 
 ### 1.1 要做的東西
 
-同一台機器上，一個 Producer process 與一個 Consumer process 透過 sealed memfd 上的有界 SPSC ring 傳遞訊息；以 shared futex 做阻塞等待；由 Controller process 管理啟動、正常排空、crash abort。三種語言各寫一套，跑同一份測試與 benchmark，並可互相搭配。
+同一台機器上，一個 Producer process 與一個 Consumer process 透過 sealed memfd 上的有界 SPSC ring 傳遞訊息；以 shared futex 做阻塞等待；由 Controller process 管理啟動、正常排空、crash abort。C11 與 C++20 各寫一套，跑共同測試、驗證互通，再以固定條件量測。
 
-技術主軸：**跨程序 lock-free 同步、memory ordering 的模型檢查、futex 等待協定、不信任對端的防禦、系統化故障注入、可重現的效能量測方法、三語言工程成本比較**。
+技術主軸：跨程序同步、memory ordering 的有限模型、futex 等待、不信任對端的防禦、故障注入、資源回收，以及可解釋的 C／C++ 設計與量測。目的是學習及 Linux 系統軟體／韌體面試展示。
 
 ### 1.2 Non-Goals（禁止加入）
 
@@ -74,7 +75,9 @@ Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → 
 - Docker、K8s、kernel module、eBPF、硬體 PMU（`perf`）量測、huge pages。
 - SHM 內的動態配置器、ring resize、x86-64 以外的架構。
 - Crash 後原地修復舊 session、exactly-once crash delivery。
-- 用 qemu 模擬 ARM 來「驗證弱記憶體序」（TCG 不會重現弱序行為；改用 §16、§11.3 的模型檢查）。
+- 用 qemu 模擬 ARM 來「驗證弱記憶體序」；主線僅依 §16 的有限模型與已執行的原生檢查說明保證。
+
+Rust／loom 與原先的進階實驗已撤出主線；只有重新確認範圍後才另立提案，見 §17。
 
 ---
 
@@ -89,24 +92,24 @@ Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → 
 | D3 | 通知模式 `notify_mode` 寫在 header，建立後唯讀：`POLL` / `ALWAYS` / `COND`。 | 兩端若各自決定，一端不 wake、另一端在睡就會卡死。 |
 | D4 | 停止用共享狀態 `STOPPING`。Controller→Worker 的控制訊息只有 `START`。 | Queue 不滿時 Producer 不會進入等待，放在等待路徑上的 STOP 檢查永遠不會執行。每次操作本來就讀 `lifecycle_state`。 |
 | D5 | Consumer 判斷 END_OF_STREAM 時**先讀 state、再讀 tail**。 | 反過來會漏掉 Producer 的最後一筆。 |
-| D6 | 共享記憶體用 `memfd_create` + seals，fd 由 exec 繼承：worker 的 **fd 3 = control socket、fd 4 = memfd**。不使用 `shm_open` 與名稱。 | 沒有名稱就沒有「Controller 在 unlink 前 crash 留下殘留物」這類問題，也不需要清理工具；`F_SEAL_SHRINK` 讓對端無法用 truncate 造成 SIGBUS。選繼承而非 `SCM_RIGHTS`：三語言少寫一套 cmsg 程式碼。 |
+| D6 | 共享記憶體用 `memfd_create` + seals，fd 由 exec 繼承：worker 的 **fd 3 = control socket、fd 4 = memfd**。不使用 `shm_open` 與名稱。 | 沒有名稱就沒有「Controller 在 unlink 前 crash 留下殘留物」這類問題，也不需要清理工具；`F_SEAL_SHRINK` 讓對端無法用 truncate 造成 SIGBUS。繼承 fd 可省去 cmsg 協定。 |
 | D7 | 對端視為**不可信**：所有從共享記憶體讀出的值只讀一次到區域變數、檢查範圍後才使用；header 的不變欄位在 attach 時複製到 endpoint 私有狀態，之後不再從共享區讀。 | 防 double-fetch 與越界。保證範圍見 §6.5。 |
 | D8 | Benchmark 量測區間用共享欄位 `bench_phase` 標記。 | 不需要用控制訊息打斷 hot path。 |
-| D9 | Crash 注入由 worker 在注入點 `kill(getpid(), SIGKILL)`；另有以 L0 syscall 計數觸發的 `--crash-at-syscall`。 | 不需要外部握手或 ptrace，三語言一致、可重現。 |
+| D9 | Crash 注入由 worker 在注入點 `kill(getpid(), SIGKILL)`；另有以 L0 syscall 計數觸發的 `--crash-at-syscall`。 | 不需要外部握手或 ptrace，兩套實作採相同規則。 |
 | D10 | Controller 以 control socket 的 EOF 偵測 worker 死亡，再 `wait4`。 | 不需要 SIGCHLD handler。前提：fd 不外洩（§8.2）。 |
 | D11 | Worker 不寫 `lifecycle_state`；協定錯誤時送 `FATAL`，由 Controller abort。 | State 只有一個 writer。 |
 | D12 | 任何 worker 以 signal 或非 0 結束，session 一律 ABORTED，即使它已送出 DONE。 | 判定規則單一，syscall 掃描的預期結果才能一致。 |
-| D13 | 統計用檔案輸出（每個 process 一個 JSON），由 Python 合併。 | C / C++ / Rust 不需要解析 JSON。 |
+| D13 | 統計用檔案輸出（每個 process 一個 JSON），由 Python 合併。 | C／C++ 不需要解析 JSON。 |
 | D14 | 時鐘一律 `CLOCK_MONOTONIC`；延遲拆解用兩個 histogram（全部樣本 / 剛從 futex 醒來的樣本），不用 `rdtscp`。 | 不需要 TSC 校正；仍能分開 fast path 與 wake path。 |
 | D15 | `ftruncate` 後一定 `posix_fallocate`，再加 seals。 | 延遲配置在記憶體不足時會於寫入時 SIGBUS。 |
-| D16 | Lost-wakeup 測試把等待切片設為 5000 ms，並統計 `late_ready`。 | 預設 50 ms 切片會把 lost wakeup 偽裝成延遲尖峰。 |
+| D16 | U15 在沒有 control fd 的核心介面使用 5000 ms 等待切片，並統計 `late_ready`；程序測試仍依 D009 監看控制事件。 | 區分長切片觀察與帶控制監看的 race／chaos 測試，不把 timeout 後就緒直接當成 lost wakeup 證明。 |
 | D17 | C++ 用 `std::atomic_ref<T>` 包 mapping 內的純整數欄位。 | `std::atomic<T>` 不是 implicit-lifetime type；futex word 也維持是單純的 `uint32_t`。 |
 | D18 | 64-bit position 不處理 wraparound。提供 `--initial-position` 測 32-bit 截斷。 | 溢位需數萬年；常見 bug 是 index 被截成 32-bit。 |
-| D19 | 等待協定先寫 Python model checker（Phase 1），通過後才寫任何語言的等待程式碼。`COND` 與 `ALWAYS` 在各語言的等待階段一起實作。 | 協定先被窮舉驗證，不需要事後回頭改三套。 |
-| D20 | Rust 的 queue / wait 邏輯對 `Region` trait 泛型，讓同一份程式碼可在 `loom` 下執行。 | x86 是 TSO，release / acquire 用錯在實機上測不出來；loom 是唯一能在本環境檢查這類錯誤的手段。 |
-| D21 | C / C++ 的核心可在「呼叫端提供的記憶體」上運作（不經 fd）。 | 讓 corrupt 測試、libFuzzer、GenMC 能直接餵記憶體影像。 |
-| D22 | 多 worker 拓樸（fan-in、MPMC）只做 C 版，放 `experimental/`，共用一個獨立的多 worker controller。 | 把 SPSC controller 泛化成 N 個 worker 會動到已凍結的核心。 |
-| D23 | False-sharing（`PACKED_HOT`）與 cached peer index 只做 C 版。 | 比較的是 layout / 演算法，不是語言。 |
+| D19 | 等待協定先寫 Python model checker（Phase 1），通過後才寫任何語言的等待程式碼。`COND` 與 `ALWAYS` 在各語言的等待階段一起實作。 | 先檢查協定，再實作兩套核心。 |
+| D20 | Rust／loom 為選配；原 Region 泛型方案不再是主線要求（D008）。 | 編號保留作歷史識別，啟動選配前重新評估。 |
+| D21 | C／C++ 的核心可在呼叫端提供的記憶體上運作（不經 fd）。 | 支援 corrupt 與 C libFuzzer 直接餵記憶體影像。 |
+| D22 | 多 worker 拓樸要求已撤回（D008）。 | 主線維持一個 Producer、一個 Consumer 的 SPSC。 |
+| D23 | PACKED_HOT 與 cached peer index 實驗要求已撤回（D008）。 | 保留已驗證的 baseline；不啟用未實作的 flags 或 hook。 |
 | D24 | 不做：Miri、TSan 跑多程序、ptrace、`SCM_RIGHTS`、`rdtscp`、30 分鐘 soak 當 Gate、全參數矩陣 benchmark。 | 各有更簡單且等效的替代（見對應章節），或在本環境不可用。 |
 | D25 | Status 名稱用 `END_OF_STREAM`。 | `EOF` 是 C stdio 巨集。 |
 
@@ -118,16 +121,18 @@ Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → 
 
 - `uname -m` = `x86_64`，little-endian，page size 4096。
 - `nproc` ≥ 2（建議 ≥ 4；hiccup 偵測需要第 3 顆 CPU）。
-- GCC ≥ 12、Clang（含 libFuzzer runtime；沒有則 fuzz 項目 SKIPPED）、CMake ≥ 3.22、Python ≥ 3.10、rustc stable ≥ 1.75、cargo。
+- GCC／g++ ≥ 12、CMake ≥ 3.22、Ninja、Python ≥ 3.10。
+- Clang／libFuzzer、gdb、strace、matplotlib 是按需工具；Rust／Cargo 為選配，不得阻擋 C／C++ 主線。C fuzz 沒有可用 runtime 時保留 `SKIPPED` 與原因。
 - `MemAvailable` ≥ 2 GiB。
 - Repo 放在 WSL 的 Linux 檔案系統，不可放 `/mnt/c`。
 
 ### 3.2 安裝指令（缺套件時印給使用者）
 
 ```bash
-sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build \
-  clang rustc cargo python3 python3-matplotlib gdb strace
+sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build python3
 ```
+
+只列出實際缺項所需的安裝指令，不自行執行。Clang、gdb、strace 等工具另按工作需要安裝。
 
 ### 3.3 資源上限
 
@@ -140,10 +145,10 @@ sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build
 
 1. `memfd_create(MFD_CLOEXEC | MFD_ALLOW_SEALING)` 成功；加上 `F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL` 後 `ftruncate` 會失敗。
 2. fork + exec 的子 process 經繼承的 fd 映射同一塊記憶體，改 32 / 64-bit atomic，父 process 讀到。
-3. Atomic 為 lock-free（C：`ATOMIC_LLONG_LOCK_FREE == 2`；C++：`atomic_ref<uint64_t>::is_always_lock_free`；Rust：`cfg(target_has_atomic = "64")`）。
+3. Atomic 為 lock-free（C：`ATOMIC_LLONG_LOCK_FREE == 2`；C++：`atomic_ref<uint64_t>::is_always_lock_free`）。
 4. Shared futex：WAIT 後被另一 process WAKE；值不符回 `EAGAIN`；timeout 回 `ETIMEDOUT`。
 5. `sched_setaffinity` 可用。
-6. `futex_waitv` 是否可用（不可用只記錄；Phase 11 的 fan-in 會 SKIPPED）。
+6. 既有 probe 另記錄 `futex_waitv` 能力；這是額外資訊，不是 SPSC 主線 Gate。
 
 ---
 
@@ -179,7 +184,7 @@ L0–L3 是 library，可在單一 process 內做單元測試。
 
 ## 5. Shared Memory ABI v1
 
-只支援 x86-64 little-endian。Header 固定 4096 bytes。共享區內不得有 pointer、動態容器、vtable、mutex 物件。三語言的 layout 與存取寬度完全相同，因此可互通（§8.8）。
+只支援 x86-64 little-endian。Header 固定 4096 bytes。共享區內不得有 pointer、動態容器、vtable、mutex 物件。C／C++ 的 layout 與存取寬度依下表固定；實際互通由 §8.8 與 Phase 7 驗收。
 
 ### 5.1 Header
 
@@ -192,7 +197,7 @@ L0–L3 是 library，可在單一 process 內做單元測試。
 | 0x020 | 4 | `capacity`（2 的次方，2 … 65536） | 唯讀 |
 | 0x024 | 4 | `max_payload`（64 … 4096） | 唯讀 |
 | 0x028 | 4 | `slot_stride` | 唯讀 |
-| 0x02C | 4 | `flags`（bit0 = `PACKED_HOT`，僅 C 版 Phase 10；其餘必須為 0） | 唯讀 |
+| 0x02C | 4 | `flags`（baseline 必須為 0；原實驗 bit 不啟用） | 唯讀 |
 | 0x030 | 8 | `total_bytes` | 唯讀 |
 | 0x038 | 4 | `notify_mode`（0 POLL、1 ALWAYS、2 COND） | 唯讀 |
 | 0x03C | 4 | 保留 = 0 | 唯讀 |
@@ -210,7 +215,7 @@ L0–L3 是 library，可在單一 process 內做單元測試。
 | 0x340 | 4 | `consumer_attached`（atomic u32） | Consumer CAS 0→1 |
 | 0x1000 | — | ring slots | 依 SPSC ownership |
 
-`flags` 有 `PACKED_HOT` 時（僅 C 版）：`head`=0x100、`tail`=0x108、`not_empty_epoch`=0x110、`not_full_epoch`=0x114、兩個 waiters=0x118 / 0x11C。C++ / Rust 遇到任何非 0 的 `flags` 一律回 `ABI_MISMATCH`。
+`flags` 非 0 一律回 `ABI_MISMATCH`。原實驗使用的 header 區域仍為保留 bytes；不移動既有 offset，也不新增另一種 layout。
 
 `lifecycle_state` 值：`INIT=0, READY=1, RUNNING=2, STOPPING=3, DRAINING=4, STOPPED=5, ABORTED=6`。
 
@@ -255,7 +260,7 @@ I6  slot.sequence == 該 slot 的 position
 I7  一個 generation 對應一個全新 mapping；不原地重設
 I8  state 未到 RUNNING 不得進入 data plane
 I9  Controller 不讀寫 payload
-I10 任何等待（spin 或 futex）最多每 50 ms 檢查一次 state 與 control fd
+I10 有 control fd 時，futex 請求切片最多 50 ms；取得 CPU 後依迴圈重檢 state 與控制事件（D009）
 I11 進入等待前，自己的 staged / deferred 必為 0
 ```
 
@@ -269,7 +274,9 @@ payload 讀取 → head.store(release) → head.load(acquire) → slot 重用
 ### 6.2 Lease + staging 原語（唯一的資料路徑）
 
 Producer 私有狀態：`tail_local`（已發布）、`staged`（已寫好未發布的筆數）、`claimed`。
+
 Consumer 私有狀態：`head_local`（已釋放）、`deferred`（已讀完未釋放的筆數）、`peeked`。
+
 `tail_local`、`head_local` 初值為 `initial_position`。`capacity`、`max_payload` 皆為私有副本。
 
 ```
@@ -286,7 +293,6 @@ claim() -> (status, payload_ptr)                         // Producer
   if used == capacity: return WOULD_BLOCK
   claimed = true
   return OK, slot(pos).payload
-
 stage(len) -> status
   if !claimed: return INVALID_STATE
   if len < 1 or len > max_payload: return INVALID_ARGUMENT        // lease 維持有效
@@ -294,7 +300,6 @@ stage(len) -> status
   slot(pos).sequence = pos; slot(pos).length = len; slot(pos).reserved = 0
   staged += 1; claimed = false
   return OK
-
 flush() -> status                                        // 不檢查 state：STOPPING 後仍須能發布已 staged 的訊息
   if claimed: return INVALID_STATE
   if staged == 0: return OK
@@ -302,10 +307,8 @@ flush() -> status                                        // 不檢查 state：ST
   tail_local += staged; staged = 0
   notify_not_empty()                                     // §7
   return OK
-
 commit(len) = stage(len)，成功後 flush()
 cancel()    : claimed = false（不碰共享記憶體）
-
 peek() -> (status, payload_ptr, len)                     // Consumer
   s = state.load(acquire)                                // D5：一定先讀 state
   if s == ABORTED: return SESSION_ABORTED
@@ -320,12 +323,10 @@ peek() -> (status, payload_ptr, len)                     // Consumer
   if seq != pos or len < 1 or len > max_payload or rsv != 0: return PROTOCOL_ERROR
   peeked = true
   return OK, slot(pos).payload, len                      // 之後一律用這個區域變數 len
-
 defer() -> status
   if !peeked: return INVALID_STATE
   deferred += 1; peeked = false
   return OK
-
 flush_release() -> status
   if peeked: return INVALID_STATE
   if deferred == 0: return OK
@@ -333,12 +334,11 @@ flush_release() -> status
   head_local += deferred; deferred = 0
   notify_not_full()
   return OK
-
 release() = defer()，成功後 flush_release()
 unpeek()  : peeked = false（訊息仍在）
 ```
 
-Lease 生命週期：`claim` 回傳的指標只在 `stage / cancel` 之前有效；`peek` 回傳的指標只在 `defer / unpeek` 之前有效。Rust 以借用 `&mut self` 的 guard 型別強制；C++ 以 move-only RAII 型別；C 以旗標在執行期檢查。
+Lease 生命週期：`claim` 回傳的指標只在 `stage / cancel` 之前有效；`peek` 回傳的指標只在 `defer / unpeek` 之前有效。C++ 使用 move-only RAII 型別，C 以旗標在執行期檢查；呼叫端仍須確保 owner 與 mapping 活得比 lease 久。
 
 收到 `END_OF_STREAM` 或 `SHUTTING_DOWN` 後，呼叫端必須各自 `flush_release()` / `flush()` 一次再結束。
 
@@ -349,22 +349,19 @@ try_send(data, len):
   if len < 1 or len > max_payload: return INVALID_ARGUMENT        // 不改變 queue
   r = claim(); if r != OK: return r
   memcpy(ptr, data, len); return commit(len)
-
 try_recv(buf, buf_cap, &len):
   r = peek(); if r != OK: return r
   if len > buf_cap: { unpeek(); return INVALID_ARGUMENT }         // 不消耗訊息
   memcpy(buf, ptr, len); return release()
-
 send_until(data, len, deadline_ns):
   loop: r = try_send(...); if r != WOULD_BLOCK: return r
         r = wait_writable(deadline_ns); if r != OK: return r
-
 recv_until(...)：對稱，使用 wait_readable
 ```
 
 `deadline_ns` 是 `CLOCK_MONOTONIC` 的絕對時間。Hot path 不得有 heap allocation、不得寫 log。
 
-### 6.4 Status 碼（三語言數值相同）
+### 6.4 Status 碼（兩語言數值相同）
 
 ```
 OK=0  WOULD_BLOCK=1  TIMEOUT=2  END_OF_STREAM=3  SHUTTING_DOWN=4
@@ -411,10 +408,8 @@ wait_readable(deadline_ns):
     now = clock(); if now >= deadline_ns: return TIMEOUT       // spin 階段每 1024 次才取一次時鐘
     if 距離上次檢查 control fd >= 50 ms:
         if control fd 出現 EOF/HUP: return PEER_LOST
-
     if notify_mode == POLL or spins < limit:
         cpu_pause(); spins += 1; continue
-
     spin_feedback(false, spins)
     if notify_mode == COND: waiters.store(1, seq_cst)
     e = epoch.load(acquire)                       // 一定在下面的重新檢查「之前」讀
@@ -431,7 +426,7 @@ wait_readable(deadline_ns):
     spins = 0
 ```
 
-`wait_slice_ms` 預設 50，可用 `--wait-slice-ms` 調整（測試用）。
+`wait_slice_ms` 預設 50，可用 `--wait-slice-ms` 調整。帶 control fd 時，實際 futex 請求另以 50 ms 封頂，並受原絕對 deadline 限制；這不是 OS／虛擬機重新排程的 wall-clock 保證。U15 不帶 control fd，才使用完整 5000 ms 切片（D009）。
 
 ### 7.3 `ALWAYS` 的正確性論證
 
@@ -463,16 +458,14 @@ head / `not_full` 方向完全對稱。Controller 改 state 時永遠無條件 b
 
 ### 7.6 Spin 策略（endpoint 私有，不影響正確性）
 
-`--spin N`：固定上限 N（預設 0）。`--spin auto`：自適應，三語言演算法相同：
+`--spin N`：固定上限 N（預設 0）。`--spin auto`：自適應，兩語言演算法相同：
 
 ```
 狀態：L = 256（上限）；w = 0（等待次數）
 常數：L_MIN = 16；L_MAX = 16384
-
 spin_limit():
   w += 1
   return (w % 32 == 0) ? L_MAX : L            // 每 32 次等待做一次長探測
-
 spin_feedback(satisfied, k):                  // k = 這次實際 spin 的次數
   if satisfied: L = clamp((3 * L + (2 * k + 16)) / 4, L_MIN, L_MAX)
   else:         L = max(L_MIN, L / 2)
@@ -492,6 +485,7 @@ INIT → READY → RUNNING → (STOPPING →) DRAINING → STOPPED
 ```
 
 STOPPED 在 EOF 與 wait4 退出驗證完成前，仍可因異常退出轉成 ABORTED；
+
 此例外用來滿足 §8.4 的退出驗證要求，見 [D002](deviations.md#d002stopped-後仍須驗證退出結果)。
 
 Controller 每次改 state 的固定動作（封裝成一個函式）：`state.store(new, release)` → 兩個 epoch 各 `fetch_add(1, release)` → 兩個 epoch 各 `FUTEX_WAKE(INT_MAX)`。設 `ABORTED` 前先寫 `abort_reason`。
@@ -509,8 +503,11 @@ Controller 每次改 state 的固定動作（封裝成一個函式）：`state.s
 6. Worker 啟動：`prctl(PR_SET_PDEATHSIG, SIGKILL)` → 檢查 `getppid() == --parent-pid`（不符直接 exit 4）→ 忽略 `SIGPIPE`、裝空的 `SIGUSR1` handler → 設 CPU affinity → 由 fd 4 attach（§5.3）→ 關閉 fd 4 → 對自己的 `*_attached` 做 CAS 0→1（失敗回 `INVALID_STATE`）→ 送 `ATTACHED`。
 7. Controller 收齊兩個 `ATTACHED`（期限 5 s）→ 設 `RUNNING` → 對兩邊送 `START`。
 8. Worker 收到完整合法的 `START`（最多等 10 s，逾時 exit 4）後驗證 state。
+
    Producer 接受 RUNNING / STOPPING；Consumer 接受 RUNNING / STOPPING / DRAINING，
+
    以容許 Controller 在 worker 被排程前已向前推進。ABORTED 對應 exit 2，
+
    其餘狀態拒絕。原因見 [D004](deviations.md#d004收到-start-時狀態可能已向前推進)。
 
 Controller 必須維持單執行緒（`PR_SET_PDEATHSIG` 綁定建立子 process 的那條執行緒）。
@@ -579,7 +576,7 @@ worker --role producer|consumer --generation <32 hex> --parent-pid <pid> --sessi
 
 每個語言的 worker 必須接受完整的 `run` 參數集（與自己無關的忽略）；`--session-index > 0` 時忽略注入類參數。統計檔路徑由 `--out-dir` 與 session index 推得（§9.7）。
 
-因為 argv、fd 編號、控制 frame、ABI、統計檔 schema 都由本檔固定，任一語言的 Controller 可用 `--producer-exe / --consumer-exe` 啟動另一語言的 worker。互通只在本平台驗證（§13.5 T040）。`PACKED_HOT` 與 `cache_peer` 不參與互通。
+argv、fd 編號、控制 frame、ABI 與統計 schema 固定後，C 或 C++ Controller 可啟動另一語言 worker。互通只在本平台驗證（Phase 7、§13.5 T040）。
 
 ---
 
@@ -600,7 +597,6 @@ mix(x):  z = x + 0x9E3779B97F4A7C15
          z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9
          z = (z ^ (z >> 27)) * 0x94D049BB133111EB
          return z ^ (z >> 31)
-
 base     = mix(seed ^ mix(seq))
 len      = max_payload                                                （預設）
 len      = 16 + mix(base ^ 0x5851F42D4C957F2D) % (max_payload - 15)   （--varlen）
@@ -635,8 +631,11 @@ Golden vectors（`timestamp = 0`；`fnv` 為整個 payload 的 FNV-1a 64，offse
 | `--batch N`（預設 1） | 每 `stage` 滿 N 筆 `flush` 一次；遇到 `WOULD_BLOCK` 時走 `wait_writable`（會自動 flush） | 每 `defer` 滿 N 筆 `flush_release` 一次；遇到 `WOULD_BLOCK` 時走 `wait_readable` |
 
 `batch = 1` 且 `api = copy` 時直接用 `send_until / recv_until`。
+
 啟用 `--latency` 時例外：worker 明確展開相同的 lease / staging 原語，
+
 以便在 stage 前與 peek 後、複製前取時鐘；copy 的資料複製語意不變。
+
 原因與邊界見 [D001](deviations.md#d001latency-模式需要在複製前後取樣)。
 
 ### 9.4 Consumer 驗證計數
@@ -704,7 +703,7 @@ low(i):  i < 8 → i
 
 ## 10. CLI
 
-每語言一個執行檔：`ipc-c`、`ipc-cpp`、`ipc-rust`。參數錯誤印英文訊息，exit 1。
+主線執行檔為 `ipc-c` 與 `ipc-cpp`。Rust CLI 僅在 Phase 9 後重新選定選配範圍時評估，不屬於目前 Gate。參數錯誤印英文訊息，exit 1。
 
 ```
 ipc-X probe --json
@@ -744,11 +743,11 @@ worker : 0 正常結束           2 看到 ABORTED / PEER_LOST    3 資料驗證
 ### 11.1 C11
 
 - `-std=c11 -D_GNU_SOURCE`；`<stdatomic.h>`；欄位為 `_Atomic uint32_t / uint64_t`。
-- Endpoint 內快取指向 head / tail / epoch / waiters 的指標（Phase 10 的 `PACKED_HOT` 只改這組指標）。
+- Endpoint 內快取指向 head / tail / epoch / waiters 的指標。
 - 錯誤路徑用單一 `cleanup:` 標籤；每個 fd / mapping 的擁有者唯一。
 - CPU pause 用 `__builtin_ia32_pause()`。
 
-API 外型（名稱固定；C++ / Rust 語意比照）：
+API 外型（C++ 語意比照）：
 
 ```c
 int  ipc_session_create(const ipc_config *cfg, ipc_session **out);   /* 完成後 state = READY */
@@ -756,13 +755,11 @@ int  ipc_session_memfd(const ipc_session *s);                        /* 不轉�
 void ipc_session_set_state(ipc_session *s, uint32_t state);          /* 含 bump + wake */
 int  ipc_session_abort(ipc_session *s, uint32_t reason);
 void ipc_session_destroy(ipc_session *s);
-
 int  ipc_endpoint_open_fd(int memfd, const uint8_t gen[16], ipc_role role,
                           const ipc_wait_opts *opts, ipc_endpoint **out);
 int  ipc_endpoint_open_mem(void *base, size_t size, const uint8_t gen[16], ipc_role role,
                            const ipc_wait_opts *opts, ipc_endpoint **out);   /* D21；不檢查 seals */
 void ipc_endpoint_close(ipc_endpoint *ep);
-
 int  ipc_send_claim(ipc_endpoint *ep, uint8_t **payload);
 int  ipc_send_stage(ipc_endpoint *ep, uint32_t len);
 int  ipc_send_flush(ipc_endpoint *ep);
@@ -773,7 +770,6 @@ int  ipc_recv_defer(ipc_endpoint *ep);
 int  ipc_recv_flush(ipc_endpoint *ep);
 int  ipc_recv_release(ipc_endpoint *ep);
 void ipc_recv_unpeek(ipc_endpoint *ep);
-
 int  ipc_try_send(ipc_endpoint *ep, const void *data, uint32_t len);
 int  ipc_try_recv(ipc_endpoint *ep, void *buf, uint32_t cap, uint32_t *len);
 int  ipc_send_until(ipc_endpoint *ep, const void *data, uint32_t len, uint64_t deadline_ns);
@@ -791,79 +787,39 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 - `Region` 同樣支援 fd 與呼叫端記憶體兩種來源。
 - CPU pause 用 `__builtin_ia32_pause()`。
 
-### 11.3 Rust（stable，edition 2021）
+### 11.3 Rust（選配，非目前主線）
 
-- 執行期唯一相依：`libc`。`Cargo.lock` 進版控。參數解析與 JSON 輸出手寫。
-- `#![deny(unsafe_op_in_unsafe_fn)]`。`unsafe` 只允許在 `sys.rs`、`region_mmap.rs`、`controller.rs` 的 `pre_exec`；每個 `unsafe` 區塊上方寫 `// SAFETY:`，說明對齊、生命週期、aliasing、跨程序假設。
-- **`Region` trait（D20）**：`queue.rs` 與 `wait.rs` 對 `R: Region` 泛型，自身不含 `unsafe`。
-
-  ```
-  mem.rs：#[cfg(not(loom))] 重新匯出 std::sync::atomic::{AtomicU32, AtomicU64, Ordering}
-          #[cfg(loom)]      重新匯出 loom::sync::atomic 的同名型別
-
-  trait Region {
-      fn state(&self) -> &AtomicU32;      fn head(&self) -> &AtomicU64;   fn tail(&self) -> &AtomicU64;
-      fn ne_epoch(&self) -> &AtomicU32;   fn ne_waiters(&self) -> &AtomicU32;
-      fn nf_epoch(&self) -> &AtomicU32;   fn nf_waiters(&self) -> &AtomicU32;
-      fn slot_write<T>(&self, pos: u64, f: impl FnOnce(SlotMut) -> T) -> T;
-      fn slot_read<T>(&self, pos: u64, f: impl FnOnce(SlotRef) -> T) -> T;
-      fn futex_wait(&self, word: &AtomicU32, expected: u32, timeout_ns: u64) -> WaitResult;
-      fn futex_wake(&self, word: &AtomicU32, n: u32);
-  }
-  ```
-
-  - `MmapRegion`（正式）：atomic 由對齊正確的 raw pointer 轉成參考；slot 只用 raw pointer 與 `ptr::copy_nonoverlapping` 存取。
-  - `LoomRegion`（僅 `cfg(loom)`）：atomic 為 loom 型別；每個 slot 是 `loom::cell::UnsafeCell`（loom 會回報未同步的併發存取）；futex 以 loom 的 `Mutex + Condvar` 模擬（wait：持鎖下比對值，相等才 `wait`；wake：持鎖 `notify_all`；不模擬 timeout）。
-- `Producer`、`Consumer` 不實作 `Clone`、不 `Sync`；方法取 `&mut self`。`SendLease<'a>`：`stage(self, len)`，Drop = cancel。`RecvLease<'a>`：Drop = defer。
-- **Typestate**：creator 端 `Session<Ready> → start() → Session<Running> → stop() → Session<Stopping> → drain() → Session<Draining> → finish()`；任何狀態皆可 `abort(self)`。非法轉移在編譯期被擋下。
-- Spawn：`std::process::Command` + `CommandExt::pre_exec`，其中只做 `dup2`（async-signal-safe）；fd 先搬到 ≥ 10（§8.2）。
-- CPU pause 用 `std::hint::spin_loop()`；futex 位址用 `AtomicU32::as_ptr()`。
-- 檢查：`cargo clippy -- -D warnings`、`cargo test`。
-
-**Loom 測試**（`rust/tests/loom_spsc.rs`，整檔 `#![cfg(loom)]`；以 `RUSTFLAGS="--cfg loom" cargo test --release --test loom_spsc` 執行；相依寫在 `[target.'cfg(loom)'.dependencies]`；自訂 cfg 需在 `Cargo.toml` 的 `check-cfg` 宣告）：
-
-| ID | 內容 | 預期 |
-|---|---|---|
-| LM1 | `poll`，capacity 2，送收 3 筆 | FIFO 正確，無併發存取回報 |
-| LM2 | `always`，capacity 1，送收 2 筆，兩端都可能進入等待 | 必定結束（無 deadlock） |
-| LM3 | `cond`，同 LM2 | 必定結束 |
-| LM4 | `poll`，capacity 2，Producer `stage` 2 筆後 `flush` 一次 | FIFO 正確 |
-| LM5 | 加 `--cfg ipc_bug_relaxed_tail`（tail 改用 `Relaxed` store）跑 LM1 | **必須失敗** |
-| LM6 | 加 `--cfg ipc_bug_no_recheck`（登記 waiter 後不重新檢查）跑 LM3 | **必須失敗** |
-
-`scripts/run_loom.py` 逐一執行並比對預期；每個測試設 `LOOM_MAX_PREEMPTIONS=3`，單一測試超過 10 分鐘視為需縮小參數（依 R5 記錄）。兩個 `ipc_bug_*` cfg 只允許影響 `queue.rs / wait.rs` 內各一行，且正式 build 不得帶這些 cfg。
+Rust 核心與 loom 已撤出目前計畫。Phase 9 完成後，只有使用者重新選定 Rust 時，才重新評估 ABI、unsafe 邊界、測試與相依；舊 v3 細節不作為自動待辦。
 
 ### 11.4 Build
 
 | Preset | 用途 | Flags |
 |---|---|---|
-| `release` | 測試與 benchmark | C / C++：`-O3 -DNDEBUG -g`；Rust：`--release` |
+| `release` | 測試與 benchmark | C / C++：`-O3 -DNDEBUG -g` |
 | `asan` | scenario、crash、corrupt | C / C++：`-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer` |
 | `tsan` | 僅單元測試中的雙執行緒 queue 測試 | C / C++：`-O1 -g -fsanitize=thread` |
 | `fuzz` | 僅 C 的 libFuzzer target（Clang） | `-O1 -g -fsanitize=fuzzer,address,undefined` |
 
 - 一律 `-Wall -Wextra -Wshadow -Wconversion -Werror`。
-- 不用 `-march=native`、不開 LTO（三語言一致；寫進 benchmark 報告）。
-- 產物路徑：`build/c/<preset>/ipc-c`、`build/cpp/<preset>/ipc-cpp`、`rust/target/release/ipc-rust`。
+- 不用 `-march=native`、不開 LTO；benchmark 報告記錄實際 flags。
+- 主線產物路徑：`build/c/<preset>/ipc-c`、`build/cpp/<preset>/ipc-cpp`。
 
 ---
 
 ## 12. 功能相容性與已知陷阱
 
-### 12.1 功能隔離方式與組合
+### 12.1 目前功能組合
 
-| 功能 | 隔離方式 | 可組合 | 限制 |
-|---|---|---|---|
-| `notify=poll / always / cond` | header 欄位，session 固定 | 全部 | `poll` 忽略 `--spin` |
-| `--spin N / auto` | endpoint 私有 | `always`、`cond` | 不改變共享狀態 |
-| `--api lease`、`--batch N` | worker 私有；核心原語相同 | 全部 | 進入等待前自動 flush（D2） |
-| `--latency` | worker 私有 | 全部 | 不與 throughput 數字放同一張表 |
-| `--crash-at`、`--crash-at-syscall`、`--chaos`、`--hook` | 執行期參數，預設關閉；hot path 只有一個可預測分支 | 全部 | benchmark 不得帶這些參數；只套用 session 0 |
-| `--producer-exe / --consumer-exe` | Controller 參數 | 除 `packed_hot`、`cache_peer` 外全部 | 只在本平台驗證 |
-| `PACKED_HOT`（`--hook packed_hot=1`） | header `flags` bit0 | 僅 C 版 | C++ / Rust 拒絕 attach |
-| cached peer index（`--hook cache_peer=1`） | C 版 endpoint 私有 | 僅 C 版 | 不改 layout |
-| Fan-in、MPMC | `experimental/`，各自的 magic 與 controller | 與 SPSC 無共用執行路徑 | 只能以 library 方式使用 C 版 L0–L3，不得修改 |
-| Socket baseline、hiccup | `experimental/`、`tools/` | 無 | 不納入語言比較表 |
+| 功能 | 範圍 | 相容條件 |
+|---|---|---|
+| notify=poll / always / cond | session 建立時固定 | Producer 與 Consumer 必須一致 |
+| spin N / auto | endpoint 私有 | 不改共享狀態；poll 不使用 spin |
+| api lease、batch N | worker 私有、共用核心原語 | 進入等待前 flush（D2） |
+| latency | worker 私有統計 | 與 throughput 分開呈現 |
+| crash-at、crash-at-syscall、chaos、hook | 測試參數，預設關閉 | 僅用於 scenario；benchmark 不帶注入參數 |
+| producer-exe / consumer-exe | Controller 啟動程序 | Phase 7 驗收 C／C++ 互通 |
+
+主線不包含非標準 ABI、額外 hook 實驗或多 worker 拓樸。
 
 ### 12.2 陷阱清單（實作時逐條檢查）
 
@@ -877,16 +833,15 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 8. `ftruncate` → `posix_fallocate` → 加 seals，順序不可換；seals 加上後不可再 `ftruncate`。
 9. Index 與 offset 全程 64-bit；`capacity * slot_stride` 先轉 64-bit 再乘。
 10. 共享區的欄位在一次操作中只讀一次；複製長度只能用已檢查的區域變數。
-11. 所有等待迴圈每 50 ms 內至少檢查一次 state 與 control fd。
+11. 有 control fd 時，futex 請求切片最多 50 ms；執行緒取得 CPU 後依迴圈重檢 state 與控制事件。這不是 OS／虛擬機 wall-clock 排程保證（D009）。
 12. `DRAINING` 只能在收到 `PRODUCER_DONE` 之後設定；worker 異常一律走 ABORTED。
 13. Abort / cleanup 可重複呼叫；`munmap` 與 `close` 各只做一次。
 14. `FUTEX_PRIVATE_FLAG` 不得出現（Gate 以 `grep -ri "FUTEX_PRIVATE\|_PRIVATE_FLAG"` 驗證為空）。
-15. Rust 的 `Command` 會繼承未設 `CLOEXEC` 的 fd：自行建立的 fd 一律帶 `CLOEXEC`。
+15. 會跨 exec 的 fd 要明確設定 CLOEXEC 與繼承規則，避免非目標 worker 保留 socket。
 16. Controller 寫 `controller.json` 前必須已 `wait4` 回收所有 worker。
 17. 所有阻塞 syscall（`recv`、`poll`、`wait4`、`clock_nanosleep`）都要處理 `EINTR`：重試，且不重設期限。
 18. L0 的 syscall 計數不含時鐘讀取；計數與比較放在每個包裝函式的最前面。
 19. Benchmark 與測試的 worker 用同一份程式碼路徑，只差 `--profile`。
-20. Core 階段（Phase 2 / 6a / 7a）的 `session_set_state` 與 notify 先是空的通知；等待階段補上後，state 矩陣測試（U8）要重跑。
 
 ---
 
@@ -897,8 +852,7 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 | 層 | 位置 | 內容 |
 |---|---|---|
 | Model | `model/`（Python） | 等待與 EOS 協定的 interleaving 窮舉（§16） |
-| Unit | 各語言原生（CTest / `cargo test`） | L0–L3，單一 process 內 |
-| Loom | `rust/tests/loom_spsc.rs` | Rust 核心在 C11 記憶體模型下的窮舉（§11.3） |
+| Unit | C／C++ 原生（CTest） | L0–L3，單一 process 內 |
 | Fuzz | `c/fuzz/`（libFuzzer） | attach 與接收路徑面對任意記憶體影像 |
 | Scenario | `scripts/test_all.py` + `tests/scenarios.json` | 執行 `ipc-X run`，檢查 exit code 與 JSON |
 
@@ -920,7 +874,7 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 - U14 雙執行緒（同一 mapping、一送一收、1,000,000 筆）：`poll`、`always`、`cond` 各一次，另以 `batch = 8` 一次。C / C++ 另在 `tsan` preset 下執行且無報告。
 - U15 Fork（父子各持一端，capacity 2，200,000 筆，`wait_slice_ms = 5000`）：`always` 與 `cond` 各一次，要求 `late_ready == 0`。
 - U16 Pattern golden vectors 與 histogram 檢查值。
-- U17 自適應 spin：以固定的 `(satisfied, k)` 序列餵 `spin_feedback`，三語言得到相同的 `L` 序列（測試向量由 `scripts/ipc_pattern.py --spin-vectors` 產生）。
+- U17 自適應 spin：以固定的 `(satisfied, k)` 序列餵 `spin_feedback`，C 與 C++ 得到相同的 `L` 序列（測試向量由 `scripts/ipc_pattern.py --spin-vectors` 產生）。
 
 ### 13.3 注入機制
 
@@ -930,10 +884,11 @@ int  ipc_wait_readable(ipc_endpoint *ep, uint64_t deadline_ns);
 |---|---|
 | `consumer_pre_wait_sleep_ms` / `producer_pre_wait_sleep_ms` | 在 `hook(PRE_WAIT)` 處睡指定毫秒（只在第一次等待） |
 | `producer_start_delay_ms` / `consumer_start_delay_ms` | 收到 START 後延遲進入 data plane |
-| `cache_peer`、`packed_hot`（僅 C，Phase 10） | 見 §12.1 |
 
 `--crash-at ROLE:POINT:N`：該 role 的訊息計數達到 N（1 起算）且到達 POINT 時 `kill(getpid(), SIGKILL)`。`BEFORE_WAIT` 的 N 是第 N 次即將呼叫 `futex_wait`。Controller 的 N 是到達該點後再等的毫秒數。
+
 Batch 發布與釋放點以該批最後一筆計數，首次達到或超過 N 即觸發；
+
 逐筆 slot 點維持逐筆計數，見 [D003](deviations.md#d003batch-的-crash-計數在發布邊界判斷)。
 
 ```
@@ -995,7 +950,7 @@ controller: AFTER_CREATE  AFTER_SPAWN  AFTER_ATTACHED  RUNNING  DRAINING
 | T034 | Soak：`--duration-s 300 --varlen`；harness 每 10 s 在執行截止前取樣 worker 的 fd 數與 PSS，不取已到期的第 300 秒邊界（D007） | 乾淨結束；fd 數不變；PSS 後半段不持續成長 |
 | T035 | Chaos：`--chaos S`，S = 1 … 50；`--capacity 2 --messages 200000 --wait-slice-ms 5000`；S 為奇數時加 `--batch 4` | 乾淨結束；`late_ready == 0` |
 | T036 | Syscall 掃描（§13.4） | 全部符合判定 |
-| T040 | 互通：producer / consumer 執行檔的 9 種組合（Controller 用 producer 那個語言）× {T003、T004、T017 的 `--batch 8`、T021 的 `consumer:BEFORE_HEAD_RELEASE:1000`} × `always` / `cond` | 與原 scenario 相同的預期 |
+| T040 | 互通：有序 Producer／Consumer 為 C/C、C/C++、C++/C、C++/C++；Controller 使用 Producer 的 engine。每組跑 T003、T004、T017 batch 8、T021 Consumer crash，各用 always／cond，共 32 案 | 與原 scenario 相同的預期 |
 
 `cond` 變體：T003、T004、T005、T009、T014、T017、T020、T021、T030、T032、T035 另以 `--notify cond` 各跑一次（ID 加後綴 `c`）。
 
@@ -1012,11 +967,14 @@ soak     : T034
 interop  : T040
 ```
 
-`scripts/test_all.py --engine c|cpp|rust|all --suite <name> [--preset release|asan]`。每個 scenario 有獨立 `out-dir`（`test-out/<engine>/<id>/`），失敗時保留並印出重跑指令。Harness 對每個 scenario 設外層 timeout，逾時視為 FAIL 並 kill 整個 process group。
+主線使用 `scripts/test_all.py --engine c|cpp --suite <name> [--preset release|asan]`。`rust` 與 `all` 保留舊版三 engine 選擇語義，不屬於目前 Gate；Rust 未實作時，`all` 會因缺 engine 回報 `BLOCKED`。每個 scenario 有獨立 `out-dir`（`test-out/<engine>/<id>/`），失敗時保留並印出重跑指令。Harness 對每個 scenario 設外層 timeout，逾時視為 FAIL 並 kill 整個 process group。
 
 整批執行若被外部工具中斷，可依 [D005](deviations.md#d005整批工具中斷後的測試續跑)
+
 明確指定舊證據、來源 fingerprint 與原 harness 原始碼續跑。只沿用來源與參數未變、
+
 已完成且重新驗證通過的案例；FAIL 不可自動重試，未完成案例須建立新 session。
+
 報告須分列沿用與新執行數量，原中斷結果保留，完整案例集合驗證成功後才可 PASS。
 
 ### 13.7 libFuzzer target（僅 C）
@@ -1025,209 +983,52 @@ interop  : T040
 
 ---
 
-## 14. Benchmark
+## 14. 聚焦 Benchmark
 
-### 14.1 共同條件
+Benchmark 用來展示可重現的量測方法與 C／C++ 在同一環境的觀察值，不宣稱某語言普遍較快，也不把 WSL 數字當作硬體效能承諾。
 
-- `release` preset；`--profile perf`；`--duration-s 5 --warmup-s 1`；每組 5 runs；engine 順序每輪隨機。
-- `scripts/bench_all.py` 用 `lscpu -p=CPU,CORE` 選兩顆不同 core 的 CPU 做 pinning；有第 3 顆不同 core 的 CPU 時給 hiccup 偵測用。
-- 每個 run 中途由 Python 讀一次 `/proc/<pid>/smaps_rollup` 取 PSS（pid 來自 `live.json`；讀不到就留空）。
-- 每筆結果記錄：run id、git commit、engine、完整參數、compiler / rustc 版本與 flags、kernel、CPU 型號、nproc、pinning。
+| ID | Engine | Capacity | Payload | Notify | 額外設定 |
+|---|---|---:|---:|---|---|
+| B1 | C、C++ | 1024 | 64 B | always | throughput |
+| B3 | C、C++ | 1024 | 4096 B | always | throughput |
+| B4 | C、C++ | 1024 | 64 B | poll | throughput |
+| B8 | C、C++ | 1024 | 64 B | always | latency histogram；rate 100000 |
 
-### 14.2 核心語言比較（三 engine，`--api copy --batch 1 --spin 0`）
+共同條件：Release、`--profile perf`、`--api copy --batch 1 --spin 0`、warmup 1 秒、量測 5 秒、每組各 3 次。每輪交換 C／C++ 執行次序；同輪使用相同主機與核心設定。記錄 commit、編譯器與 flags、kernel、CPU、affinity、完整參數及 raw 結果。失敗、無效資料與變異都保留說明，不挑樣本或補跑到符合預期。
 
-| ID | capacity | payload | notify | 其他 |
-|---|---|---|---|---|
-| B1 | 1024 | 64 | always | |
-| B2 | 1024 | 256 | always | |
-| B3 | 1024 | 4096 | always | |
-| B4 | 1024 | 64 | poll | |
-| B5 | 1024 | 4096 | poll | |
-| B6 | 64 | 64 | always | |
-| B7 | 65536 | 64 | always | |
-| B8 | 1024 | 64 | always | `--latency --rate 100000` |
-| B9 | 1024 | 64 | poll | `--latency --rate 100000` |
-| B10 | 64 | 256 | always | `--consumer-delay-us 50 --consumer-delay-every 1` |
-| B11 | 1024 | 256 | always | `--burst 512 --burst-gap-us 2000` |
+`scripts/bench_all.py --profile showcase` 執行 24 次量測；raw JSON 放在 gitignore 的 `bench/results/`。`scripts/analyze_results.py` 產生 `bench/report/report.md` 與 CSV，保留所有樣本及中位數、最小值、最大值；B8 另列 latency 百分位。缺失或不完整資料標為 `INVALID`。
 
-11 組 × 3 engine × 5 runs，約 20 分鐘。`--profile smoke`：B1、B4、B8，各 1 run、`--duration-s 1`。
-
-### 14.3 A/B 實驗（各自獨立成表，不混入 14.2）
-
-| 組 | 內容 | Engine | Phase |
-|---|---|---|---|
-| X1 | B8 搭配 `--spin 0 / 100 / 1000 / 10000 / auto` | 三者 | 9 |
-| X2 | B3、B5 的 `--api copy` 對 `lease` | 三者 | 9 |
-| X3 | B1、B3、B8、B10 的 `always` 對 `cond` | 三者 | 9 |
-| X4 | B1、B4、B8 的 `--batch 1 / 8 / 64` | 三者 | 9 |
-| X5 | B4 的 padded 對 `PACKED_HOT` | C | 10 |
-| X6 | B4 的 cached peer index 開 / 關 | C | 10 |
-| X7 | Unix socket baseline 對應 B1–B3 | C | 10 |
-| X8 | N 個 producer 對 1 個 consumer（N = 2、4）：fan-in 對 MPMC | C | 11 |
-| X9 | MPMC：1P1C、2P2C、4P4C | C | 11 |
-
-### 14.4 指標定義
-
-| 指標 | 定義 |
-|---|---|
-| Throughput | `consumer.measure.count / ((t_end_ns - t_start_ns) / 1e9)` |
-| Bandwidth | `consumer.measure.bytes / 秒`（MiB/s，只算 payload） |
-| Latency P50 / P95 / P99 / P99.9 | 由 `latency_hist` 計算，回報 bucket 上界；`latency_hist_after_wait` 另列一欄 |
-| 平台 hiccup P99 / max | 同一時段 `tools/hiccup` 的輸出，列在 latency 旁邊 |
-| CPU-sec per million msgs | 兩個 worker 的 `(utime + stime)` 總和 / `(consumer.count / 1e6)`（分子分母都取整個 session） |
-| Context switches | 兩個 worker 的 `nvcsw + nivcsw` |
-| Futex 次數 | 兩端 `futex_waits`、`futex_wakes` |
-| Memory | `shm_bytes` 與取樣到的 PSS |
-
-彙整：每組取 5 runs 的中位數、最小、最大、變異係數。任何 run 的 `result != OK` 或 verify 非 0，該組標為 INVALID。
-
-### 14.5 Hiccup 偵測（`tools/hiccup.c`）
-
-`hiccup --cpu N --duration-s F --out FILE`：pin 在指定 CPU，忙迴圈連續讀 `CLOCK_MONOTONIC`，把相鄰兩次讀數的差值（ns）記入 §9.6 格式的 histogram，輸出 JSON（含 `max_ns`）。`bench_all.py` 在每個 latency run（B8、B9、X1）期間同時執行。沒有第 3 顆 CPU 時 `SKIPPED`。用途：把 WSL2 hypervisor 造成的停頓與 IPC 本身的延遲分開呈現。
-
-### 14.6 回歸比較（`scripts/bench_compare.py`）
-
-`bench_compare.py --base DIR_A --new DIR_B`：對每個（組別、engine）的 throughput，以 Mann-Whitney U 的精確檢定（n ≤ 8 時列舉全部排列；stdlib 實作）比較兩批 runs。判定為回歸：兩尾 p < 0.05 且中位數下降超過 5%。輸出表格；有回歸時 exit 1。Phase 10 的 Gate 用它確認 C 版的 B1、B4 相對 `bench/baseline/` 沒有回歸。
-
-### 14.7 報告
-
-`scripts/analyze_results.py --input bench/results --output bench/report` 產生 `report.md`、`summary.csv`，有 matplotlib 時另出 PNG。固定包含：
-
-- 環境與方法；「WSL2 數值只代表本機相對比較」的聲明。
-- §14.2 的表與各 A/B 表。
-- 工程成本表：每語言的 LOC（`src` 與 tests 分列）、Rust `unsafe` 區塊數、開發過程實際修掉的缺陷數（取自 git log / `docs/deviations.md`）。
-- 驗證覆蓋表：model、loom、corrupt、fuzz、sweep、chaos 各自跑了什麼、結果如何。
-
----
+Gate 要求兩個 engine、四種 workload 各有 3 筆有效結果、環境可追溯。小樣本只作描述性比較，不做顯著性或效能回歸結論。
 
 ## 15. 分階段計畫
 
-### Phase 0 — 環境與骨架
+Phase 0–6 已完成。每階段 Gate 通過、報告完成並提交後才進入下一階段。
 
-**讀**：§0–§4、§9.1、§9.6、§18、§19。
-**建立**：repo 結構、`CLAUDE.md`、`PROGRESS.md`、`docs/PLAN.md`（本檔）、`.gitignore`、`scripts/probe_environment.py`（§3.1 檢查與版本蒐集 → `reports/environment.json`）、`scripts/ipc_pattern.py`（pattern、histogram、spin 測試向量；含 `--selftest`）。
-**Gate**：
-```
-python3 scripts/probe_environment.py          # exit 0，否則 BLOCKED 並印安裝指令
-python3 scripts/ipc_pattern.py --selftest
-```
+### Phase 7 — C／C++ 跨語言互通
 
-### Phase 1 — Interleaving model
+**讀**：§0、§5、§8.8、§9.7、§10、§11.1–§11.2、§12.2、§13.3、§13.5–§13.6。
 
-**讀**：§6.2、§7、§8.4、§16。
-**建立**：`model/check.py`、`model/README.md`。
-**Gate**：`python3 model/check.py --all` 的每個結論與 §16.4 一致。若某個預期 PASS 的變體 FAIL：代表本檔的協定有錯，依 R5 處理，**不得**進入 Phase 2。
+**建立**：在 `scripts/test_all.py` 實作 interop suite。Controller 使用 Producer 所屬 engine；每案使用全新輸出目錄並沿用原 scenario 驗收。
 
-### Phase 2 — C：sys、layout、region、session、lease 核心
+**矩陣**：C/C、C/C++、C++/C、C++/C++ 四種有序 Producer／Consumer 配對；各跑 T003、T004、T017（`--batch 8`）、T021（Consumer crash），並分別使用 `always`、`cond`，共 32 案。
 
-**讀**：§5、§6、§11.1、§11.4、§12.2、§13.2。
-**建立**：C 的 L0–L2（含 syscall 計數、memfd + seals、兩種 region 來源）、`probe`、`selftest pattern`、`selftest corrupt`、CMake 的 `release / asan / tsan` preset、U1–U10、U13、U16；U14 先只做 `poll`。此階段 notify 是空函式。
-**Gate**：
-```
-python3 scripts/build_all.py --engine c --preset release,asan,tsan
-ctest：release 與 asan 全過；tsan 跑 U14(poll) 無報告
-build/c/asan/ipc-c selftest corrupt --seed 1 --iters 200000
-build/c/release/ipc-c probe --json            # 必要 capability 全為 true
-```
+**Gate**：32 案完整 PASS；檢查 exit、統計、payload verify、abort 結果與程序回收，不放寬原 scenario 判定。
 
-### Phase 3 — C：等待與通知
+### Phase 8 — 聚焦 Benchmark
 
-**讀**：§7、§13.3。
-**建立**：L3（`poll / always / cond`）、`*_until`、`wait_*`（含自動 flush）、`--spin N|auto`、`wait_slice_ms`、PRE_WAIT hook、chaos、統計計數。補 U8 重跑、U11、U12、U14（全部模式）、U15、U17。
-**Gate**：ctest 三個 preset 全過；陷阱 14 的 `grep` 為空。
+**讀**：§9.5–§9.7、§10、§13 結果驗收規則、§14。
 
-### Phase 4 — C：Controller、worker、CLI
+**建立**：`scripts/bench_all.py`、`scripts/analyze_results.py` 與固定 workload；只支援 B1、B3、B4、B8。不建立通用統計套件、socket baseline、hiccup 程式或 X1–X9 實驗。
 
-**讀**：§8、§9、§10、§12.2。
-**建立**：L4–L6 全部；統計檔與 `controller.json`；`--crash-at`、`--crash-at-syscall`；`--sessions`；`--producer-exe / --consumer-exe`。
-**Gate**（結果寫進報告）：
-```
-ipc-c run --messages 100000 --varlen --out-dir /tmp/p4a                        # exit 0
-ipc-c run --messages 100000 --varlen --batch 8 --notify cond --out-dir /tmp/p4b
-ipc-c run --duration-s 2 --warmup-s 0.5 --profile perf --out-dir /tmp/p4c
-ipc-c run --messages 100000 --crash-at producer:AFTER_TAIL_PUBLISH:500 --out-dir /tmp/p4d   # exit 2
-```
+**Gate**：`bench_all.py --profile showcase` 完成 24 次量測；兩個 engine、四種 workload 各 3 筆有效結果。保存所有樣本、環境與限制，不推論普遍效能或統計顯著性。
 
-### Phase 5 — Harness、C 全套驗證、規格凍結
+### Phase 9 — 面試展示與全新 clone 驗收
 
-**讀**：§13.4–§13.7。
-**建立**：`tests/scenarios.json`、`scripts/test_all.py`、`scripts/sweep_syscalls.py`、`scripts/build_all.py` 完整版、`c/fuzz/`。
-**Gate**：
-```
-python3 scripts/test_all.py --engine c --suite smoke,scenario,crash,stress
-python3 scripts/test_all.py --engine c --suite scenario,crash --preset asan
-python3 scripts/test_all.py --engine c --suite sweep
-python3 scripts/test_all.py --engine c --suite large,soak        # large 可 SKIPPED（註明原因）
-libFuzzer 120 秒（或 SKIPPED）
-```
-通過後打 tag `spec-freeze-v1`。之後若需改 §5–§10 的行為，必須先寫 `docs/deviations.md` 並同步改三語言。
+**讀**：§19、README、各階段報告摘要及限制；設計細節按需讀 learning guide。
 
-### Phase 6 — C++20 獨立實作
+**建立**：整理 README quick start 與能力展示；`docs/design-notes.md` 說明 ABI、等待協定、資源所有權、故障處理與保證邊界；`docs/interview-guide.md` 列出可重跑展示及常見追問。
 
-**讀**：§11.2 加 Phase 2–4 的章節。
-**分三步，每步跑對應的 unit test**：6a 核心（比照 Phase 2）→ 6b 等待（比照 Phase 3）→ 6c runtime（比照 Phase 4）。
-**Gate**：Phase 5 的指令改 `--engine cpp`（不含 libFuzzer）；`selftest corrupt` 在 asan 下通過；`grep` 確認 `cpp/` 沒有任何對 `c/` 的 include / link。
-
-### Phase 7 — Rust 獨立實作與 loom
-
-**讀**：§11.3 加 Phase 2–4 的章節。
-**分四步**：7a `Region` trait、`MmapRegion`、核心、typestate → 7b 等待 → 7c runtime → 7d `LoomRegion` 與 LM1–LM6。
-**Gate**：
-```
-cargo build --release && cargo test && cargo clippy -- -D warnings
-target/release/ipc-rust selftest corrupt --seed 1 --iters 200000
-python3 scripts/test_all.py --engine rust --suite smoke,scenario,crash,stress,sweep,large,soak
-python3 scripts/run_loom.py                    # LM1–LM4 通過；LM5、LM6 如預期失敗
-```
-報告另列每個 `unsafe` 區塊的位置與 SAFETY 摘要。Loom 若因工具限制無法表達某個測試：該項 `SKIPPED` 並說明，其餘照常。
-
-### Phase 8 — 跨語言互通
-
-**讀**：§8.8、§13.5 的 T040。
-**建立**：`test_all.py` 的 interop suite。不得為了互通而修改任何語言的核心；發現不一致時，以本檔為準修正偏離的那一方。
-**Gate**：`python3 scripts/test_all.py --suite interop` 全過。
-
-### Phase 9 — Benchmark 與報告
-
-**讀**：§14。
-**建立**：`scripts/bench_all.py`、`scripts/analyze_results.py`、`scripts/bench_compare.py`、`tools/hiccup.c`、`bench/workload.json`（§14.2、X1–X4）。
-**Gate**：
-```
-python3 scripts/bench_all.py --profile smoke
-python3 scripts/bench_all.py --profile standard
-python3 scripts/analyze_results.py --input bench/results --output bench/report
-python3 scripts/bench_compare.py --base <同一批> --new <同一批>      # 自我比較必須無回歸（檢查工具本身）
-```
-`report.md` 內沒有 INVALID 的組別；變異係數超過 15% 的組別註明並重跑一次。把本批結果另存為 `bench/baseline/`。
-
-### Phase 10 — C 版實驗：PACKED_HOT、cached peer index、socket baseline
-
-**建立**：
-- `flags` bit0 與對應的指標表；`--hook packed_hot=1`。
-- `--hook cache_peer=1`：Producer 快取 head、Consumer 快取 tail，只有在快取值顯示 full / empty 時才重新 acquire 讀取；範圍檢查只在重新讀取時做。
-- `experimental/socket_baseline/`：單一 C 程式，父 process fork 出 producer 與 consumer，以 `socketpair(AF_UNIX, SOCK_SEQPACKET)` 傳相同格式的 payload，支援 `--max-payload`、`--duration-s`、`--warmup-s`、`--messages`，輸出同 schema 的統計檔（只填適用欄位）。
-
-**Gate**：C 的 smoke + scenario + crash 重跑全過；T003、T017、T030 另以 `packed_hot=1`、`cache_peer=1` 各跑一次通過；X5–X7 產出；`bench_compare.py` 對 `bench/baseline/` 的 B1、B4（C）無回歸。
-
-### Phase 11 — C 版多 worker 拓樸：fan-in 與 MPMC
-
-**讀**：§17。
-**建立順序**：`experimental/common/`（多 worker controller）→ `experimental/fanin/` → `experimental/mpmc/`。
-**Gate**：§17.3 與 §17.7。任一項失敗或無法穩定：程式碼留在 `experimental/`，報告標示未通過，主線不受影響。
-
-### Phase 12 — GenMC（選配，限時）
-
-**讀**：R11。
-**建立**：`c/verify/genmc_spsc.c`：兩條 pthread 在靜態陣列上經 `ipc_endpoint_open_mem` 以 `poll` 模式送收 3 筆（capacity 2），斷言 FIFO 與內容。另一個變體把 tail 的 store 改成 relaxed，預期被檢出。
-**規則**：先確認 GenMC 能在本機以現有 LLVM 建置並支援所需的 C11 atomics；任何一步卡住超過一個 session 的工作量，就標 `SKIPPED` 並記錄原因。不得為了遷就工具而修改 `c/src/`。
-**Gate**：正確版本通過且錯誤變體被檢出；或有原因的 `SKIPPED`。
-
-### Phase 13 — 收尾
-
-**建立**：`README.md`（可執行的 quick start、指令總表、§20.2 的負面保證、已知限制）、`docs/design-notes.md`（依實作寫出的 memory-ordering 論證、各語言差異、驗證覆蓋）、更新 `bench/report`。
-**Gate**：全新 clone → 依 README 指令 build → `test_all.py --engine all --suite smoke` 通過。
-
----
+**Gate**：新 clone 依 README 建置 C、C++ Release 並各自通過 smoke；跑完 32 案互通；benchmark 報告能由 raw records 重生；文件連結、命令與負面保證一致。
 
 ## 16. Interleaving model（Phase 1）
 
@@ -1274,211 +1075,53 @@ python3 scripts/bench_compare.py --base <同一批> --new <同一批>      # 自
 
 ---
 
-## 17. 多 worker 拓樸（Phase 11，C only）
+## 17. 延後的選配工作
 
-### 17.1 共用的多 worker controller（`experimental/common/`）
-
-- 以原始碼方式使用 C 版 L0–L4（不修改 `c/` 下任何檔案）。
-- 管理 P 個 producer 與 C 個 consumer（各 1–8）；啟動、狀態轉移、abort 流程沿用 §8，差異只有：
-  - `DRAINING` 在**全部** producer 送出 DONE 後才設定。
-  - 任何 worker 異常結束 → 整個 session ABORTED。
-  - Worker 的 fd：3 = control；4 起為該 worker 需要的 memfd（數量由拓樸決定，以 argv 告知）。
-- 統計檔：`producer<i>.json`、`consumer<i>.json`，schema 沿用 §9.7 並加 `worker_index`。
-
-### 17.2 Fan-in：N 條 SPSC → 1 個 consumer（`experimental/fanin/`）
-
-- N（1–8）個 producer 各自擁有一條標準 SPSC session（ABI v1，`notify = always` 或 `poll`）。Producer i 的 fd 4 是自己的 memfd；Consumer 的 fd 4 … 4+N-1 是全部 N 個 memfd。
-- Consumer 迴圈：從上次的下一條開始輪詢（round-robin）各 queue 的 `try_recv`。全部回 `WOULD_BLOCK` 時：
-  ```
-  對每條 queue：e[i] = ne_epoch[i].load(acquire)
-  重新檢查每條 queue 是否 readable；有任何一條 → 回到輪詢
-  futex_waitv(waiters = {uaddr = &ne_epoch[i], val = e[i], flags = FUTEX_32}, N,
-              timeout = 現在 + wait_slice（CLOCK_MONOTONIC 絕對時間）)
-  回傳值是被喚醒的 index 或 EAGAIN / ETIMEDOUT / EINTR：一律回到輪詢
-  ```
-  `futex_waitv` 的 timeout 是**絕對時間**，與 `FUTEX_WAIT` 的相對時間不同；flags 不得帶 private。`ENOSYS` → 整個 fan-in `SKIPPED`。
-- 全部 queue 都回 `END_OF_STREAM` 才結束。
-- 驗證：每條 queue 各自做 §9.4 的檢查（seed = 基礎 seed + i）。
-
-### 17.3 Fan-in Gate
-
-```
-N = 2、4、8 × 每個 producer 1,000,000 筆 × capacity 64 × always / poll：每條 queue 計數正確、verify 全 0
-N = 4、capacity 2、wait_slice_ms 5000、每個 producer 200,000 筆：late_ready == 0
-N = 4：其中一個 producer 在 AFTER_TAIL_PUBLISH 自殺 → session ABORTED，5 s 內全部結束
-ASan preset 重跑 N = 4
-```
-
-### 17.4 Bounded MPMC（`experimental/mpmc/`）
-
-獨立 header layout（magic `"SIPCMPM1"`；`enq_pos`、`deq_pos`、兩個 epoch 各佔獨立 cache line）、單一 memfd、所有 worker 的 fd 4 都是它。
-
-```
-cell { atomic u64 seq; u32 len; u32 producer_id; payload[max_payload] }    // stride 對齊 64
-初始化：cell[i].seq = i；enq_pos = deq_pos = 0
-
-try_enqueue:
-  pos = enq_pos.load(relaxed)
-  loop:
-    c = &cell[pos & mask]; seq = c.seq.load(acquire)
-    dif = (int64)(seq - pos)
-    if dif == 0:  if enq_pos.compare_exchange_weak(pos, pos + 1, relaxed): break
-    elif dif < 0: return WOULD_BLOCK
-    else:         pos = enq_pos.load(relaxed)
-  寫 len、producer_id、payload
-  c.seq.store(pos + 1, release)
-
-try_dequeue:
-  pos = deq_pos.load(relaxed)
-  loop:
-    c = &cell[pos & mask]; seq = c.seq.load(acquire)
-    dif = (int64)(seq - (pos + 1))
-    if dif == 0:  if deq_pos.compare_exchange_weak(pos, pos + 1, relaxed): break
-    elif dif < 0: return WOULD_BLOCK
-    else:         pos = deq_pos.load(relaxed)
-  len 只讀一次並檢查範圍；複製 payload
-  c.seq.store(pos + capacity, release)
-```
-
-### 17.5 MPMC 的等待與結束
-
-- 等待：只支援 `poll` 與 `always`（每次成功操作 bump 對應 epoch 並 `FUTEX_WAKE(1)`）；等待迴圈沿用 §7.2（無 staging）。
-- Consumer 在 `DRAINING` 且 dequeue 得到 `WOULD_BLOCK` 時：重讀 state 後再試一次 dequeue，仍為空才視為 END_OF_STREAM。
-- 不嘗試修復「已保留未發布」的 cell；持有它的 producer 死掉 → session ABORTED。
-
-### 17.6 MPMC 的驗證
-
-- Payload：`[0..8)` = 該 producer 的區域序號，`[8..16)` = producer_id，其餘為 §9.1 pattern（seed = 基礎 seed + producer_id）。
-- 每個 consumer 對每個 producer 維護：收到筆數、序號總和、上一個序號（必須嚴格遞增）。
-- Python 檢查：對每個 producer，所有 consumer 的筆數總和 = 送出數；序號總和 = `n(n-1)/2`；無遞減違規；無 corrupt。
-
-### 17.7 MPMC Gate
-
-```
-1P1C、2P2C、4P4C、4P1C、1P4C × capacity 4 / 1024 × 每個 producer 1,000,000 筆 × poll / always：通過 §17.6
-2P2C、capacity 2、wait_slice_ms 5000、每個 producer 500,000 筆：late_ready == 0
-producer 在 CAS 成功後、seq 發布前自殺 → session ABORTED，5 s 內全部結束
-ASan preset 重跑 2P2C
-Benchmark X8、X9 產出
-```
-
-README 必須寫明：此 MPMC 的 try 操作不使用 lock，但單一 dequeuer 可能因某個 enqueuer 停在「已保留未發布」而無法前進，因此不宣稱 lock-free，也不宣稱 crash-safe。
-
----
+Rust／loom、GenMC、PACKED_HOT、cached peer index、socket baseline、fan-in 與 MPMC 已撤出目前規格，沒有活躍 Gate 或自動待辦。Phase 9 完成後，只有重新確認面試價值、時間與驗收方法才另立提案；不得從舊 v3 直接續做。
 
 ## 18. Repository 結構
 
 ```
-shm-ipc/
+shm_ipc/
+├── AGENTS.md
 ├── CLAUDE.md
+├── HANDOFF.md
 ├── PROGRESS.md
-├── README.md                     # Phase 13
+├── README.md
 ├── docs/
-│   ├── PLAN.md                   # 本檔
-│   ├── deviations.md             # 有偏離才建立
-│   └── design-notes.md           # Phase 13
-├── model/    check.py  README.md                 # Phase 1
-├── c/        CMakeLists.txt  include/  src/  tests/  fuzz/  verify/
-├── cpp/      CMakeLists.txt  include/  src/  tests/
-├── rust/     Cargo.toml  Cargo.lock  src/  tests/
+│   ├── PLAN.md
+│   ├── deviations.md
+│   ├── design-notes.md       # Phase 9
+│   ├── interview-guide.md    # Phase 9
+│   ├── framework/
+│   └── learning/
+├── model/
+├── c/
+├── cpp/
 ├── scripts/
-│   ├── probe_environment.py  ipc_pattern.py
-│   ├── build_all.py  test_all.py  sweep_syscalls.py  run_loom.py
-│   └── bench_all.py  analyze_results.py  bench_compare.py
-├── tests/    scenarios.json
-├── tools/    hiccup.c                             # Phase 9
-├── experimental/
-│   ├── socket_baseline/                           # Phase 10
-│   ├── common/  fanin/  mpmc/                     # Phase 11
-├── bench/    workload.json  results/  baseline/  report/
-└── reports/  environment.json  phase-<N>.json
+├── tests/
+├── reports/
+└── bench/
 ```
 
-`.gitignore`：`build/`、`rust/target/`、`test-out/`、`bench/results/`（`bench/baseline/` 與 `bench/report/` 進版控）。
+`.gitignore` 排除 `build/`、`test-out/`、`bench/results/` 與 Python 暫存檔；正式摘要和必要原始證據存於 `reports/`。
 
----
+## 19. 完成定義
 
-## 19. 給 Claude Code 的檔案與指令
+### 19.1 主線完成（Phase 0–9）
 
-### 19.1 `CLAUDE.md` 內容（Phase 0 建立）
+- Phase 0–6 的 PASS 依既有 PROGRESS 與報告保留。
+- §16 模型符合預期；C 與 C++ 原 Gate 均完整通過。
+- Phase 7 的 32 個 C／C++ 互通案例全 PASS。
+- Phase 8 的 24 筆 benchmark 有完整 raw 結果、環境資訊及有限結論。
+- Phase 9 在全新 clone 重建 C、C++，各自通過 smoke；README、設計說明與展示命令可重做。
+- 未執行或只有局部執行的項目標示 SKIPPED、PARTIAL 或 NOT_STARTED，不可寫成 PASS。
 
-```markdown
-# shm-ipc
+### 19.2 README 必須說明的保證邊界
 
-權威規格：docs/PLAN.md。進度：PROGRESS.md。
-
-## 每次開工
-1. 讀 PROGRESS.md 找第一個未完成的 Phase。
-2. 讀 docs/PLAN.md 的 §0、§15 該 Phase、以及該 Phase「讀」列出的章節。
-3. 只做該 Phase。跑 Gate。寫 reports/phase-<N>.json。更新 PROGRESS.md。commit + tag。
-
-## 不可違反
-- 不做 storage / network / broker / kernel module / eBPF / perf PMU（PLAN §1.2）。
-- C、C++、Rust 核心互不依賴。
-- PLAN §2 的決策 D1–D25 不得改回。
-- 所有 syscall 經過 L0 sys 模組。
-- 協定檢查不用 assert()。不用 FUTEX_PRIVATE_FLAG。
-- 共享記憶體的欄位一次操作只讀一次，檢查後才用。
-- 進入等待前先 flush staged / deferred。
-- 測試失敗先找 root cause；不靠調 sleep / timeout 過關。
-- 沒跑過的測試不寫 PASS；規格做不到時寫 docs/deviations.md。
-- 輸出與 log 用英文；註解與文件用台灣繁體中文。
-
-## 常用指令
-python3 scripts/build_all.py --engine all --preset release
-python3 scripts/test_all.py --engine all --suite smoke
-python3 model/check.py --all
-```
-
-### 19.2 啟動指令（第一次）
-
-```
-請讀 docs/PLAN.md 的 §0–§4 與 §15 的 Phase 0。
-依 §19.1 建立 CLAUDE.md，建立 PROGRESS.md，然後只執行 Phase 0。
-執行 Gate 指令，把實際輸出寫進 reports/phase-0.json 後回報。
-缺套件時印出安裝指令並標記 BLOCKED，不要自行使用 sudo。
-```
-
-### 19.3 後續每個 Phase
-
-```
-依 CLAUDE.md 的「每次開工」流程，執行下一個尚未完成的 Phase。
-開始前先列出：本 Phase 會動到的檔案、相關的 Invariant（PLAN §6.1）與陷阱（PLAN §12.2）。
-完成後回報：修改的檔案、實際執行的指令與結果、Gate 狀態、已知限制。
-Gate 未過不得進入下一個 Phase。
-```
-
-### 19.4 Session 切分
-
-每個 Phase 一個 Claude Code session；Phase 6 依 6a / 6b / 6c、Phase 7 依 7a / 7b / 7c / 7d、Phase 11 依 common / fanin / mpmc 各開一個 session。換 session 不需要重貼規格。
-
----
-
-## 20. 完成定義
-
-### 20.1 主線完成（Phase 0–9）
-
-- Model 的結論與 §16.4 一致。
-- 三語言各自可 build / run / 正常結束 / abort 清理，互不依賴。
-- 三語言的 U1–U17 與 T001–T036 全部 PASS（`large` 允許有原因的 SKIPPED）。
-- C / C++ 的 scenario、crash、corrupt 在 ASan + UBSan 下通過；U14 在 TSan 下無報告。
-- Rust 的 LM1–LM4 通過、LM5–LM6 如預期失敗（或有原因的 SKIPPED）。
-- T040 互通全過。
-- Benchmark 報告含 §14.2 全部組別、X1–X4、工程成本表、驗證覆蓋表。
-
-### 20.2 README 必須寫明的負面保證
-
-- Crash 後不保證任何訊息交付，不提供 exactly-once，不修復舊 session。
-- 只支援 x86-64 Linux；跨語言互通只在本機驗證。
-- 對不可信對端的保證範圍如 §6.5；不保證惡意對端下的 liveness。
-- Model 與 loom 的結論只涵蓋它們實際窮舉的小參數與所模擬的記憶體模型；C / C++ 的 memory ordering 除了選配的 GenMC 外，沒有工具層級的弱序驗證。
-- `ALWAYS` 模式每次發布含一次 `futex_wake` syscall；只有 `POLL` 模式的 try 路徑是純 user space。阻塞 API 不是 lock-free。
-- WSL2 上的數字只適用於同一環境內的相對比較。
-
-### 20.3 進階項目的處置
-
-| 項目 | Phase | 未通過時 |
-|---|---|---|
-| PACKED_HOT、cached peer index、socket baseline | 10 | 移除該 hook 或保留為已知失敗，主線不變 |
-| Fan-in、MPMC | 11 | 留在 `experimental/`，標示未通過 |
-| GenMC | 12 | `SKIPPED` 並記錄原因 |
+- Crash 後不保證訊息交付；不提供 exactly-once，也不修復舊 session。
+- 僅支援 x86-64 little-endian Linux；互通只在目前平台驗證。
+- 對不可信對端的防禦僅涵蓋 §6.5 明列條件；不保證惡意對端下的 liveness。
+- Model 只涵蓋 §16 實際窮舉的小參數與簡化記憶體模型；原生測試不證明任意排程或弱序正確。
+- ALWAYS 發布會呼叫 futex_wake；POLL try 路徑不進 futex；阻塞 API 不宣稱 lock-free。
+- WSL2 數據只供同一環境的相對比較，不外推至其他硬體或一般效能。

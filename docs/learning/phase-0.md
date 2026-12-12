@@ -1,6 +1,8 @@
 # Phase 0：先把環境與比較基準釘清楚
 
-Phase 0 準備兩件事：確認這台機器具備後續開發的基本條件，以及建立三種語言共同採用的測試向量。完成後可以開始驗證協定模型；共享記憶體佇列、futex 等待與跨程序故障處置，會在後續階段實作。
+Phase 0 準備兩件事：確認這台機器具備後續開發的基本條件，以及建立共用測試向量。完成後可以開始驗證協定模型；共享記憶體佇列、futex 等待與跨程序故障處置，會在後續階段實作。
+
+本頁保留 Phase 0 當時的環境探查紀錄。現行必要工具與主線範圍以 [開發環境](../development/README.md) 和 [PLAN §3](../PLAN.md) 為準；Rust 為選配，fan-in 已撤出主線。
 
 這一階段最值得練習的是判讀證據。找得到編譯器、成功讀到版本、實際執行跨程序測試，各自回答不同問題。把這些層次分清楚，日後追查「編得過，為什麼還會卡住」才有可靠的起點。
 
@@ -36,14 +38,14 @@ python3 scripts/ipc_pattern.py --selftest
 
 ## 為什麼程式要放在 WSL 的 Linux 檔案系統
 
-目前路徑是 `/home/user/src/shm_ipc`。Windows 檔案總管可能把同一位置顯示為 `\\wsl.localhost\Ubuntu-26.04\home\user\src\shm_ipc`；這只是存取方式不同，專案仍位於 WSL 的 Linux 檔案系統。
+repo 應放在 WSL 的 Linux 檔案系統；從 Windows 檔案總管存取時，顯示的路徑形式不同，不代表檔案移到了 Windows 磁碟。
 
 規格要求不要放在 `/mnt/c`。建置會產生許多小檔案，檔案系統的權限、大小寫與跨系統存取行為也會影響工具的使用。把程式、建置與測試都留在同一個 Linux 環境，較容易重現問題。這項檢查本身沒有量測兩種檔案系統的效能差異。
 
 從 PowerShell 啟動工具時，也應讓編譯與測試在 WSL 內執行。例如：
 
 ```powershell
-wsl.exe -d Ubuntu-26.04 --cd /home/user/src/shm_ipc --exec python3 scripts/probe_environment.py
+python scripts/dev.py python3 -B scripts/probe_environment.py
 ```
 
 看到 Windows 路徑不代表應該改用 Windows Python。先確認程式在哪個作業系統內執行，再判讀它找到的編譯器與資源。
@@ -55,14 +57,14 @@ wsl.exe -d Ubuntu-26.04 --cd /home/user/src/shm_ipc --exec python3 scripts/probe
 | 項目 | 規格條件 | 這項條件的用途 |
 |---|---|---|
 | CPU 架構 | x86-64 | 固定本專案支援範圍，避免把別的架構默默當成已支援 |
-| 位元組順序 | little-endian | 讓三語言用相同方式解讀 ABI 與 payload |
+| 位元組順序 | little-endian | 讓不同 engine 用相同方式解讀 ABI 與 payload |
 | 頁面大小 | 4096 bytes | 對齊固定大小的共享 header 與 mapping 假設 |
 | CPU 數 | 至少 2 | 提供基本的雙端執行條件；仍須另外處理 affinity 與排程 |
 | 可用記憶體 | 至少 2 GiB | 留出建置與一般測試所需的資源 |
 | GCC | 至少 12 | 提供 C11 與 C++20 實作所需的編譯工具 |
 | CMake | 至少 3.22 | 配合後續建置設定 |
 | Python | 至少 3.10 | 執行參考演算法與測試 harness |
-| Rust | stable，至少 1.75，含 cargo | 建置獨立的 Rust engine |
+| Rust | stable，至少 1.75，含 cargo | 當時規劃的獨立 Rust engine；目前為選配 |
 
 Clang／libFuzzer 的缺漏依規格處理為 fuzz 能力限制；其他選配工具的結果也應分開記錄。判讀時要看每一項的必要性與原因，不能只看報告裡是否出現 `missing`。
 
@@ -176,7 +178,7 @@ Phase 0 檢查的是這些數值規則。實際迴圈花多少時間、是否降
 
 ## 失敗時怎麼縮小範圍
 
-以下是預演的排查方法，供遇到同類症狀時使用；它們不是本專案已發生的缺陷紀錄。
+遇到類似現象時可先查下列證據。這些是預先整理的排查方式，不代表本專案曾發生該缺陷。
 
 | 症狀 | 先查的證據 | 能區分原因的下一步 |
 |---|---|---|

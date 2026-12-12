@@ -38,7 +38,7 @@ Windows 宿主使用同一個 launcher，例如：
 python scripts/dev.py python3 -B scripts/test_all.py --engine c --suite smoke
 ```
 
-`build_all.py` 的 `--engine all` 表示要求三個 engine 都可建置。目前仍缺 C++ 或 Rust 來源時，它會指出缺項並回傳 BLOCKED，不會只建 C 就聲稱整組完成。Phase 5 的 Gate 因此明確使用 `--engine c`。
+`build_all.py` 的 `--engine all` 保留舊版三 engine 語義；Phase 5 執行時 C++ 與 Rust 尚未完成，所以當時的 Gate 明確使用 `--engine c`。目前主線 Gate 使用 `--engine c` 或 `--engine cpp`；Rust 未實作時，`all` 仍會因缺少選配 engine 回報 BLOCKED。
 
 ## 從 T009 的參數追到判定
 

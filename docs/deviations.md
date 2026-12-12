@@ -78,3 +78,39 @@ epoch、waiters 與 attached 皆透過 atomic_ref 存取。不可變 header 欄�
 PSS、fd、最少樣本數或 timeout 判定。加入固定時鐘的截止前／等於截止／截止後測試，
 再重新執行完整 Gate。原始失敗與主動中斷的 Release 輸出留在
 `reports/phase-6/pre-soak-fix/`，不當作通過證據。
+
+## D008：主線聚焦 C／C++，收斂後續範圍
+
+2026-11-15，Phase 6 完成後的規劃檢查。使用者確認以 C／C++ 的 Linux 系統軟體與
+韌體面試展示為主，Rust 改為選配。Phase 0–6 的實作、報告、commit 與 tag 保留；
+後續重編為 Phase 7 兩語言互通、Phase 8 聚焦量測、Phase 9 展示與重建驗收。
+
+尚未實作的 Rust／loom、PACKED_HOT、cached peer index、socket baseline、多 worker
+拓樸與 GenMC 不再是主線完成條件。這是範圍與效益取捨，不宣稱它們技術上無法實作。
+原規劃另有 `--hook` 一律禁止用於 benchmark、效能實驗卻依賴 hook 的衝突；fan-in
+的獨立 magic、SPSC ABI 與可共用層級也有不同敘述。撤回這些未實作的要求，不另加
+一套實驗架構來解決它們。D20、D22、D23 的編號保留作歷史識別，主線不再要求實作。
+
+主線環境與完成 Gate 僅要求 C／C++；Rust／Cargo 不得阻擋兩語言的環境檢查。
+`--engine all` 的既有三語言語義不變，主線命令改為明列 `c` 與 `cpp`，避免為規劃
+收斂而修改受驗證的 harness。互通矩陣為四種有序語言組合、四個情境及兩種通知模式，
+共 32 個案例。量測限兩語言與少數預先固定的對照，不再要求全套進階實驗與統計回歸工具。
+
+只維護 `docs/PLAN.md` 這份權威規格。原始 v3 Markdown 與 HTML 保留為來源，不預設
+載入，也不複製另一份大型選配規格。既有 ABI v1、資料路徑、故障注入與歷史失敗證據不刪除。
+
+## D009：50 ms 是等待請求上限，不是排程保證
+
+2026-11-15，後續規劃檢查。原 I10 與 §12.2 要求任何等待在 50 ms 內檢查 state
+與 control fd；user-space 無法保證 OS 或虛擬機何時重新排程。這也與 U15 刻意
+不帶 control fd、使用 5000 ms futex 切片的測試目的衝突。
+
+最小修正：有 control fd 時，futex 的請求切片上限是 50 ms，再受原始絕對 deadline
+限制；執行緒取得 CPU 後依原等待迴圈重檢 state、predicate 與控制事件。沒有 control fd
+的核心測試可使用 5000 ms 切片。這只釐清現有 C／C++ 行為，不改等待演算法、deadline、
+測試參數或 `late_ready == 0` 的驗收條件。
+
+U15 才是無 control fd 的長切片觀察；T032／T035 的 worker 仍帶控制監看，不能把 CLI
+的 5000 ms 當成每次實際 futex 請求長度。`late_ready` 表示切片逾時後 predicate 已就緒，
+本身不能證明某次 lost wakeup，也不能把系統停頓一律歸因於 queue；Phase 6 的失敗與環境
+觀察仍以原報告的範圍保存。

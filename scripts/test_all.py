@@ -449,7 +449,7 @@ def main(argv=None):
     if not suites or any(suite not in SUITES for suite in suites):
         parser.error("Unknown or empty suite")
     if "interop" in suites:
-        parser.error("The interop suite belongs to Phase 8 and is not available yet")
+        parser.error("The interop suite belongs to Phase 7 and is not available yet")
     try:
         document = load_catalog()
         cases = select_cases(document, suites, args.case)

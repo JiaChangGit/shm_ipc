@@ -231,9 +231,9 @@ build/cpp/release/ipc-cpp run --messages 100000 --crash-at producer:AFTER_TAIL_P
 
 這是當時建置圖的證據；後續加入等待與 runtime 後，仍須重新檢查最終三個 preset 的編譯與連結圖，並解析 C++ 的本地 include，確認它們留在 cpp 目錄。來源掃描另檢查 L0 以外的明確 Linux 呼叫、private futex flag 與 runtime assert；`sys::poll` 這類已限定到 L0 的呼叫是允許的。文字掃描沒有完整解析 C++，仍需結合實際建置圖與審查，不能把正規表示式當成完整的程式分析器。
 
-6c 加入後，三個 preset 的 compilation database 都是 19 個 entry、16 個不同的 C++ translation unit；同一個 `control.cpp`、`worker.cpp` 會分別編入執行檔與測試，所以兩個數字不同。完整 Gate 結束後重新檢查，仍沒有發現對專案 `c/`、`rust/` 的 include 或 library 相依，專案內的靜態 library 只有 `libipc-cpp-core.a` 與 `libipc-cpp-selftest.a`；建置圖雜湊會連同最終證據保存。使用 Linux／libc API 與連結另一個 IPC engine 的核心，是不同的依賴關係。
+6c 加入後，三個 preset 的 compilation database 都是 19 個 entry、16 個不同的 C++ translation unit；同一個 `control.cpp`、`worker.cpp` 會分別編入執行檔與測試，所以兩個數字不同。完整 Gate 結束後重新檢查，沒有發現對專案 C 核心的 include 或 library 相依；專案內的靜態 library 只有 `libipc-cpp-core.a` 與 `libipc-cpp-selftest.a`。建置圖雜湊會連同最終證據保存。使用 Linux／libc API 與連結另一個 IPC engine 的核心，是不同的依賴關係。
 
-三語言共用規格、向量與 Python 腳本，不等於可以共用另一個 engine 的核心。Python 測試重用相同驗收條件，測試時選 C++ binary，與 C++ include／link C library 是不同的依賴關係。相同 ABI 的靜態檢查與各自的程序測試，也還不是 C／C++ process 互通證據；後者留在 Phase 8。
+C 與 C++ 共用規格、向量與 Python 腳本，不等於可以共用另一個 engine 的核心。Python 測試重用相同驗收條件，測試時選 C++ binary，與 C++ include／link C library 是不同的依賴關係。相同 ABI 的靜態檢查與各自的程序測試，也還不是 C／C++ process 互通證據；互通 Gate 排在 Phase 7。
 
 另一個檢查方向是確認沒有為了讓新實作過關而放寬既有驗收。以 `phase-5` tag 為基準，`c/`、`scripts/` 與 `tests/scenarios.json` 原本追蹤的 41 個檔案，在第一次完整 Gate 前逐檔相同；後來的 D007 只修改這個集合中的 `scripts/ipc_test_support.py`。C 程式、其他共用腳本與案例目錄仍須保持相同。另有 `tests/test_ipc_support.py` 補上 D007 測試，它原本就不在這 41 檔的選取中。報告會分別列出預期修改與未預期修改，不能在修過 harness 後繼續聲稱全部 bytes 未變。
 
