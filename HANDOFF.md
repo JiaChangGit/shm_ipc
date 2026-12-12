@@ -13,20 +13,22 @@
 
 ## 已完成
 
-Phase 0–6 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 runtime 已獨立完成，含 lease/copy、batch、poll/always/cond、正常排空、crash abort、syscall sweep、ASan/UBSan、TSan 與長時間案例。Gate 數字與限制以 reports/phase-5.json、reports/phase-6.json 為準；歷史失敗保留在報告中，不得改寫成通過。
+Phase 0–7 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 runtime 已獨立完成，含 lease/copy、batch、poll/always/cond、正常排空、crash abort、syscall sweep、ASan/UBSan、TSan 與長時間案例。Gate 數字與限制以 reports/phase-5.json、reports/phase-6.json 為準；歷史失敗保留在報告中，不得改寫成通過。
 
-## 下一步：Phase 7
+Phase 7 的互通 suite 由既有案例展開，另查兩端的 engine 與喚醒方式（D010）。報告出現「waits ended by the slice」時，先查兩邊的 epoch、waiters 位置，不要放寬門檻或重跑到通過。
 
-目標：完成兩套既有 binary 的跨語言程序互通；不改核心演算法或 ABI。
+## 下一步：Phase 8
+
+目標：固定 workload 的描述性量測，C 與 C++ 各四種 workload、每種 3 次，共 24 次。不改核心演算法或 ABI。
 
 開始前只讀：
 
-- PLAN §0、§15 Phase 7
-- PLAN §5、§8.8、§9.7、§10、§11.1–§11.2、§12.2、§13.3、§13.5–§13.6
+- PLAN §0、§15 Phase 8
+- PLAN §9.5–§9.7、§10、§13 的結果驗收規則、§14
 
-矩陣固定為四個有序 Producer／Consumer 組合：C/C、C/C++、C++/C、C++/C++。Controller 使用 Producer 所屬 engine。每組跑 T003、T004、T017 batch 8、T021 Consumer crash；各跑 always 和 cond，共 32 案。test_all.py 目前拒絕 interop suite；Phase 7 要實作矩陣、保存每案結果並套用原 scenario 驗收，不可把尚未存在的 runner 當成功。
+要建立 scripts/bench_all.py 與 scripts/analyze_results.py；bench/results/ 不進版控，bench/report/ 的報告要能由原始結果重生。數字只描述這台機器，不做顯著性或「哪個語言較快」的結論。
 
-Gate 未過不得進 Phase 8。不可新增 Rust、MPMC、MCP server、benchmark 選項或其他核心功能。
+Gate 未過不得進 Phase 9。不可新增 Rust、MPMC、MCP server、其他 workload 或核心功能。
 
 ## 工作邊界
 

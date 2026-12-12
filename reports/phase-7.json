@@ -1,0 +1,437 @@
+{
+  "phase": 7,
+  "status": "PASS",
+  "recorded_at": "2026-12-12T16:21:39.505118+00:00",
+  "git_commit": "f70f8ad3edf5262aaced71ab8509484d6f2298cc",
+  "version_note": "The gate, the repeats and the regression ran on this commit; documents and this report were added afterwards. phase-7 tags the later evidence commit. No engine source changed since the phase-6 tag.",
+  "commands": [
+    {
+      "cmd": "python3 -B scripts/build_all.py --engine c --preset release,asan",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/build_all.py",
+        "--engine",
+        "c",
+        "--preset",
+        "release,asan"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.265,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/build/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/build_all.py --engine cpp --preset release,asan",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/build_all.py",
+        "--engine",
+        "cpp",
+        "--preset",
+        "release,asan"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.184,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/build-cpp/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --suite interop --preset release --output-dir test-out/phase-7/gate-release",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/test_all.py",
+        "--suite",
+        "interop",
+        "--preset",
+        "release",
+        "--output-dir",
+        "test-out/phase-7/gate-release"
+      ],
+      "exit": 0,
+      "duration_seconds": 33.609,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/gate-release/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --suite interop --preset asan --output-dir test-out/phase-7/gate-asan",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/test_all.py",
+        "--suite",
+        "interop",
+        "--preset",
+        "asan",
+        "--output-dir",
+        "test-out/phase-7/gate-asan"
+      ],
+      "exit": 0,
+      "duration_seconds": 37.914,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/gate-asan/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --engine c --suite smoke,scenario,crash --output-dir test-out/phase-7/regress-c",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/test_all.py",
+        "--engine",
+        "c",
+        "--suite",
+        "smoke,scenario,crash",
+        "--output-dir",
+        "test-out/phase-7/regress-c"
+      ],
+      "exit": 0,
+      "duration_seconds": 44.084,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/regress-c/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --engine cpp --suite smoke,scenario,crash --output-dir test-out/phase-7/regress-cpp",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/test_all.py",
+        "--engine",
+        "cpp",
+        "--suite",
+        "smoke,scenario,crash",
+        "--output-dir",
+        "test-out/phase-7/regress-cpp"
+      ],
+      "exit": 0,
+      "duration_seconds": 48.568,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/regress-cpp/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --engine c --suite scenario,crash --preset asan --output-dir test-out/phase-7/regress-c-asan",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/test_all.py",
+        "--engine",
+        "c",
+        "--suite",
+        "scenario,crash",
+        "--preset",
+        "asan",
+        "--output-dir",
+        "test-out/phase-7/regress-c-asan"
+      ],
+      "exit": 0,
+      "duration_seconds": 59.469,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/regress-c-asan/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --engine cpp --suite scenario,crash --preset asan --output-dir test-out/phase-7/regress-cpp-asan",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/test_all.py",
+        "--engine",
+        "cpp",
+        "--suite",
+        "scenario,crash",
+        "--preset",
+        "asan",
+        "--output-dir",
+        "test-out/phase-7/regress-cpp-asan"
+      ],
+      "exit": 0,
+      "duration_seconds": 63.678,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/regress-cpp-asan/result.json",
+      "summary": "PASS"
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests -v",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "duration_seconds": 5.05,
+      "capture_complete": true,
+      "evidence": "reports/phase-7/python-tests/result.json",
+      "summary": "PASS"
+    }
+  ],
+  "tests": {
+    "passed": 528,
+    "failed": 0,
+    "skipped": [],
+    "counting": "32 release and 32 ASan interop cases, the regression cases of both engines and the Python test methods. The ten repeats and the planted errors are reported separately. These are not unique behaviours."
+  },
+  "gate": {
+    "counts": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "complete_coverage": true,
+    "duration_seconds": 33.555479,
+    "waits_by_pair": {
+      "c->c": {
+        "producer": {
+          "futex_waits": 40383,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 512,
+          "slice_timeouts": 0
+        }
+      },
+      "c->cpp": {
+        "producer": {
+          "futex_waits": 46937,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 564,
+          "slice_timeouts": 0
+        }
+      },
+      "cpp->c": {
+        "producer": {
+          "futex_waits": 40298,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 428,
+          "slice_timeouts": 0
+        }
+      },
+      "cpp->cpp": {
+        "producer": {
+          "futex_waits": 49178,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 366,
+          "slice_timeouts": 0
+        }
+      }
+    }
+  },
+  "additional_asan_run": {
+    "counts": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "complete_coverage": true,
+    "duration_seconds": 37.855321,
+    "waits_by_pair": {
+      "c->c": {
+        "producer": {
+          "futex_waits": 45094,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 429,
+          "slice_timeouts": 0
+        }
+      },
+      "c->cpp": {
+        "producer": {
+          "futex_waits": 146246,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 117,
+          "slice_timeouts": 0
+        }
+      },
+      "cpp->c": {
+        "producer": {
+          "futex_waits": 40103,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 85106,
+          "slice_timeouts": 0
+        }
+      },
+      "cpp->cpp": {
+        "producer": {
+          "futex_waits": 52901,
+          "slice_timeouts": 0
+        },
+        "consumer": {
+          "futex_waits": 2846,
+          "slice_timeouts": 0
+        }
+      }
+    }
+  },
+  "repeats": {
+    "runs": 10,
+    "cases": 320,
+    "passed": 320,
+    "failed": 0,
+    "slice_timeouts": 0,
+    "detail": "reports/phase-7/repeats.json"
+  },
+  "planted_layout_errors": {
+    "detail": "reports/phase-7/planted-layout-errors.json",
+    "length": {
+      "planted_in": "a copy of cpp/src/layout.hpp, structure and static_asserts together",
+      "meaning": "slot length (+8) and reserved (+12) exchanged",
+      "cpp_native_ctest": "22 of 22 passed",
+      "cpp_smoke_and_scenario": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cross_language_before_D010": {
+        "passed": 0,
+        "of": 16
+      }
+    },
+    "epochs": {
+      "planted_in": "a copy of cpp/src/layout.hpp, structure and static_asserts together",
+      "meaning": "not_empty_epoch (0x200) and not_full_epoch (0x280) exchanged",
+      "cpp_native_ctest": "22 of 22 passed",
+      "cpp_smoke_and_scenario": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cross_language_before_D010": {
+        "passed": 12,
+        "of": 16
+      },
+      "cross_language_after_D010": {
+        "passed": 0,
+        "of": 16
+      },
+      "same_language_after_D010": {
+        "passed": 16,
+        "of": 16
+      }
+    },
+    "waiters": {
+      "planted_in": "a copy of cpp/src/layout.hpp, structure and static_asserts together",
+      "meaning": "not_empty_waiters (0x240) and not_full_waiters (0x2c0) exchanged; COND only",
+      "cpp_native_ctest": "22 of 22 passed",
+      "cpp_smoke_and_scenario": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cross_language_before_D010": {
+        "passed": 14,
+        "of": 16
+      },
+      "cross_language_after_D010": {
+        "passed": 8,
+        "of": 16
+      },
+      "same_language_after_D010": {
+        "passed": 16,
+        "of": 16
+      }
+    }
+  },
+  "regression": {
+    "regress-c": {
+      "counts": {
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0
+      },
+      "duration_seconds": 44.027756,
+      "suites": [
+        "smoke",
+        "scenario",
+        "crash"
+      ],
+      "preset": "release"
+    },
+    "regress-cpp": {
+      "counts": {
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0
+      },
+      "duration_seconds": 48.506555,
+      "suites": [
+        "smoke",
+        "scenario",
+        "crash"
+      ],
+      "preset": "release"
+    },
+    "regress-c-asan": {
+      "counts": {
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0
+      },
+      "duration_seconds": 59.411152,
+      "suites": [
+        "scenario",
+        "crash"
+      ],
+      "preset": "asan"
+    },
+    "regress-cpp-asan": {
+      "counts": {
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0
+      },
+      "duration_seconds": 63.615132,
+      "suites": [
+        "scenario",
+        "crash"
+      ],
+      "preset": "asan"
+    }
+  },
+  "evidence_archives": {
+    "gate-release": {
+      "path": "reports/phase-7/evidence/gate-release.tar.gz",
+      "sha256": "7cbb4be44fee14b8f80efe433e5ca90059deeda6d166cbf3c3295de423e01493",
+      "bytes": 43642
+    },
+    "gate-asan": {
+      "path": "reports/phase-7/evidence/gate-asan.tar.gz",
+      "sha256": "0a977b92ea298b6639f87b4a7356583dcd1c11c1ca3458f7b0292fd3b44f1fe3",
+      "bytes": 45297
+    }
+  },
+  "known_limitations": [
+    "One x86-64 WSL2 host and one compiler set. Passing here says nothing about a weaker memory model.",
+    "A SIGKILLed consumer writes no statistics; in the eight T021 cases its engine is known only from the path the controller started.",
+    "The wake-up verdict needs more than one timed-out wait and more than half of the waits; a rare lost wakeup is outside its reach.",
+    "Chaos, stress, syscall sweep, large and soak were not run across languages, and the stress, sweep, large and soak suites of each engine were not repeated in this phase.",
+    "T003 with exchanged futex words takes from seconds to more than the 30 s limit, so the number of cases that passed before D010 varies between runs."
+  ],
+  "deviations": {
+    "new_in_phase_7": [
+      "D010"
+    ],
+    "document": "docs/deviations.md"
+  }
+}

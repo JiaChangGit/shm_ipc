@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/test_all.py",
+    "--engine",
+    "c",
+    "--suite",
+    "scenario,crash",
+    "--preset",
+    "asan",
+    "--output-dir",
+    "test-out/phase-7/regress-c-asan"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 59.469,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN engine=c case=T001-p64\nPASS engine=c case=T001-p64 duration=0.037\nRUN engine=c case=T001-p256\nPASS engine=c case=T001-p256 duration=0.034\nRUN engine=c case=T001-p4096\nPASS engine=c case=T001-p4096 duration=0.033\nRUN engine=c case=T002-n64\nPASS engine=c case=T002-n64 duration=0.033\nRUN engine=c case=T002-n65\nPASS engine=c case=T002-n65 duration=0.034\nRUN engine=c case=T002-n129\nPASS engine=c case=T002-n129 duration=0.034\nRUN engine=c case=T003\nPASS engine=c case=T003 duration=0.121\nRUN engine=c case=T004\nPASS engine=c case=T004 duration=4.073\nRUN engine=c case=T005\nPASS engine=c case=T005 duration=1.240\nRUN engine=c case=T006\nPASS engine=c case=T006 duration=0.321\nRUN engine=c case=T007\nPASS engine=c case=T007 duration=0.799\nRUN engine=c case=T008\nPASS engine=c case=T008 duration=0.121\nRUN engine=c case=T009\nPASS engine=c case=T009 duration=0.331\nRUN engine=c case=T010\nPASS engine=c case=T010 duration=3.033\nRUN engine=c case=T011\nPASS engine=c case=T011 duration=0.120\nRUN engine=c case=T012-always\nPASS engine=c case=T012-always duration=2.543\nRUN engine=c case=T012-poll\nPASS engine=c case=T012-poll duration=2.541\nRUN engine=c case=T013\nPASS engine=c case=T013 duration=0.559\nRUN engine=c case=T014-1000\nPASS engine=c case=T014-1000 duration=0.080\nRUN engine=c case=T014-auto\nPASS engine=c case=T014-auto duration=0.096\nRUN engine=c case=T015\nPASS engine=c case=T015 duration=0.240\nRUN engine=c case=T016\nPASS engine=c case=T016 duration=1.985\nRUN engine=c case=T017-batch8\nPASS engine=c case=T017-batch8 duration=0.305\nRUN engine=c case=T017-batch64\nPASS engine=c case=T017-batch64 duration=1.247\nRUN engine=c case=T017-capacity4\nPASS engine=c case=T017-capacity4 duration=12.826\nRUN engine=c case=T017-lease\nPASS engine=c case=T017-lease duration=0.304\nRUN engine=c case=T018\nPASS engine=c case=T018 duration=0.034\nRUN engine=c case=T020-before_slot_write-1\nPASS engine=c case=T020-before_slot_write-1 duration=0.034\nRUN engine=c case=T020-before_slot_write-1000\nPASS engine=c case=T020-before_slot_write-1000 duration=0.034\nRUN engine=c case=T020-before_tail_publish-1\nPASS engine=c case=T020-before_tail_publish-1 duration=0.034\nRUN engine=c case=T020-before_tail_publish-1000\nPASS engine=c case=T020-before_tail_publish-1000 duration=0.034\nRUN engine=c case=T020-after_tail_publish-1\nPASS engine=c case=T020-after_tail_publish-1 duration=0.034\nRUN engine=c case=T020-after_tail_publish-1000\nPASS engine=c case=T020-after_tail_publish-1000 duration=0.034\nRUN engine=c case=T020-after_wake-1\nPASS engine=c case=T020-after_wake-1 duration=0.034\nRUN engine=c case=T020-after_wake-1000\nPASS engine=c case=T020-after_wake-1000 duration=0.334\nRUN engine=c case=T020-before_wait-1\nPASS engine=c case=T020-before_wait-1 duration=0.034\nRUN engine=c case=T021-before_slot_read-1\nPASS engine=c case=T021-before_slot_read-1 duration=0.034\nRUN engine=c case=T021-before_slot_read-1000\nPASS engine=c case=T021-before_slot_read-1000 duration=0.034\nRUN engine=c case=T021-before_head_release-1\nPASS engine=c case=T021-before_head_release-1 duration=0.034\nRUN engine=c case=T021-before_head_release-1000\nPASS engine=c case=T021-before_head_release-1000 duration=0.039\nRUN engine=c case=T021-after_head_release-1\nPASS engine=c case=T021-after_head_release-1 duration=0.034\nRUN engine=c case=T021-after_head_release-1000\nPASS engine=c case=T021-after_head_release-1000 duration=0.039\nRUN engine=c case=T021-after_wake-1\nPASS engine=c case=T021-after_wake-1 duration=0.034\nRUN engine=c case=T021-after_wake-1000\nPASS engine=c case=T021-after_wake-1000 duration=0.335\nRUN engine=c case=T021-before_wait-1\nPASS engine=c case=T021-before_wait-1 duration=0.034\nRUN engine=c case=T022-after_create\nPASS engine=c case=T022-after_create duration=0.008\nRUN engine=c case=T022-after_spawn\nPASS engine=c case=T022-after_spawn duration=0.019\nRUN engine=c case=T022-after_attached\nPASS engine=c case=T022-after_attached duration=0.019\nRUN engine=c case=T022-running\nPASS engine=c case=T022-running duration=0.218\nRUN engine=c case=T022-draining\nPASS engine=c case=T022-draining duration=0.106\nRUN engine=c case=T023-producer\nPASS engine=c case=T023-producer duration=0.035\nRUN engine=c case=T023-consumer\nPASS engine=c case=T023-consumer duration=0.035\nRUN engine=c case=T024\nPASS engine=c case=T024 duration=0.244\nRUN engine=c case=T025\nPASS engine=c case=T025 duration=0.254\nRUN engine=c case=T026\nPASS engine=c case=T026 duration=2.085\nRUN engine=c case=T003c\nPASS engine=c case=T003c duration=0.070\nRUN engine=c case=T004c\nPASS engine=c case=T004c duration=4.095\nRUN engine=c case=T005c\nPASS engine=c case=T005c duration=1.250\nRUN engine=c case=T009c\nPASS engine=c case=T009c duration=0.336\nRUN engine=c case=T014c-1000\nPASS engine=c case=T014c-1000 duration=0.049\nRUN engine=c case=T014c-auto\nPASS engine=c case=T014c-auto duration=0.070\nRUN engine=c case=T017c-batch8\nPASS engine=c case=T017c-batch8 duration=0.280\nRUN engine=c case=T017c-batch64\nPASS engine=c case=T017c-batch64 duration=1.284\nRUN engine=c case=T017c-capacity4\nPASS engine=c case=T017c-capacity4 duration=13.134\nRUN engine=c case=T017c-lease\nPASS engine=c case=T017c-lease duration=0.264\nRUN engine=c case=T020c-before_slot_write-1\nPASS engine=c case=T020c-before_slot_write-1 duration=0.034\nRUN engine=c case=T020c-before_slot_write-1000\nPASS engine=c case=T020c-before_slot_write-1000 duration=0.033\nRUN engine=c case=T020c-before_tail_publish-1\nPASS engine=c case=T020c-before_tail_publish-1 duration=0.028\nRUN engine=c case=T020c-before_tail_publish-1000\nPASS engine=c case=T020c-before_tail_publish-1000 duration=0.034\nRUN engine=c case=T020c-after_tail_publish-1\nPASS engine=c case=T020c-after_tail_publish-1 duration=0.034\nRUN engine=c case=T020c-after_tail_publish-1000\nPASS engine=c case=T020c-after_tail_publish-1000 duration=0.034\nRUN engine=c case=T020c-after_wake-1\nPASS engine=c case=T020c-after_wake-1 duration=0.034\nRUN engine=c case=T020c-after_wake-1000\nPASS engine=c case=T020c-after_wake-1000 duration=0.330\nRUN engine=c case=T020c-before_wait-1\nPASS engine=c case=T020c-before_wait-1 duration=0.033\nRUN engine=c case=T021c-before_slot_read-1\nPASS engine=c case=T021c-before_slot_read-1 duration=0.034\nRUN engine=c case=T021c-before_slot_read-1000\nPASS engine=c case=T021c-before_slot_read-1000 duration=0.034\nRUN engine=c case=T021c-before_head_release-1\nPASS engine=c case=T021c-before_head_release-1 duration=0.033\nRUN engine=c case=T021c-before_head_release-1000\nPASS engine=c case=T021c-before_head_release-1000 duration=0.034\nRUN engine=c case=T021c-after_head_release-1\nPASS engine=c case=T021c-after_head_release-1 duration=0.033\nRUN engine=c case=T021c-after_head_release-1000\nPASS engine=c case=T021c-after_head_release-1000 duration=0.033\nRUN engine=c case=T021c-after_wake-1\nPASS engine=c case=T021c-after_wake-1 duration=0.034\nRUN engine=c case=T021c-after_wake-1000\nPASS engine=c case=T021c-after_wake-1000 duration=0.329\nRUN engine=c case=T021c-before_wait-1\nPASS engine=c case=T021c-before_wait-1 duration=0.033\nRESULT status=PASS passed=83 failed=0 skipped=0 report=/home/user/src/shm_ipc/test-out/phase-7/regress-c-asan/report.json\n",
+  "stdout_bytes": 7136,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-7/regress-c-asan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-7/regress-c-asan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-7/regress-c-asan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-7/regress-c-asan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}

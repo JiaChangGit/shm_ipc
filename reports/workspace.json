@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-11-15T05:02:32.088290+00:00",
+  "recorded_at": "2026-12-12T16:21:55.065423+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -33,6 +33,10 @@
     },
     {
       "path": ".agents/skills/trace-code/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "path": ".agents/skills/trace-code/references/c-and-kernel-tools.md",
       "status": "PASS"
     },
     {
@@ -76,6 +80,10 @@
       "status": "PASS"
     },
     {
+      "path": ".claude/skills/trace-code/references/c-and-kernel-tools.md",
+      "status": "PASS"
+    },
+    {
       "path": ".claude/skills/trace-code/references/trace-contract.md",
       "status": "PASS"
     },
@@ -93,6 +101,10 @@
     },
     {
       "path": "CLAUDE.md",
+      "status": "PASS"
+    },
+    {
+      "path": "HANDOFF.md",
       "status": "PASS"
     },
     {
@@ -152,6 +164,10 @@
       "status": "PASS"
     },
     {
+      "path": "docs/framework/ai-general-framework-recommendations.md",
+      "status": "PASS"
+    },
+    {
       "path": "docs/framework/observations.json",
       "status": "PASS"
     },
@@ -185,6 +201,10 @@
     },
     {
       "path": "docs/learning/phase-6.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/phase-7.md",
       "status": "PASS"
     },
     {
@@ -1436,7 +1456,55 @@
       "status": "PASS"
     },
     {
+      "path": "reports/phase-6/workspace-check/result.json",
+      "status": "PASS"
+    },
+    {
       "path": "reports/phase-6.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/build-cpp/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/gate-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/gate-release/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/planted-layout-errors.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/python-tests/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/regress-c/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/regress-c-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/regress-cpp/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/regress-cpp-asan/result.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7/repeats.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-7.json",
       "status": "PASS"
     },
     {
@@ -1520,6 +1588,10 @@
       "status": "PASS"
     },
     {
+      "path": "tests/test_interop_harness.py",
+      "status": "PASS"
+    },
+    {
       "path": "tests/test_ipc_support.py",
       "status": "PASS"
     },
@@ -1546,7 +1618,7 @@
     {
       "path": "skill copies",
       "status": "PASS",
-      "files_per_host": 9
+      "files_per_host": 10
     }
   ]
 }

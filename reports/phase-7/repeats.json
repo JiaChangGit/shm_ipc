@@ -1,0 +1,122 @@
+[
+  {
+    "run": 1,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.500752,
+    "least_waits_in_a_pair": {
+      "producer": 40362,
+      "consumer": 350
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 2,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.538191,
+    "least_waits_in_a_pair": {
+      "producer": 40354,
+      "consumer": 390
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 3,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.567256,
+    "least_waits_in_a_pair": {
+      "producer": 40378,
+      "consumer": 334
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 4,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.39772,
+    "least_waits_in_a_pair": {
+      "producer": 40285,
+      "consumer": 412
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 5,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.493634,
+    "least_waits_in_a_pair": {
+      "producer": 40346,
+      "consumer": 406
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 6,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.522572,
+    "least_waits_in_a_pair": {
+      "producer": 40463,
+      "consumer": 475
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 7,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.626979,
+    "least_waits_in_a_pair": {
+      "producer": 40384,
+      "consumer": 366
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 8,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.656973,
+    "least_waits_in_a_pair": {
+      "producer": 40369,
+      "consumer": 478
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 9,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.64275,
+    "least_waits_in_a_pair": {
+      "producer": 40471,
+      "consumer": 374
+    },
+    "slice_timeouts": 0
+  },
+  {
+    "run": 10,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 33.561673,
+    "least_waits_in_a_pair": {
+      "producer": 40348,
+      "consumer": 411
+    },
+    "slice_timeouts": 0
+  }
+]

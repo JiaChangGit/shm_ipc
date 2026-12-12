@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/test_all.py",
+    "--suite",
+    "interop",
+    "--preset",
+    "asan",
+    "--output-dir",
+    "test-out/phase-7/gate-asan"
+  ],
+  "cwd": "/home/user/src/shm_ipc",
+  "exit_code": 0,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "duration_seconds": 37.914,
+  "max_output_bytes": null,
+  "output_limit_exceeded": false,
+  "capture_complete": true,
+  "process_exit_code": 0,
+  "stdout": "RUN engine=c case=T040-c-c-T003\nPASS engine=c case=T040-c-c-T003 duration=0.141\nRUN engine=c case=T040-c-c-T003c\nPASS engine=c case=T040-c-c-T003c duration=0.064\nRUN engine=c case=T040-c-c-T004\nPASS engine=c case=T040-c-c-T004 duration=4.057\nRUN engine=c case=T040-c-c-T004c\nPASS engine=c case=T040-c-c-T004c duration=3.990\nRUN engine=c case=T040-c-c-T017-batch8\nPASS engine=c case=T040-c-c-T017-batch8 duration=0.304\nRUN engine=c case=T040-c-c-T017c-batch8\nPASS engine=c case=T040-c-c-T017c-batch8 duration=0.283\nRUN engine=c case=T040-c-c-T021-before_head_release-1000\nPASS engine=c case=T040-c-c-T021-before_head_release-1000 duration=0.040\nRUN engine=c case=T040-c-c-T021c-before_head_release-1000\nPASS engine=c case=T040-c-c-T021c-before_head_release-1000 duration=0.039\nRUN engine=c case=T040-c-cpp-T003\nPASS engine=c case=T040-c-cpp-T003 duration=0.162\nRUN engine=c case=T040-c-cpp-T003c\nPASS engine=c case=T040-c-cpp-T003c duration=0.096\nRUN engine=c case=T040-c-cpp-T004\nPASS engine=c case=T040-c-cpp-T004 duration=4.140\nRUN engine=c case=T040-c-cpp-T004c\nPASS engine=c case=T040-c-cpp-T004c duration=4.074\nRUN engine=c case=T040-c-cpp-T017-batch8\nPASS engine=c case=T040-c-cpp-T017-batch8 duration=0.698\nRUN engine=c case=T040-c-cpp-T017c-batch8\nPASS engine=c case=T040-c-cpp-T017c-batch8 duration=0.698\nRUN engine=c case=T040-c-cpp-T021-before_head_release-1000\nPASS engine=c case=T040-c-cpp-T021-before_head_release-1000 duration=0.039\nRUN engine=c case=T040-c-cpp-T021c-before_head_release-1000\nPASS engine=c case=T040-c-cpp-T021c-before_head_release-1000 duration=0.039\nRUN engine=cpp case=T040-cpp-c-T003\nPASS engine=cpp case=T040-cpp-c-T003 duration=0.136\nRUN engine=cpp case=T040-cpp-c-T003c\nPASS engine=cpp case=T040-cpp-c-T003c duration=0.085\nRUN engine=cpp case=T040-cpp-c-T004\nPASS engine=cpp case=T040-cpp-c-T004 duration=4.019\nRUN engine=cpp case=T040-cpp-c-T004c\nPASS engine=cpp case=T040-cpp-c-T004c duration=4.012\nRUN engine=cpp case=T040-cpp-c-T017-batch8\nPASS engine=cpp case=T040-cpp-c-T017-batch8 duration=0.535\nRUN engine=cpp case=T040-cpp-c-T017c-batch8\nPASS engine=cpp case=T040-cpp-c-T017c-batch8 duration=0.514\nRUN engine=cpp case=T040-cpp-c-T021-before_head_release-1000\nPASS engine=cpp case=T040-cpp-c-T021-before_head_release-1000 duration=0.039\nRUN engine=cpp case=T040-cpp-c-T021c-before_head_release-1000\nPASS engine=cpp case=T040-cpp-c-T021c-before_head_release-1000 duration=0.039\nRUN engine=cpp case=T040-cpp-cpp-T003\nPASS engine=cpp case=T040-cpp-cpp-T003 duration=0.151\nRUN engine=cpp case=T040-cpp-cpp-T003c\nPASS engine=cpp case=T040-cpp-cpp-T003c duration=0.095\nRUN engine=cpp case=T040-cpp-cpp-T004\nPASS engine=cpp case=T040-cpp-cpp-T004 duration=4.044\nRUN engine=cpp case=T040-cpp-cpp-T004c\nPASS engine=cpp case=T040-cpp-cpp-T004c duration=4.039\nRUN engine=cpp case=T040-cpp-cpp-T017-batch8\nPASS engine=cpp case=T040-cpp-cpp-T017-batch8 duration=0.622\nRUN engine=cpp case=T040-cpp-cpp-T017c-batch8\nPASS engine=cpp case=T040-cpp-cpp-T017c-batch8 duration=0.577\nRUN engine=cpp case=T040-cpp-cpp-T021-before_head_release-1000\nPASS engine=cpp case=T040-cpp-cpp-T021-before_head_release-1000 duration=0.039\nRUN engine=cpp case=T040-cpp-cpp-T021c-before_head_release-1000\nPASS engine=cpp case=T040-cpp-cpp-T021c-before_head_release-1000 duration=0.039\nRESULT status=PASS passed=32 failed=0 skipped=0 report=/home/user/src/shm_ipc/test-out/phase-7/gate-asan/report.json\n",
+  "stdout_bytes": 3413,
+  "stdout_truncated": false,
+  "stdout_decode_errors": false,
+  "stderr": "",
+  "stderr_bytes": 0,
+  "stderr_truncated": false,
+  "stderr_decode_errors": false,
+  "encoding": "utf-8",
+  "status": "PASS",
+  "evidence": {
+    "directory": "/home/user/src/shm_ipc/reports/phase-7/gate-asan",
+    "stdout": "/home/user/src/shm_ipc/reports/phase-7/gate-asan/stdout.bin",
+    "stderr": "/home/user/src/shm_ipc/reports/phase-7/gate-asan/stderr.bin",
+    "result": "/home/user/src/shm_ipc/reports/phase-7/gate-asan/result.json",
+    "metadata_saved": true,
+    "meaning": "Captured raw bytes; may be incomplete when capture_complete is false. No redaction. Command exit status is independent of evidence saving."
+  }
+}
