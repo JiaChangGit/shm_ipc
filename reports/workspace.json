@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-12T16:59:15.947235+00:00",
+  "recorded_at": "2026-12-12T18:16:01.124126+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -149,6 +149,10 @@
     },
     {
       "path": "docs/PLAN.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/design-notes.md",
       "status": "PASS"
     },
     {
@@ -1529,6 +1533,14 @@
     },
     {
       "path": "reports/phase-8.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-9/document-commands.json",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/phase-9.json",
       "status": "PASS"
     },
     {

@@ -1,0 +1,90 @@
+{
+  "phase": 9,
+  "status": "PASS",
+  "recorded_at": "2026-12-12T18:15:58.883858+00:00",
+  "git_commit": "f4565af77c14cebaa00fb457cb43af6e78e7accd",
+  "version_note": "The gate followed the README of this commit in a fresh clone. No engine, script, model or test changed since phase-8.",
+  "commands": [
+    {
+      "cmd": "python3 -B scripts/probe_environment.py --output /tmp/shm_ipc-environment.json && python3 -B scripts/build_all.py --engine c --preset release && python3 -B scripts/build_all.py --engine cpp --preset release",
+      "exit": 0,
+      "duration_seconds": 8.518,
+      "evidence": "reports/phase-9/document-commands.json",
+      "summary": "PASS C/C++ environment preflight"
+    },
+    {
+      "cmd": "python3 -B scripts/test_all.py --engine c --suite smoke && python3 -B scripts/test_all.py --engine cpp --suite smoke && python3 -B scripts/test_all.py --suite interop",
+      "exit": 0,
+      "duration_seconds": 48.401,
+      "evidence": "reports/phase-9/document-commands.json",
+      "summary": "RESULT status=PASS passed=12 failed=0 skipped=0 report=…; RESULT status=PASS passed=12 failed=0 skipped=0 report=…; RESULT status=PASS passed=32 failed=0 skipped=0 report=…"
+    },
+    {
+      "cmd": "D=$(mktemp -d) && build/c/release/ipc-c run --messages 100000 --varlen --notify cond --out-dir \"$D/run\" && python3 -m json.tool \"$D/run/consumer.s0.json\" | head -30",
+      "exit": 0,
+      "duration_seconds": 0.073,
+      "evidence": "reports/phase-9/document-commands.json",
+      "summary": "RESULT status=OK sessions=1 out=…"
+    },
+    {
+      "cmd": "README.md block 4",
+      "exit": 0,
+      "duration_seconds": 0.087,
+      "evidence": "reports/phase-9/document-commands.json",
+      "summary": "RESULT status=PASS valid=24 invalid=0 report=…; identical"
+    },
+    {
+      "cmd": "python3 -B -m unittest discover -s tests 2>&1 | grep -E '^(Ran|OK|FAILED)'",
+      "exit": 0,
+      "duration_seconds": 5.405,
+      "evidence": "reports/phase-9/document-commands.json",
+      "summary": "OK (skipped=2)"
+    },
+    {
+      "cmd": "python3 -B scripts/check_workspace.py | cut -c1-80; git checkout -q -- reports/workspace.json; git status --porcelain | wc -l",
+      "exit": 0,
+      "duration_seconds": 0.295,
+      "evidence": "reports/phase-9/document-commands.json",
+      "summary": "0"
+    }
+  ],
+  "tests": {
+    "passed": 56,
+    "failed": 0,
+    "skipped": [],
+    "counting": "Process cases started by the README in the fresh clone: 12 + 12 smoke and 32 interop. Python tests are listed under commands."
+  },
+  "gate": {
+    "fresh_clone_builds": [
+      "c release",
+      "cpp release"
+    ],
+    "smoke": {
+      "c": 12,
+      "cpp": 12
+    },
+    "interop": 32,
+    "benchmark_report_regenerated": "byte-identical",
+    "command_blocks_in_readme": 4,
+    "limits_stated_in_readme": {
+      "crash delivery": "不保證送達",
+      "exactly-once": "不提供 exactly-once",
+      "platform": "只支援 x86-64 little-endian",
+      "untrusted peer liveness": "惡意的對端可以讓你一直等",
+      "model scope": "模型只涵蓋實際走過的小參數",
+      "always wakes": "always 模式每次發布都會呼叫 futex wake",
+      "blocking is not lock-free": "會等待的 API 不宣稱 lock-free",
+      "benchmark scope": "只供同一環境內比較"
+    }
+  },
+  "known_limitations": [
+    "The clone was made on the author's WSL2 machine, with its installed packages; no second machine or distribution was tried.",
+    "Commands and links were checked by running them. Whether the explanations are clear to another person has not been tested."
+  ],
+  "deviations": {
+    "new_in_phase_9": [
+      "D011"
+    ],
+    "document": "docs/deviations.md"
+  }
+}

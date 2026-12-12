@@ -13,22 +13,23 @@
 
 ## 已完成
 
-Phase 0–8 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 runtime 已獨立完成，含 lease/copy、batch、poll/always/cond、正常排空、crash abort、syscall sweep、ASan/UBSan、TSan 與長時間案例。Gate 數字與限制以 reports/phase-5.json、reports/phase-6.json 為準；歷史失敗保留在報告中，不得改寫成通過。
+Phase 0–9 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 runtime 已獨立完成，含 lease/copy、batch、poll/always/cond、正常排空、crash abort、syscall sweep、ASan/UBSan、TSan 與長時間案例。Gate 數字與限制以 reports/phase-5.json、reports/phase-6.json 為準；歷史失敗保留在報告中，不得改寫成通過。
 
 Phase 7 的互通 suite 由既有案例展開，另查兩端的 engine 與喚醒方式（D010）。報告出現「waits ended by the slice」時，先查兩邊的 epoch、waiters 位置，不要放寬門檻或重跑到通過。
 
-## 下一步：Phase 9
+## 下一步
 
-目標：整理面試展示，並用全新的 clone 驗收。不改核心演算法、ABI 或既有判定。
+主線已經完成，沒有排定的階段。接手時先做這兩件事，確認狀態和這裡寫的一致：
 
-開始前只讀：
+- `git status -sb` 與 `git log --oneline -1`
+- 照 README「快速開始」跑一遍；三個測試命令應是 12、12、32 個案例通過
 
-- PLAN §0、§15 Phase 9、§19
-- README、各階段報告的摘要與限制；設計細節按需讀 docs/learning/
+之後若要改動：
 
-要建立 docs/design-notes.md 與 docs/interview-guide.md，並整理 README 的 quick start。Gate 要在新 clone 依 README 建置、C 與 C++ 各過 smoke、跑完 32 案互通，再由 reports/phase-8/evidence/raw.tar.gz 重生量測報告並逐位元組比對。
-
-不可重跑量測來換成比較好看的數字；要更新數字，就重做整個 Phase 8 的 Gate。
+- 改 engine、ABI 或等待協定：兩套都要改，重跑受影響 Phase 的 Gate，再跑 32 案互通。
+- 改 README 或帶讀裡的命令：在全新的 clone 把那一段實際跑過。
+- 更新效能數字：重做整個 Phase 8 的 Gate，不可只補跑某幾次。
+- Rust、其他 workload、與 pipe 比較等選配：先和使用者確認範圍與驗收方式（PLAN §17）。
 
 ## 工作邊界
 

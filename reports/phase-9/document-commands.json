@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "commit": "f4565af77c14cebaa00fb457cb43af6e78e7accd",
+  "recorded_at": "2026-12-12T18:15:41.841919+00:00",
+  "note": "The clone step itself is done by this run; the two lines 'git clone' and 'cd' are left out of block 1.",
+  "blocks": [
+    {
+      "document": "README.md",
+      "block": 1,
+      "commands": [
+        "python3 -B scripts/probe_environment.py --output /tmp/shm_ipc-environment.json",
+        "python3 -B scripts/build_all.py --engine c --preset release",
+        "python3 -B scripts/build_all.py --engine cpp --preset release"
+      ],
+      "exit": 0,
+      "duration_seconds": 8.518,
+      "result_lines": [
+        "PASS C/C++ environment preflight"
+      ],
+      "last_line": "[27/27] Linking CXX executable ipc-cpp-worker-start"
+    },
+    {
+      "document": "README.md",
+      "block": 2,
+      "commands": [
+        "python3 -B scripts/test_all.py --engine c --suite smoke",
+        "python3 -B scripts/test_all.py --engine cpp --suite smoke",
+        "python3 -B scripts/test_all.py --suite interop"
+      ],
+      "exit": 0,
+      "duration_seconds": 48.401,
+      "result_lines": [
+        "RESULT status=PASS passed=12 failed=0 skipped=0 report=…",
+        "RESULT status=PASS passed=12 failed=0 skipped=0 report=…",
+        "RESULT status=PASS passed=32 failed=0 skipped=0 report=…"
+      ],
+      "last_line": "RESULT status=PASS passed=32 failed=0 skipped=0 report=/home/user/.cache/agf-ecosystem/shm-p9/clone3/test-out/interop/20261212T181500.492522Z/report.json"
+    },
+    {
+      "document": "README.md",
+      "block": 3,
+      "commands": [
+        "D=$(mktemp -d)",
+        "build/c/release/ipc-c run --messages 100000 --varlen --notify cond --out-dir \"$D/run\"",
+        "python3 -m json.tool \"$D/run/consumer.s0.json\" | head -30"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.073,
+      "result_lines": [
+        "RESULT status=OK sessions=1 out=…"
+      ],
+      "last_line": "        \"count\": 100000,"
+    },
+    {
+      "document": "README.md",
+      "block": 4,
+      "commands": [
+        "D=$(mktemp -d)",
+        "tar -xzf reports/phase-8/evidence/raw.tar.gz -C \"$D\"",
+        "python3 -B scripts/analyze_results.py --input \"$D/showcase\" --output \"$D/report\"",
+        "cmp \"$D/report/report.md\" bench/report/report.md && echo identical"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.087,
+      "result_lines": [
+        "RESULT status=PASS valid=24 invalid=0 report=…",
+        "identical"
+      ],
+      "last_line": "identical"
+    },
+    {
+      "document": "extra",
+      "block": 1,
+      "commands": [
+        "python3 -B -m unittest discover -s tests 2>&1 | grep -E '^(Ran|OK|FAILED)'"
+      ],
+      "exit": 0,
+      "duration_seconds": 5.405,
+      "result_lines": [],
+      "last_line": "OK (skipped=2)"
+    },
+    {
+      "document": "extra",
+      "block": 2,
+      "commands": [
+        "python3 -B scripts/check_workspace.py | cut -c1-80; git checkout -q -- reports/workspace.json; git status --porcelain | wc -l"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.295,
+      "result_lines": [],
+      "last_line": "0"
+    }
+  ]
+}
