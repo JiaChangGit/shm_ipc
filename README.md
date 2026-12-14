@@ -8,6 +8,8 @@ Linux 上兩個程序用共享記憶體傳訊息的引擎：單一寫入者、�
 
 需要 x86-64 的 Linux 或 WSL2、GCC／G++ 12 以上、CMake 3.22 以上、Ninja、Python 3.10 以上。專案要放在 Linux 的檔案系統，不要放在 `/mnt/c`。
 
+2026-12-15 在 Ubuntu 26.04 與 Debian 12 的空容器裡，照這一節從頭做過。Ubuntu 22.04 的 `build-essential` 裝到的是 GCC 11，太舊；要另外裝 `gcc-12` 與 `g++-12`，並設成預設。
+
 ```bash
 git clone https://github.com/JiaChangGit/shm_ipc.git
 cd shm_ipc
