@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 from datetime import datetime, timezone
 import json
@@ -30,7 +31,18 @@ def source_files():
         yield path
 
 
-def main() -> int:
+def report_path(output: Path) -> str:
+    resolved = output.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check workspace files and settings.")
+    parser.add_argument("--output", type=Path, default=ROOT / "reports" / "workspace.json")
+    args = parser.parse_args(argv)
     checks = []
     for path in source_files():
         name = path.relative_to(ROOT).as_posix()
@@ -83,12 +95,12 @@ def main() -> int:
               "recorded_at": datetime.now(timezone.utc).isoformat(),
               "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
               "checks": checks}
-    output = ROOT / "reports" / "workspace.json"
+    output = args.output
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": report["status"], "checks": len(checks), "failed": failed,
                       "skipped": [c for c in checks if c["status"] == "SKIPPED"],
-                      "report": "reports/workspace.json"}, ensure_ascii=False))
+                      "report": report_path(output)}, ensure_ascii=False))
     return 1 if failed else 0
 
 

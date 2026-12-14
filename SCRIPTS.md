@@ -4,11 +4,13 @@
 
 ## 通用檢查
 
+檢查報告寫到 `/tmp`，避免覆寫 repo 內追蹤的報告檔。
+
 | 用途 | 命令 |
 |---|---|
-| C／C++ 環境前置條件 | python3 -B scripts/probe_environment.py |
+| C／C++ 環境前置條件 | python3 -B scripts/probe_environment.py --output /tmp/shm-ipc-environment.json |
 | 共用 pattern／histogram 向量 | python3 -B scripts/ipc_pattern.py --selftest |
-| workspace 文件與設定 | python3 -B scripts/check_workspace.py |
+| workspace 文件與設定 | python3 -B scripts/check_workspace.py --output /tmp/shm-ipc-workspace.json |
 | Python regression | python3 -B -m unittest discover -s tests -v |
 | 等待協定模型 | python3 -B model/check.py --all |
 

@@ -4,10 +4,12 @@
 
 ## 環境檢查
 
-    python3 -B scripts/probe_environment.py
+    python3 -B scripts/probe_environment.py --output /tmp/shm-ipc-environment.json
     python3 -B scripts/ipc_pattern.py --selftest
     python3 -B -m unittest discover -s tests -v
-    python3 -B scripts/check_workspace.py
+    python3 -B scripts/check_workspace.py --output /tmp/shm-ipc-workspace.json
+
+檢查報告寫到 `/tmp`，避免覆寫 repo 內追蹤的報告檔。
 
 Phase 0 必要工具是 GCC/G++、CMake、Ninja、Python；版本與資源條件見 PLAN §3。Rust/Cargo 不阻擋主線。Clang/libFuzzer、gdb、strace 是按需工具。環境檢查不等於 C/C++ 的 memfd、atomic 或 futex capability probe，也不等於 Gate 通過。缺必要套件時，工具只列安裝指令，不會自行 sudo。
 
