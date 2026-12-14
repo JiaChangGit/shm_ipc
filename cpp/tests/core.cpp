@@ -72,7 +72,7 @@ struct Image {
 };
 
 bool U1() {
-    for(const auto [payload,stride]:std::array<std::pair<std::uint32_t,std::uint32_t>,3>{{{64,128},{256,320},{4096,4160}}}) {
+    for(const auto& [payload,stride]:std::array<std::pair<std::uint32_t,std::uint32_t>,3>{{{64,128},{256,320},{4096,4160}}}) {
         ipc::Config cfg{4,payload,ipc::Notify::poll,0,0};
         std::uint32_t actual=0;
         std::size_t bytes=0;
