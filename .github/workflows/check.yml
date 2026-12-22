@@ -1,0 +1,42 @@
+name: 檢查
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # 只跑幾分鐘內的測試；效能數字要在固定的機器上量，不在這裡量。
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 安裝套件
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build python3
+      - name: 看這台機器有沒有需要的功能
+        run: python3 -B scripts/probe_environment.py --output "$RUNNER_TEMP/environment.json"
+      - name: 建置 C 和 C++ 版本
+        run: |
+          python3 -B scripts/build_all.py --engine c --preset release
+          python3 -B scripts/build_all.py --engine cpp --preset release
+      - name: 工具和程式的單元測試
+        run: python3 -B -m unittest discover -s tests
+      - name: 真的開 process 傳資料
+        run: |
+          python3 -B scripts/test_all.py --engine c --suite smoke
+          python3 -B scripts/test_all.py --engine cpp --suite smoke
+      - name: C 和 C++ 互相傳資料
+        run: python3 -B scripts/test_all.py --suite interop
