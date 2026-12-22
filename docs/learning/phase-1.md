@@ -316,7 +316,7 @@ Consumer 可以先確認空 ring，再讓 Producer 完成發布、bump 與 wake�
 
 </details>
 
-## 面試時如何交代證據
+## 怎麼交代證據
 
 可以從一條具體的失敗路徑說起：Consumer 在哪一步讀到空 ring、Producer 何時發布與 wake、Consumer 又帶著哪個 epoch 入睡。接著說明你把共享存取拆成轉移，怎樣用 store buffer 區分 SC 與 TSO，並用刻意破壞的變體驗證 checker 確實會找出反例。
 

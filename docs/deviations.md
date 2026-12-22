@@ -82,7 +82,7 @@ PSS、fd、最少樣本數或 timeout 判定。加入固定時鐘的截止前／
 ## D008：主線聚焦 C／C++，收斂後續範圍
 
 2026-11-15，Phase 6 完成後的規劃檢查。使用者確認以 C／C++ 的 Linux 系統軟體與
-韌體面試展示為主，Rust 改為選配。Phase 0–6 的實作、報告、commit 與 tag 保留；
+韌體為主，Rust 改為選配。Phase 0–6 的實作、報告、commit 與 tag 保留；
 後續重編為 Phase 7 兩語言互通、Phase 8 聚焦量測、Phase 9 展示與重建驗收。
 
 尚未實作的 Rust／loom、PACKED_HOT、cached peer index、socket baseline、多 worker
@@ -140,8 +140,8 @@ U15 才是無 control fd 的長切片觀察；T032／T035 的 worker 仍帶控�
 T040 的 T021 只取一個注入點。原始 v3 規格寫明是 `consumer:BEFORE_HEAD_RELEASE:1000`，
 收斂規格時漏了這個條件，現在補回。
 
-## D011：面試準備筆記不放進 repo
+## D011：個人筆記不放進 repo
 
-2026-12-13，Phase 9。規格原本要求 `docs/interview-guide.md`。它是個人的準備筆記，
-不是專案文件，所以由使用者留在本機。可重跑的展示由 README 的「快速開始」與各 Phase
+2026-12-13，Phase 9。規格原本要求一份個人筆記。它不是專案文件，
+所以由使用者留在本機。可重跑的展示由 README 的「自己跑一次」與各 Phase
 帶讀提供，設計取捨與常見問題寫在設計說明與帶讀。Gate 的其他條件不變。

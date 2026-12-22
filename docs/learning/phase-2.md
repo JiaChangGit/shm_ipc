@@ -307,7 +307,7 @@ role 旗標屬於整個 generation，本版沒有重新接手舊私有位置、�
 
 </details>
 
-## 面試時如何說明這一階段
+## 怎麼說明這一階段
 
 可以拿 U9 的數值例子說明：slot 內容、私有 staged、共享 tail 各代表什麼；再追到 Consumer 的 deferred 與共享 head，交代兩個方向的所有權交接。接著選 U10 的一個竄改值，說明在哪個 if 被拒絕，以及為什麼拒絕前還沒有走訪 ring 或執行不受限的 memcpy。
 

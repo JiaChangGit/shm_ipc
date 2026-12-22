@@ -65,7 +65,7 @@ Correctness → Liveness / Crash 邊界 → Reproducibility → Performance → 
 
 同一台機器上，一個 Producer process 與一個 Consumer process 透過 sealed memfd 上的有界 SPSC ring 傳遞訊息；以 shared futex 做阻塞等待；由 Controller process 管理啟動、正常排空、crash abort。C11 與 C++20 各寫一套，跑共同測試、驗證互通，再以固定條件量測。
 
-技術主軸：跨程序同步、memory ordering 的有限模型、futex 等待、不信任對端的防禦、故障注入、資源回收，以及可解釋的 C／C++ 設計與量測。目的是學習及 Linux 系統軟體／韌體面試展示。
+技術主軸：跨程序同步、memory ordering 的有限模型、futex 等待、不信任對端的防禦、故障注入、資源回收，以及可解釋的 C／C++ 設計與量測。目的是學習 Linux 系統軟體與韌體。
 
 ### 1.2 Non-Goals（禁止加入）
 
@@ -1022,11 +1022,11 @@ Phase 0–9 已完成。每階段 Gate 通過、報告完成並提交後才進�
 
 **Gate**：`bench_all.py --profile showcase` 完成 24 次量測；兩個 engine、四種 workload 各 3 筆有效結果。保存所有樣本、環境與限制，不推論普遍效能或統計顯著性。
 
-### Phase 9 — 面試展示與全新 clone 驗收
+### Phase 9 — 展示與全新 clone 驗收
 
 **讀**：§19、README、各階段報告摘要及限制；設計細節按需讀 learning guide。
 
-**建立**：整理 README quick start 與能力展示；`docs/design-notes.md` 說明 ABI、等待協定、資源所有權、故障處理與保證邊界。個人的面試準備筆記不屬於 repo（D011）。
+**建立**：整理 README quick start 與能力展示；`docs/design-notes.md` 說明 ABI、等待協定、資源所有權、故障處理與保證邊界。個人的筆記不屬於 repo（D011）。
 
 **Gate**：新 clone 依 README 建置 C、C++ Release 並各自通過 smoke；跑完 32 案互通；benchmark 報告能由 raw records 重生；文件連結、命令與負面保證一致。
 
@@ -1077,7 +1077,7 @@ Phase 0–9 已完成。每階段 Gate 通過、報告完成並提交後才進�
 
 ## 17. 延後的選配工作
 
-Rust／loom、GenMC、PACKED_HOT、cached peer index、socket baseline、fan-in 與 MPMC 已撤出目前規格，沒有活躍 Gate 或自動待辦。Phase 9 完成後，只有重新確認面試價值、時間與驗收方法才另立提案；不得從舊 v3 直接續做。
+Rust／loom、GenMC、PACKED_HOT、cached peer index、socket baseline、fan-in 與 MPMC 已撤出目前規格，沒有活躍 Gate 或自動待辦。Phase 9 完成後，只有重新確認學習價值、時間與驗收方法才另立提案；不得從舊 v3 直接續做。
 
 ## 18. Repository 結構
 

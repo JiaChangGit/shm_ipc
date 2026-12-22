@@ -1,10 +1,46 @@
 # Shared-memory IPC engine
 
-Linux 上兩個程序用共享記憶體傳訊息的引擎：單一寫入者、單一讀取者的環形佇列，用 futex 等待，當掉之後不留殘餘。同一份規格用 C11 與 C++20 各實作一次，兩套互不連結，但可以互相通訊。
+A message queue between two Linux processes. The messages live in a piece of memory that both processes can see, so passing one on needs no copy through the kernel.
+The same specification is written twice, in C11 and in C++20. The two versions share no code, yet each can talk to the other.
+This README explains the idea for newcomers in Traditional Chinese; the [key-points report](docs/key-points.md) is the short technical version.
 
-這是學習與面試展示用的專案，重點是把跨程序同步、資源回收與驗證方法講清楚，不是要取代現成的 IPC 函式庫。
+---
 
-## 快速開始
+這是一個讓兩個 Linux 程式互相傳訊息的小引擎，用來學三件事：兩個程式怎麼共用一塊記憶體、怎麼等對方，以及其中一個突然當掉時怎麼收拾。
+
+想直接看設計取捨和量測結果，讀[重點報告](docs/key-points.md)。
+
+## 先想像一個取餐架
+
+廚房做好餐點，放到架子上；外場從架子拿走。架子的格數固定，用完的格子可以再放，兩邊都照順序來。
+
+這個引擎做的就是同一件事：
+
+```mermaid
+flowchart LR
+    P["① 寫入者<br/>（廚房）"] -->|② 放進下一格| R["共享記憶體<br/>（取餐架，固定幾格）"]
+    R -->|③ 照順序拿走| C["讀取者<br/>（外場）"]
+    C -.->|④ 這一格空出來了| P
+    K["⑤ 管理者<br/>開門、關門、收拾"] --- R
+```
+
+1. 寫入者是一個程式，負責產生訊息。
+2. 它把訊息放進架子的下一格，再把「放到第幾格」這個數字往前推。
+3. 讀取者是另一個程式，看到數字變了，就照順序拿走。
+4. 拿走之後，把「拿到第幾格」往前推，寫入者才能重複使用那一格。
+5. 第三個程式負責開始和結束，不碰訊息內容。
+
+為什麼不用一般的方法傳？pipe 和 socket 傳訊息時，資料要先複製進核心，再複製出來。共享記憶體是兩個程式直接看同一塊記憶體，省掉這兩次複製，代價是**兩邊要自己約好誰能動哪一格**。整個專案都在處理這個約定。
+
+## 三個容易出錯的地方
+
+**睡過頭。** 架子空了，讀取者決定去睡，等人叫。就在它睡著之前的一瞬間，寫入者放了一份餐並喊了一聲。沒有人聽到，讀取者接著睡著，再也沒有人叫它。解法是睡之前先記下一個號碼，睡的時候請 Linux 核心確認「號碼沒變才讓我睡」；寫入者每次放東西都先改號碼，再喊人。這種核心功能叫 futex。
+
+**有人突然當掉。** 程式可能在任何一步消失，留下寫到一半的格子。這裡的做法是整輪作廢，重新開一塊新的，不去猜它停在哪裡。那塊記憶體沒有名字，用它的程式都結束後，核心會自己收走，不會有東西留在系統裡。
+
+**對方可能亂寫。** 兩個程式看的是同一塊記憶體，其中一個有 bug，另一個就會讀到奇怪的數字。所以每個共用的數字只讀一次，記下來、檢查過，之後只用記下來的那一份。
+
+## 自己跑一次
 
 需要 x86-64 的 Linux 或 WSL2、GCC／G++ 12 以上、CMake 3.22 以上、Ninja、Python 3.10 以上。專案要放在 Linux 的檔案系統，不要放在 `/mnt/c`。
 
@@ -47,40 +83,29 @@ python3 -B scripts/analyze_results.py --input "$D/showcase" --output "$D/report"
 cmp "$D/report/report.md" bench/report/report.md && echo identical
 ```
 
-## 這個專案展示什麼
+看 `consumer.s0.json` 的三個欄位：`count` 是收到幾筆，`verify` 裡的 `gaps` 是少了幾筆（應該是 0），`futex_waits` 是睡了幾次。再把 `--notify cond` 換成 `--notify always` 跑一次，比較兩次 `producer.s0.json` 的 `futex_wakes`：前者只在對方睡著時才喊人，後者每放一筆就喊一次。
 
-| 題目 | 做法 | 證據 |
-|---|---|---|
-| 避免漏掉喚醒 | 先用模型走遍等待協定的交錯，再寫 futex 程式 | [模型](model/README.md)、[Phase 1 報告](reports/phase-1.json) |
-| 當掉之後收得乾淨 | 每輪作廢重來；記憶體沒有名字，由核心回收 | 當機與系統呼叫注入：[C](reports/phase-5.json)、[C++](reports/phase-6.json) |
-| 不相信對方 | 每個共享欄位只讀一次，檢查後才用；memfd 加 seal | 竄改測試與 fuzz：[Phase 5 報告](reports/phase-5.json) |
-| 兩套實作理解一致 | C 與 C++ 四種配對，32 個案例 | [Phase 7 報告](reports/phase-7.json) |
-| 測試本身抓得到錯 | 故意改壞配置，確認測試會失敗；因此補上一條判定 | [D010](docs/deviations.md#d010互通另查兩端的-engine-與喚醒方式) |
-| 數字可以追溯 | 24 次量測不挑樣本，報告可逐位元組重生 | [效能觀察值](bench/report/report.md) |
+## 名詞
 
-想知道為什麼這樣設計，看[設計說明](docs/design-notes.md)。
+| 名詞 | 白話 |
+|---|---|
+| process | 正在執行的程式。每個 process 平常只看得到自己的記憶體 |
+| 共享記憶體 | 核心把同一塊記憶體同時放進兩個 process 的視野 |
+| ring buffer（環形佇列） | 固定幾格，用到最後一格就繞回第一格 |
+| futex | 「數字沒變才讓我睡」的核心功能，用來等別的程式 |
+| memfd | 沒有名字的共享記憶體，沒有人用就自動消失 |
+| lost wakeup | 上面說的「睡過頭」：喚醒發生在睡著之前，沒有人收到 |
 
-## 保證與不保證
+## 接著讀什麼
 
-- 正常結束時，Producer 送出的每一筆都由 Consumer 依序收到一次。**當掉的那一輪不保證送達**，不提供 exactly-once，也不修復舊的 session。
-- **只支援 x86-64 little-endian 的 Linux。** C 與 C++ 的互通只在這個平台驗證過。
-- 對不可信的對端，只保證 [PLAN §6.5](docs/PLAN.md) 列出的條件，例如不越界、不寫爆 buffer。**惡意的對端可以讓你一直等。**
-- 模型只涵蓋實際走過的小參數，以及簡化的 SC 與 x86-TSO；原生測試也不能證明任意排程或弱記憶體順序都正確。
-- always 模式每次發布都會呼叫 futex wake；poll 模式的 try 操作不會進入 futex。**會等待的 API 不宣稱 lock-free。**
-- 效能數字來自一台 WSL2 筆電，只供同一環境內比較，不代表其他硬體，也不用來比較語言。
+1. [逐階段帶讀](docs/learning/README.md)：從一筆訊息開始追程式，每一章有命令可以跟著跑。第一次看，從 Phase 2 開始比較容易。
+2. [重點報告](docs/key-points.md)：設計決定、量到的數字、保證到哪裡。
+3. [設計說明](docs/design-notes.md)：每個關鍵決定的完整理由。
+4. [規格](docs/PLAN.md)、[規格修正紀錄](docs/deviations.md)、[命令索引](SCRIPTS.md)、[參考資料](REFERENCE.md)：需要時再查。要接著開發，看 [HANDOFF.md](HANDOFF.md) 與 [PROGRESS.md](PROGRESS.md)。
 
-## 進度
+## 使用前要知道
 
-Phase 0–9 已完成，逐項狀態見 [PROGRESS.md](PROGRESS.md)。報告保留了實際的失敗、修正與重驗範圍。Rust 是選配，沒有開始。
-
-## 從哪裡讀起
-
-1. [設計說明](docs/design-notes.md)：全貌、關鍵決定與界線。
-2. [Phase 帶讀](docs/learning/README.md)：照著程式一步步追，從模型到量測。
-3. [規格](docs/PLAN.md)與[規格修正紀錄](docs/deviations.md)：完整定義，以及哪些地方改過、為什麼。
-4. [命令索引](SCRIPTS.md)、[開發環境](docs/development/README.md)、[參考資料](REFERENCE.md)：需要時再查。
-
-要接著開發，從 [HANDOFF.md](HANDOFF.md) 開始。
+這是學習用的專案，不是用來取代現成的 IPC 函式庫。只支援 x86-64 的 Linux，一邊一個程式。其中一邊當掉時，那一輪沒送完的訊息不會補送。完整的界線在[重點報告](docs/key-points.md#保證到哪裡)。
 
 ## 授權
 

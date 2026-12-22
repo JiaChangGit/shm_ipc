@@ -4,7 +4,7 @@
 
 ## 給 Claude Code 的執行指示
 
-先讀目標 repo 的 AGENTS.md、docs/maintenance.md 與本報告提到的現有檔案。先檢查 git status 和完整 diff；保留使用者已修改的內容，不覆蓋、不回復、不清理未提交變更。逐項確認建議是否已實作，只補缺口。修改範圍限 ai-general-framework；不要把 shm_ipc 的 Linux IPC 規格、專案 Phase、測試矩陣或面試敘事加進通用核心。沒有證據的效果不寫成已改善，也不宣稱省下 token。
+先讀目標 repo 的 AGENTS.md、docs/maintenance.md 與本報告提到的現有檔案。先檢查 git status 和完整 diff；保留使用者已修改的內容，不覆蓋、不回復、不清理未提交變更。逐項確認建議是否已實作，只補缺口。修改範圍限 ai-general-framework；不要把 shm_ipc 的 Linux IPC 規格、專案 Phase、測試矩陣或專案敘事加進通用核心。沒有證據的效果不寫成已改善，也不宣稱省下 token。
 
 ## 使用情境與證據限制
 

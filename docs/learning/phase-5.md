@@ -184,7 +184,7 @@ T034 執行 300 秒，每十秒取樣兩個 worker 的 fd 數與 PSS。fd 應維
 
 120 秒沒有找到問題，只能支持這批實際輸入與路徑的結果。它沒有驗證跨程序排程，也沒有證明所有惡意共享記憶體都安全。模型、sanitizer、scenario、crash、soak 與 fuzz 各自回答不同問題，不能拿單一數字取代其他證據。
 
-## 面試時如何說明這套驗證
+## 怎麼說明這套驗證
 
 可以先選一個具體保證，再交代它的反例與檢查方式。例如：「Producer 在 tail 發布後、wake 之前死掉時，Controller 必須 abort 並喚醒 Consumer；專案以這個位置的注入檢查 reason、退出時間與程序回收。」接著補上 crash 後沒有交付保證，而不是把它描述成 exactly-once。
 

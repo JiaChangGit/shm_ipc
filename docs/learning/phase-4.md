@@ -388,7 +388,7 @@ TSan 仍只跑 U14 的單一程序雙執行緒 queue，不能由這項通過推�
 
 </details>
 
-## 面試時可以從哪裡展開
+## 可以從哪裡說起
 
 先拿十筆的小輸入說清楚 claim、stage、flush 與 head／tail 的所有權，再接到 PRODUCER_DONE 為什麼先於 DRAINING。接著選一個反例：DONE 後 exit 7，或 Consumer 延後收到 START。這能把 atomic 的資料發布、跨程序控制訊息與程序退出結果分開說明。
 

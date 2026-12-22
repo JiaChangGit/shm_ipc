@@ -1,6 +1,6 @@
 # shm_ipc 開發約定
 
-本專案用於學習 Linux 系統軟體與韌體工程，並作為 C／C++ 面試作品。權威規格是 [docs/PLAN.md](docs/PLAN.md)，進度見 [PROGRESS.md](PROGRESS.md)。原始 v3 Markdown 與舊 HTML 僅保留作來源；規格只維護在 PLAN。
+本專案用於學習 Linux 系統軟體與韌體工程，以 C 和 C++ 實作。權威規格是 [docs/PLAN.md](docs/PLAN.md)，進度見 [PROGRESS.md](PROGRESS.md)。原始 v3 Markdown 與舊 HTML 僅保留作來源；規格只維護在 PLAN。
 
 ## 工作範圍
 
@@ -19,7 +19,7 @@ C 與 C++ 核心互不依賴；所有 syscall 經 L0 sys。協定檢查不可使
 
 ## 教學與文字
 
-使用者有 C／C++ 背景，目標是 Linux 系統軟體與韌體面試。先完成實作，再詳細帶讀；不要假設熟悉 Rust 或 memory ordering。從輸入追到判斷、狀態、資源歸屬與失敗路徑，給可重跑命令、設計理由與面試追問，不要求先作答才解說。
+使用者有 C／C++ 背景，目標是學會 Linux 系統軟體與韌體。先完成實作，再詳細帶讀；不要假設熟悉 Rust 或 memory ordering。從輸入追到判斷、狀態、資源歸屬與失敗路徑，給可重跑命令、設計理由與可能的追問，不要求先作答才解說。
 
 文件與程式註解用自然的台灣繁體中文；程式輸出、log、錯誤訊息與 JSON key 用英文。避免宣傳語、固定結語、空泛形容和生成署名；不虛構使用者經歷、量測或工具載入紀錄。
 
