@@ -82,6 +82,10 @@ Phase 0–9 已完成，逐項狀態見 [PROGRESS.md](PROGRESS.md)。報告保�
 
 要接著開發，從 [HANDOFF.md](HANDOFF.md) 開始。
 
+## 授權
+
+[MIT](LICENSE)。
+
 ## 關於 AI 工具
 
 程式、測試與文件大多由 AI 程式助理在作者的規劃下撰寫。作者決定範圍與設計取捨、核准每個階段，並決定什麼時候公開。
