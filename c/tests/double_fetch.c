@@ -1,7 +1,7 @@
 /* 對方在你檢查的同時改寫記憶體。說明在 docs/learning/double-fetch.md。
  *
- * 一個程序不停把共享的 capacity 在 8 和 2^30 之間切換，另一個程序不停接上。
- * 三種接上的寫法只差在怎麼讀 capacity；接上成功卻存下 8 以外的值，就是用了沒檢查過的數字。
+ * 一個程序不停把共享的 capacity 和 max_payload 輪流換成 2^30 再換回來，另一個程序不停接上。
+ * 三種接上的寫法只差在怎麼讀這兩個欄位；接上成功卻存下 2^30，就是用了沒檢查過的數字。
  */
 #include "internal.h"
 
@@ -21,17 +21,18 @@
 int ipc_layout_validate(const void *base, size_t size, const uint8_t generation[16],
                         struct ipc_region *out);
 
-enum { GOOD_CAPACITY = 8, BAD_CAPACITY = 1 << 30, SENDS = 64, SKIPPED = 77 };
+enum { GOOD_CAPACITY = 8, GOOD_PAYLOAD = 64, BAD_VALUE = 1 << 30, SENDS = 64, SKIPPED = 77 };
 
 typedef int (*attach_function)(const void *, size_t, const uint8_t[16], struct ipc_region *);
 
 typedef struct tally {
     uint64_t attempts;
     uint64_t accepted;
-    uint64_t unchecked;
+    uint64_t capacity; /* 存下沒檢查過的 capacity 幾次 */
+    uint64_t payload;  /* 存下沒檢查過的 max_payload 幾次 */
 } tally;
 
-static const ipc_config config = {GOOD_CAPACITY, 64, IPC_NOTIFY_POLL, 0, 0};
+static const ipc_config config = {GOOD_CAPACITY, GOOD_PAYLOAD, IPC_NOTIFY_POLL, 0, 0};
 static const uint8_t generation[16] = {0x44, 0x4f, 0x55, 0x42, 0x4c, 0x45};
 
 static int layout_size(const ipc_config *cfg, uint32_t *stride, size_t *size)
@@ -59,12 +60,14 @@ static __attribute__((noinline)) int attach_twice(const void *base, size_t size,
 
     (void)expected;
     cfg.capacity = header->capacity;
+    cfg.max_payload = header->max_payload;
     if (layout_size(&cfg, &stride, &needed) != IPC_OK || needed != size) {
         return IPC_ABI_MISMATCH;
     }
     memset(out, 0, sizeof(*out));
     out->config = cfg;
     out->config.capacity = header->capacity;
+    out->config.max_payload = header->max_payload;
     out->slot_stride = stride;
     return IPC_OK;
 }
@@ -130,7 +133,7 @@ static uint64_t now_ns(void)
 static tally race(attach_function attach, const void *memory, size_t size, uint64_t duration_ns)
 {
     const uint64_t deadline = now_ns() + duration_ns;
-    tally result = {0, 0, 0};
+    tally result = {0, 0, 0, 0};
 
     do {
         for (uint32_t i = 0; i < 4096U; ++i) {
@@ -139,7 +142,8 @@ static tally race(attach_function attach, const void *memory, size_t size, uint6
             result.attempts += 1U;
             if (attach(memory, size, generation, &region) == IPC_OK) {
                 result.accepted += 1U;
-                result.unchecked += (uint64_t)(region.config.capacity != GOOD_CAPACITY);
+                result.capacity += (uint64_t)(region.config.capacity != GOOD_CAPACITY);
+                result.payload += (uint64_t)(region.config.max_payload != GOOD_PAYLOAD);
             }
         }
     } while (now_ns() < deadline);
@@ -168,7 +172,7 @@ static int use_unchecked(void *memory, size_t size, _Atomic uint32_t *sent, int 
                                   &producer) != IPC_OK) {
             _exit(2);
         }
-        producer->region.config.capacity = BAD_CAPACITY;
+        producer->region.config.capacity = BAD_VALUE;
         atomic_store_explicit(producer->state, IPC_STATE_RUNNING, memory_order_release);
         for (uint32_t i = 0; i < SENDS; ++i) {
             if (ipc_try_send(producer, message, sizeof(message)) != IPC_OK) {
@@ -188,8 +192,9 @@ static int use_unchecked(void *memory, size_t size, _Atomic uint32_t *sent, int 
 
 static void report(const char *name, tally result)
 {
-    printf("%-16s attempts=%" PRIu64 " accepted=%" PRIu64 " unchecked=%" PRIu64 "\n",
-           name, result.attempts, result.accepted, result.unchecked);
+    printf("%-16s attempts=%" PRIu64 " accepted=%" PRIu64 " unchecked: capacity=%" PRIu64
+           " max_payload=%" PRIu64 "\n",
+           name, result.attempts, result.accepted, result.capacity, result.payload);
     (void)fflush(stdout);
 }
 
@@ -236,16 +241,19 @@ int main(int argc, char **argv)
         return 1;
     }
     if (peer == 0) {
-        volatile uint32_t *capacity = &((ipc_header *)memory)->capacity;
+        volatile ipc_header *header = (volatile ipc_header *)memory;
 
         (void)prctl(PR_SET_PDEATHSIG, SIGKILL);
         for (;;) {
-            *capacity = BAD_CAPACITY;
-            *capacity = GOOD_CAPACITY;
+            header->capacity = BAD_VALUE;
+            header->capacity = GOOD_CAPACITY;
+            header->max_payload = BAD_VALUE;
+            header->max_payload = GOOD_PAYLOAD;
         }
     }
 
-    printf("peer keeps switching capacity between %d and %d\n", GOOD_CAPACITY, BAD_CAPACITY);
+    printf("peer keeps switching capacity (%d) and max_payload (%d) to %d and back\n",
+           GOOD_CAPACITY, GOOD_PAYLOAD, BAD_VALUE);
     const uint64_t duration = (uint64_t)seconds * UINT64_C(1000000000);
     const tally twice = race(attach_twice, memory, size, duration);
     report("source-twice", twice);
@@ -259,17 +267,18 @@ int main(int argc, char **argv)
     if (use_unchecked(memory, size, sent, &signal_number) != 0) {
         return 1;
     }
-    printf("using unchecked=%d: slots=%d sent=%" PRIu32 " signal=%d\n", BAD_CAPACITY,
+    printf("using unchecked=%d: slots=%d sent=%" PRIu32 " signal=%d\n", BAD_VALUE,
            GOOD_CAPACITY, atomic_load_explicit(sent, memory_order_relaxed), signal_number);
 
-    /* 第一種寫法是對照：連它都抓不到，這次實驗就沒有說明任何事。
+    /* 第一種寫法是對照：有一個欄位連它都抓不到，這次實驗就沒有說明那個欄位。
      * 第二種只列出數字，因為讀幾次由編譯器決定。 */
-    if (once.unchecked != 0U || signal_number != SIGSEGV || once.accepted == 0U) {
+    if (once.capacity != 0U || once.payload != 0U || signal_number != SIGSEGV ||
+        once.accepted == 0U) {
         printf("FAIL\n");
         return 1;
     }
-    if (twice.unchecked == 0U) {
-        printf("SKIPPED the control did not catch any change; nothing was shown\n");
+    if (twice.capacity == 0U || twice.payload == 0U) {
+        printf("SKIPPED the control did not catch a change of both fields; nothing was shown\n");
         return SKIPPED;
     }
     printf("PASS the project stored only checked values\n");

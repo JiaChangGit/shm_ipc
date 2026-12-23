@@ -1,90 +1,10 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-12T18:16:01.124126+00:00",
+  "recorded_at": "2026-12-23T14:46:10.424948+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
-      "path": ".agents/skills/debug-root-cause/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/debug-root-cause/references/infra.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/debug-root-cause/references/kernel-and-gdb.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/guide-learning/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/guide-learning/references/methods.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/guide-learning/references/repo-and-tools.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/review-change/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/trace-code/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/trace-code/references/c-and-kernel-tools.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".agents/skills/trace-code/references/trace-contract.md",
-      "status": "PASS"
-    },
-    {
       "path": ".claude/settings.json",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/debug-root-cause/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/debug-root-cause/references/infra.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/debug-root-cause/references/kernel-and-gdb.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/guide-learning/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/guide-learning/references/methods.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/guide-learning/references/repo-and-tools.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/review-change/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/trace-code/SKILL.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/trace-code/references/c-and-kernel-tools.md",
-      "status": "PASS"
-    },
-    {
-      "path": ".claude/skills/trace-code/references/trace-contract.md",
       "status": "PASS"
     },
     {
@@ -180,7 +100,15 @@
       "status": "PASS"
     },
     {
+      "path": "docs/key-points.md",
+      "status": "PASS"
+    },
+    {
       "path": "docs/learning/README.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/double-fetch.md",
       "status": "PASS"
     },
     {
@@ -1620,6 +1548,10 @@
       "status": "PASS"
     },
     {
+      "path": "tests/test_check_workspace.py",
+      "status": "PASS"
+    },
+    {
       "path": "tests/test_cpp_cli.py",
       "status": "PASS"
     },
@@ -1665,8 +1597,8 @@
     },
     {
       "path": "skill copies",
-      "status": "PASS",
-      "files_per_host": 10
+      "status": "SKIPPED",
+      "reason": "No skills on this computer; the project needs none"
     }
   ]
 }

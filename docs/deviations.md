@@ -163,8 +163,8 @@ T040 的 T021 只取一個注入點。原始 v3 規格寫明是 `consumer:BEFORE
 最小修正：指標改成 `const volatile`，兩個 byte 陣列改用迴圈複製。ABI、協定、狀態碼與 C++ 版
 都沒有改。修正後，每個欄位在 Release 執行檔裡各只有一道讀取指令。
 
-新增單元測試 `double_fetch`（[說明](learning/double-fetch.md)）：放回修正前的 `layout.c` 會判 FAIL。
-對照組抓不到任何改寫，或可用的處理器核心少於兩個時，結果是 SKIPPED，不算通過。
+新增單元測試 `double_fetch`（[說明](learning/double-fetch.md)）：放回修正前的 `layout.c` 會判 FAIL。測試一開始只改 `capacity`，同樣被讀兩次的 `max_payload` 沒有測到；同一天補上，只有 `max_payload` 多讀一次時也會判 FAIL。
+對照組在任一個欄位抓不到改寫，或可用的處理器核心少於兩個時，結果是 SKIPPED，不算通過。
 
 重跑的驗收（2026-12-23，同一台機器，命令同 [SCRIPTS.md](../SCRIPTS.md)）：
 

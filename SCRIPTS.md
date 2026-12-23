@@ -43,7 +43,7 @@
 
     build/c/release/ipc-double-fetch
 
-對方在接上的過程中改寫容量，約 6 秒，要兩個以上的處理器核心。說明在 [double-fetch.md](docs/learning/double-fetch.md)。它也是 C 單元測試的一項；全部單元測試用 ctest --test-dir build/c/release -j4，約 7 秒。
+對方在接上的過程中改寫容量和訊息最大長度，約 6 秒，要兩個以上的處理器核心。說明在 [double-fetch.md](docs/learning/double-fetch.md)。它也是 C 單元測試的一項；全部單元測試用 ctest --test-dir build/c/release -j4，約 7 秒。
 
 ## 尚未實作
 
