@@ -26,7 +26,7 @@ C 與 C++ 核心互不依賴；所有 syscall 經 L0 sys。協定檢查不可使
 ## 按需入口
 
 - [HANDOFF.md](HANDOFF.md)：當前進度與下一步，供跨 session 接手。
-- [SKILLS.md](SKILLS.md)：教學、追程式、除錯與審查技能。
+- [SKILLS.md](SKILLS.md)：目前不用安裝任何技能，以及原因。
 - [SCRIPTS.md](SCRIPTS.md)：目前可執行命令；未實作項目會標示。
 - [REFERENCE.md](REFERENCE.md)：規格、官方資料與既有作品的使用界線。
 - [開發環境](docs/development/README.md)：建置、宿主與共享框架設定。

@@ -15,12 +15,12 @@ Phase 0 必要工具是 GCC/G++、CMake、Ninja、Python；版本與資源條件
 
 ## 共用 AI 工具設定
 
-專案規則共用 [AGENTS.md](../../AGENTS.md)，Claude Code 由 [CLAUDE.md](../../CLAUDE.md) 匯入。技能清單見 [SKILLS.md](../../SKILLS.md)；Codex／OpenCode 使用 .agents/skills/，Claude Code 使用 .claude/skills/。
+專案規則共用 [AGENTS.md](../../AGENTS.md)，Claude Code 由 [CLAUDE.md](../../CLAUDE.md) 匯入。目前不用安裝任何技能，原因見 [SKILLS.md](../../SKILLS.md)。
 
-框架工具由相鄰唯讀來源提供。.agf/ 保存本機來源路徑、manifest 與回復資料，不進版控；受管理技能副本也不追蹤。新 clone 可重建設定：
+框架工具由相鄰唯讀來源提供。.agf/ 保存本機來源路徑、manifest、指引與回復資料，不進版控。新 clone 可重建設定：
 
     python3 -B scripts/framework.py plan --source ../ai-general-framework
     python3 -B scripts/framework.py install --source ../ai-general-framework --apply
     python3 -B scripts/framework.py status
 
-已有設定先用 update 預覽，再核對後加 --apply。不要手改受管理技能副本；框架會檢查 drift。新 clone 不配置框架也能執行 Phase 0 工具檢查。讀取相鄰框架來源的 Python 命令加 -B。宿主與 MCP 的範圍見 [hosts-and-mcp.md](hosts-and-mcp.md)。
+已有設定先用 update 預覽，再核對後加 --apply。不要手改 .agf/managed 裡的檔案；框架會檢查 drift。新 clone 不配置框架也能執行 Phase 0 工具檢查。讀取相鄰框架來源的 Python 命令加 -B。宿主與 MCP 的範圍見 [hosts-and-mcp.md](hosts-and-mcp.md)。

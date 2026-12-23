@@ -11,7 +11,6 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("guide-learning", "trace-code", "debug-root-cause", "review-change")
 
 
 def main() -> int:
@@ -46,8 +45,6 @@ def main() -> int:
             command_args += ["--tools", "shared"]
             for host in ("codex", "claude", "opencode"):
                 command_args += ["--host", host]
-            for skill in SKILLS:
-                command_args += ["--skill", skill]
         if args.apply:
             command_args.append("--apply")
     env = os.environ.copy()

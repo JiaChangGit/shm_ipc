@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     claude = ROOT / ".claude" / "skills"
     if not agents.exists() and not claude.exists():
         checks.append({"path": "skill copies", "status": "SKIPPED",
-                       "reason": "Local framework not installed; run scripts/framework.py install --apply if needed"})
+                       "reason": "No skills on this computer; the project needs none"})
     else:
         first = {p.relative_to(agents).as_posix(): p.read_bytes() for p in agents.rglob("*") if p.is_file()}
         second = {p.relative_to(claude).as_posix(): p.read_bytes() for p in claude.rglob("*") if p.is_file()}
