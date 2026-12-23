@@ -232,7 +232,7 @@ probe 通過的意義，是這台機器上這些具體操作已成功執行。�
 
 `selftest corrupt` 在呼叫端記憶體建立容量 8、payload 64、已發布 5 筆的影像。每輪都先還原原始影像，再交替兩種方式：attach 前改動 1–8 bytes，或先 attach 並進入 RUNNING 後再改動。對已成功建立的 Consumer 與 Producer，分別最多執行 32 次非阻塞操作。
 
-它檢查 Status 是否合法、接收長度是否超過 buffer、buffer 邊界 canary 是否被改動，以及 ASan/UBSan 能否發現越界或未定義行為。這是有限步數、固定 seed 的竄改樣本，不是所有位元組影像或所有惡意並行寫入的窮舉。
+它檢查 Status 是否合法、接收長度是否超過 buffer、buffer 邊界 canary 是否被改動，以及 ASan/UBSan 能否發現越界或未定義行為。這是有限步數、固定 seed 的竄改樣本，不是所有位元組影像或所有惡意並行寫入的窮舉。它只在讀之前或讀之後改，所以漏掉了一個「讀的過程中被改」的錯誤，見[檢查過的數字，用的時候被改掉了](double-fetch.md)。
 
 合成影像中的 tail 已是 5，但重新建立的 Producer 私有位置仍依 initial_position 初始化。測試沒有宣稱 Producer 能從這種舊影像合法續送；它可以回傳 `PROTOCOL_ERROR`。這裡檢查的是拒絕與安全邊界，不能拿接收或送出呼叫次數當成完整吞吐量。
 

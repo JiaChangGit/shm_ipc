@@ -72,6 +72,10 @@ target_include_directories(ipc-state-failure PRIVATE src)
 target_link_libraries(ipc-state-failure PRIVATE ipc-core)
 target_link_options(ipc-state-failure PRIVATE "-Wl,--wrap=ipc_sys_futex_wake")
 
+add_executable(ipc-double-fetch tests/double_fetch.c)
+target_include_directories(ipc-double-fetch PRIVATE src)
+target_link_libraries(ipc-double-fetch PRIVATE ipc-core)
+
 enable_testing()
 foreach(unit IN ITEMS U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11 U12 U13 U14 U15 U16 U17)
     add_test(NAME ${unit} COMMAND ipc-unit ${unit})
@@ -89,3 +93,5 @@ add_test(NAME worker_start COMMAND ipc-worker-start "${CMAKE_CURRENT_BINARY_DIR}
 set_tests_properties(worker_start PROPERTIES TIMEOUT 5)
 add_test(NAME state_failure COMMAND ipc-state-failure)
 set_tests_properties(state_failure PROPERTIES TIMEOUT 5)
+add_test(NAME double_fetch COMMAND ipc-double-fetch)
+set_tests_properties(double_fetch PROPERTIES TIMEOUT 40 SKIP_RETURN_CODE 77)

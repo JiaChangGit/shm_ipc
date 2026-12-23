@@ -17,6 +17,8 @@ Phase 0–9 均有 Gate 報告及本地 commit/tag。C、C++ 核心與程序 run
 
 Phase 7 的互通 suite 由既有案例展開，另查兩端的 engine 與喚醒方式（D010）。報告出現「waits ended by the slice」時，先查兩邊的 epoch、waiters 位置，不要放寬門檻或重跑到通過。
 
+C 版讀共享欄位要經過 `volatile`（或 atomic），C++ 版要經過 `atomic_ref`。新增這類讀取時，除了看程式碼，也要看編出來的指令讀了幾次（D012）。
+
 ## 下一步
 
 主線已經完成，沒有排定的階段。接手時先做這兩件事，確認狀態和這裡寫的一致：

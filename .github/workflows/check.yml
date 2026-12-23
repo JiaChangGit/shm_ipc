@@ -34,6 +34,8 @@ jobs:
           python3 -B scripts/build_all.py --engine cpp --preset release
       - name: 工具和程式的單元測試
         run: python3 -B -m unittest discover -s tests
+      - name: 對方在檢查的同時改寫，也不會用到沒檢查過的值
+        run: ctest --test-dir build/c/release -R double_fetch --output-on-failure --no-tests=error
       - name: 真的開 process 傳資料
         run: |
           python3 -B scripts/test_all.py --engine c --suite smoke

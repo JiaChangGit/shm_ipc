@@ -38,7 +38,7 @@ flowchart LR
 
 **有人突然當掉。** 程式可能在任何一步消失，留下寫到一半的格子。這裡的做法是整輪作廢，重新開一塊新的，不去猜它停在哪裡。那塊記憶體沒有名字，用它的程式都結束後，核心會自己收走，不會有東西留在系統裡。
 
-**對方可能亂寫。** 兩個程式看的是同一塊記憶體，其中一個有 bug，另一個就會讀到奇怪的數字。所以每個共用的數字只讀一次，記下來、檢查過，之後只用記下來的那一份。
+**對方可能亂寫。** 兩個程式看的是同一塊記憶體，其中一個有 bug，另一個就會讀到奇怪的數字。所以每個共用的數字只讀一次，記下來、檢查過，之後只用記下來的那一份。這件事比看起來難，[有一課專門講它](docs/learning/double-fetch.md)，6 秒就能看到出錯的樣子。
 
 ## 自己跑一次
 
@@ -98,7 +98,7 @@ cmp "$D/report/report.md" bench/report/report.md && echo identical
 
 ## 接著讀什麼
 
-1. [逐階段帶讀](docs/learning/README.md)：從一筆訊息開始追程式，每一章有命令可以跟著跑。第一次看，從 Phase 2 開始比較容易。
+1. [逐階段帶讀](docs/learning/README.md)：從一筆訊息開始追程式，每一章有命令可以跟著跑。第一次看，從 Phase 2 開始比較容易；想先看一個完整的小實驗，讀[檢查過的數字，用的時候被改掉了](docs/learning/double-fetch.md)。
 2. [重點報告](docs/key-points.md)：設計決定、量到的數字、保證到哪裡。
 3. [設計說明](docs/design-notes.md)：每個關鍵決定的完整理由。
 4. [規格](docs/PLAN.md)、[規格修正紀錄](docs/deviations.md)、[命令索引](SCRIPTS.md)、[參考資料](REFERENCE.md)：需要時再查。要接著開發，看 [HANDOFF.md](HANDOFF.md) 與 [PROGRESS.md](PROGRESS.md)。

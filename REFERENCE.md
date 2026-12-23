@@ -28,6 +28,8 @@
 | process wait | [wait(2)](https://man7.org/linux/man-pages/man2/wait.2.html) | 核對 worker 回收與退出狀態 |
 | C++ shared atomics | [C++ atomic_ref draft](https://eel.is/c++draft/atomics.ref.generic) | 核對 alignment、lifetime 與 atomic access |
 | C++ object lifetime | [C++ object lifetime draft](https://eel.is/c++draft/basic.life) | 核對 mapped storage 中物件生命週期 |
+| 編譯器可以重新讀取變數 | [Linux memory-barriers.txt](https://www.kernel.org/doc/Documentation/memory-barriers.txt) | 核對 `READ_ONCE()` 要防的事 |
+| 共享記憶體的 double fetch | [Xen XSA-155](https://xenbits.xen.org/xsa/advisory-155.txt)、[Linux 核心的調查（USENIX Security 2017）](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/wang-pengfei) | 同一類錯誤在別處的實例；數字取自摘要 |
 
 ## 作品背景
 

@@ -39,6 +39,12 @@
 
 以上是完整 Gate 指令，不代表目前工作樹剛重跑。狀態看 PROGRESS.md 與 reports/phase-*.json；timeout、完整案例集合和證據規則見 PLAN §0、§13–§15。
 
+## 單獨的實驗
+
+    build/c/release/ipc-double-fetch
+
+對方在接上的過程中改寫容量，約 6 秒，要兩個以上的處理器核心。說明在 [double-fetch.md](docs/learning/double-fetch.md)。它也是 C 單元測試的一項；全部單元測試用 ctest --test-dir build/c/release -j4，約 7 秒。
+
 ## 尚未實作
 
 - --engine all 保留舊 C／C++／Rust 語義；Rust 尚未加入，該選項目前會 BLOCKED。主線 Gate 明列 --engine c 或 --engine cpp。

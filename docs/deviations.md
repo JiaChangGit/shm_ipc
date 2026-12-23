@@ -145,3 +145,36 @@ T040 的 T021 只取一個注入點。原始 v3 規格寫明是 `consumer:BEFORE
 2026-12-13，Phase 9。規格原本要求一份個人筆記。它不是專案文件，
 所以由使用者留在本機。可重跑的展示由 README 的「自己跑一次」與各 Phase
 帶讀提供，設計取捨與常見問題寫在設計說明與帶讀。Gate 的其他條件不變。
+
+## D012：編譯器把接上時的欄位讀了兩次
+
+2026-12-23，為「對方邊寫邊改」寫實驗時發現。這是程式的錯誤，不是規格的：D7 與 §6.5
+要求共享欄位在一次操作中只讀一次，`c/src/layout.c` 的 `ipc_layout_validate` 也照著寫，
+註解也這樣說，但指標沒有 `volatile`。GCC 15.2 在 `-O2`、`-O3` 把 `capacity` 與
+`max_payload` 各讀兩次，檢查第一次的值，把第二次的值存進 endpoint 的私有設定。
+
+- 條件：對端已經有可寫的 mapping，而且在另一個 worker 接上的那幾道指令之間改寫 header。
+- 後果：私有的 `capacity` 可能是沒檢查過的值，slot 位址因此算到 mapping 外面。
+- 範圍：只有 C 版的接上檢查。C 版的資料路徑（`ipc_recv_peek`）本來就用 `volatile`，
+  C++ 版全部用 `atomic_ref`；C++ 以同樣方式試了約 1.4 億次接上，沒有發生。
+- 為什麼沒有早點發現：U10、U13 與 fuzz 都在接上之前或之後竄改，不是同時；
+  ASan 與 TSan 的建置用 `-O1`，那時只讀一次。
+
+最小修正：指標改成 `const volatile`，兩個 byte 陣列改用迴圈複製。ABI、協定、狀態碼與 C++ 版
+都沒有改。修正後，每個欄位在 Release 執行檔裡各只有一道讀取指令。
+
+新增單元測試 `double_fetch`（[說明](learning/double-fetch.md)）：放回修正前的 `layout.c` 會判 FAIL。
+對照組抓不到任何改寫，或可用的處理器核心少於兩個時，結果是 SKIPPED，不算通過。
+
+重跑的驗收（2026-12-23，同一台機器，命令同 [SCRIPTS.md](../SCRIPTS.md)）：
+
+| 項目 | 結果 |
+|---|---|
+| C 單元測試：release、asan、tsan | 各 23 項通過 |
+| C smoke、scenario、crash、stress | 199 案通過 |
+| C scenario、crash（ASan） | 83 案通過 |
+| C 與 C++ 互通 | 32 案通過 |
+| ASan 竄改 20 萬輪、fuzz 120 秒 | 通過；fuzz 執行約 1,461 萬次，沒有留下失敗樣本 |
+| 系統呼叫逐點注入、100 萬筆大量傳輸、300 秒 soak | 通過 |
+
+沒有重跑的：C++ 自己的 Gate（C++ 原始碼沒有改）與 Phase 8 的效能量測（接上檢查不在量測的區間）。

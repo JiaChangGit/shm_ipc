@@ -111,7 +111,7 @@ int ipc_region_initialize(void *base, size_t size, const ipc_config *cfg,
 int ipc_layout_validate(const void *base, size_t size, const uint8_t generation[16],
                         struct ipc_region *out)
 {
-    const ipc_header *header;
+    const volatile ipc_header *header;
     uint8_t magic[8];
     uint8_t observed_generation[16];
     uint32_t abi_version;
@@ -127,11 +127,16 @@ int ipc_layout_validate(const void *base, size_t size, const uint8_t generation[
         return IPC_ABI_MISMATCH;
     }
     header = base;
-    /* 每個不變欄位只取一次；通過驗證後的運算只使用這些區域副本。 */
-    memcpy(magic, header->magic, sizeof(magic));
+    /* 每個不變欄位只取一次；通過驗證後的運算只使用這些區域副本。
+     * 要靠 volatile 才成立：少了它，編譯器可以再讀一次記憶體，不用留著的副本（D012）。 */
+    for (size_t i = 0; i < sizeof(magic); ++i) {
+        magic[i] = header->magic[i];
+    }
     abi_version = header->abi_version;
     header_size = header->header_size;
-    memcpy(observed_generation, header->generation, sizeof(observed_generation));
+    for (size_t i = 0; i < sizeof(observed_generation); ++i) {
+        observed_generation[i] = header->generation[i];
+    }
     cfg.capacity = header->capacity;
     cfg.max_payload = header->max_payload;
     observed_stride = header->slot_stride;
