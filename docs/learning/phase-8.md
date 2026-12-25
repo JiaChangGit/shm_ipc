@@ -71,7 +71,7 @@ objdump -d --no-show-raw-insn build/c/release/ipc-c --disassemble=ipc_send_flush
 
 同一個函式有兩種發布 tail 的寫法。always 與 poll 用 release store，編譯成普通的 `mov`；cond 用 `seq_cst` store，編譯成 `xchg`。對記憶體的 `xchg` 自帶 lock，要等這個核心的 store buffer 清空才算完成。cond 需要它，因為「先發布、再看對方有沒有在睡」的順序不能對調（Phase 1 的反例）。接著讀旗標雖然也寫成 `seq_cst`，在 x86 上只是普通的 `mov`，**貴的是寫，不是讀**。
 
-指令不同是看得到的事實；剩下的差距有多少來自這一條指令，沒有另外量，是推論。
+指令不同是看得到的事實。差距有多少來自這一條指令，2026-12-26 補量過：從 poll 開始只換上這種寫法，速度就掉到和 cond 差不多（[第 8 課原本怪錯了原因](mistakes/read-or-write.md)）。這是手動的量測，不在正式報告內。
 
 那為什麼不永遠用 poll？poll 在沒有訊息時會一直空轉，把一整個核心用滿。always 最笨但最容易證明正確，cond 最難寫對，卻能兼顧兩邊。這就是專案先用模型檢查驗證 cond，再動手寫的原因。
 
