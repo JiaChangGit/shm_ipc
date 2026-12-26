@@ -44,4 +44,4 @@ flowchart TD
 
 ## 紀錄在哪裡
 
-當時的失敗、系統紀錄和重跑都留著：[Phase 6](../phase-6.md#另一批中斷late_ready-失敗與-wsl-oom-要分開看)。那 8 次在程式裡叫 `late_ready`。
+當時的失敗、系統紀錄和重跑都留著：[證據](../evidence.md#有一次-late_ready-不是-0)。那 8 次在程式裡叫 `late_ready`。

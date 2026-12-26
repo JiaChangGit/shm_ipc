@@ -1,0 +1,33 @@
+# 每張圖共用的樣子。圖的第一行寫 ...@_look 就會套用；檔名用 _ 開頭的不會自己變成一張圖。
+# 重畫的方法寫在 SCRIPTS.md。
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 6
+    theme: 1
+    dark-theme: 200
+    # N1 字、N2 線上的字、N7 底；B1 框和線；B4 到 B6 方塊的底，越外層越深
+    theme-overrides: {
+      N1: "#22201b"; N2: "#5b564b"; N7: "#fbfaf7"
+      B1: "#4d4538"; B2: "#4d4538"; B3: "#cfc7b4"; B4: "#e6dfcf"; B5: "#efe9dc"; B6: "#f7f2e6"
+    }
+    dark-theme-overrides: {
+      N1: "#ece7dc"; N2: "#b3ab9b"; N7: "#1a1917"
+      B1: "#b9ad97"; B2: "#b9ad97"; B3: "#4a4438"; B4: "#3a352c"; B5: "#322e27"; B6: "#2a2722"
+    }
+  }
+}
+style.fill: transparent
+# 三個星號：匯入這份檔的圖也算在內
+***.style.font-size: 22
+(*** -> ***)[*].style.font-size: 20
+classes: {
+  # 這張圖的主角
+  main: {
+    style: { bold: true; stroke-width: 4 }
+  }
+  # 回頭的通知
+  back: {
+    style: { stroke-dash: 5 }
+  }
+}

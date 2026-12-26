@@ -49,4 +49,4 @@ sequenceDiagram
 
 ## 自己跑一次
 
-把鈴接反、再跑測試的命令在 [Phase 7](../phase-7.md#第二個錯誤跑完了資料也對但喚醒全部送錯地方)，約一分鐘。規則寫在 [test_all.py](../../../scripts/test_all.py) 的 `wake_errors`，當時的紀錄在 [D010](../../deviations.md#d010互通另查兩端的-engine-與喚醒方式)。
+把鈴接反、再跑測試的命令在 [第 7 章](../phase-7.md#自己把它接反)，約一分鐘。規則寫在 [test_all.py](../../../scripts/test_all.py) 的 `wake_errors`，當時的紀錄在 [D010](../../deviations.md#d010互通另查兩端的-engine-與喚醒方式)。

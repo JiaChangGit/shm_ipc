@@ -7,13 +7,10 @@
 - [PLAN](docs/PLAN.md)：唯一有效規格。原始 v3 Markdown 與舊 HTML 只作歷史來源。
 - [PROGRESS](PROGRESS.md)：Phase 0–9 實際狀態及報告。
 - [Phase 1 模型](model/README.md)：SC／TSO 簡化模型與反例界線。
-- [C 核心介面](c/include/ipc.h)、[Phase 2 帶讀](docs/learning/phase-2.md)：ABI、資源所有權、lease 與 copy API。
-- [Phase 3 帶讀](docs/learning/phase-3.md)：等待、通知、deadline 與測試證據界線。
-- [Phase 4 帶讀](docs/learning/phase-4.md)：Controller、worker、啟動與回收。
-- [Phase 5 帶讀](docs/learning/phase-5.md)：測試矩陣、syscall 注入與報告驗收。
-- [Phase 6 帶讀](docs/learning/phase-6.md)：atomic_ref、物件生命週期與 C++ RAII。
-- [Phase 7 帶讀](docs/learning/phase-7.md)：跨語言互通、配置錯誤與被切片蓋住的喚醒。
-- [Phase 8 帶讀](docs/learning/phase-8.md)、[效能觀察值](bench/report/report.md)：固定 workload、有效樣本的條件與數字的界線。
+- [C 核心介面](c/include/ipc.h)：ABI、資源所有權、lease 與 copy API。
+- [九章教材](docs/learning/README.md)：一章講一件事，幾分鐘讀完。
+- [證據](docs/learning/evidence.md)：每一章對應的規格、測試、結果和沒有檢查到的範圍。
+- [效能觀察值](bench/report/report.md)：固定 workload、有效樣本的條件與數字的界線。
 - [C Gate](reports/phase-5.json)、[C++ Gate](reports/phase-6.json)、[互通 Gate](reports/phase-7.json)：實際結果與限制。
 - [框架觀察](docs/framework/README.md)：不把單一專案限制擴充成通用規則。
 

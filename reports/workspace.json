@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-23T14:46:10.424948+00:00",
+  "recorded_at": "2026-12-26T10:04:33.962805+00:00",
   "scope": "Local file syntax, link existence and skill equality; not native host loading, remote URLs, anchors or IPC acceptance",
   "checks": [
     {
@@ -109,6 +109,46 @@
     },
     {
       "path": "docs/learning/double-fetch.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/evidence.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/README.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/copied-sample.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/finished-worker.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/late-start.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/message-500.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/old-compiler.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/read-or-write.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/unknown-cause.md",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/learning/mistakes/wrong-bell.md",
       "status": "PASS"
     },
     {
@@ -1520,6 +1560,14 @@
       "status": "PASS"
     },
     {
+      "path": "scripts/record_steps.py",
+      "status": "PASS"
+    },
+    {
+      "path": "scripts/record_turns.py",
+      "status": "PASS"
+    },
+    {
       "path": "scripts/sweep_syscalls.py",
       "status": "PASS"
     },
@@ -1592,7 +1640,23 @@
       "status": "PASS"
     },
     {
+      "path": "tests/test_steps.py",
+      "status": "PASS"
+    },
+    {
       "path": "tests/test_sweep_syscalls.py",
+      "status": "PASS"
+    },
+    {
+      "path": "tests/test_turns.py",
+      "status": "PASS"
+    },
+    {
+      "path": "web/data/steps.json",
+      "status": "PASS"
+    },
+    {
+      "path": "web/data/turns.json",
       "status": "PASS"
     },
     {

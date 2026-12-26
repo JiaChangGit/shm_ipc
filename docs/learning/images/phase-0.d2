@@ -1,0 +1,22 @@
+...@_look
+direction: down
+self: "自己比自己" {
+  f: "1 同一個\n算錯的函式"
+  p: "2 Producer\n照它填"
+  c: "2 Consumer\n照它檢查"
+  ok: "3 一樣，通過" { class: main }
+  f -> p
+  f -> c
+  p -> ok
+  c -> ok
+}
+ref: "和第三份答案比" {
+  c: "1 C\n算的"
+  cpp: "1 C++\n算的"
+  a: "1 Python\n另外算的"
+  no: "2 C 和另外兩份不一樣" { class: main }
+  c -> no
+  cpp -> no
+  a -> no
+}
+self -> ref: { style.opacity: 0 }

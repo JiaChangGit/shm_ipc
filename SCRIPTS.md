@@ -24,6 +24,8 @@
 | 走一種順序，K 是廚房，W 是外場 | build/c/release/ipc-turns sleep bare WKKW |
 | 全部重錄 | python3 -B scripts/record_turns.py |
 | 只比對，不改檔案 | python3 -B scripts/record_turns.py --check |
+| 重錄[一步一步看](https://jiachanggit.github.io/shm_ipc/steps.html)的三章，要裝 strace | python3 -B scripts/record_steps.py |
+| 只比對那三章，不改檔案 | python3 -B scripts/record_steps.py --check |
 | 在自己的電腦上看，網址是 http://127.0.0.1:8000 | python3 -B -m http.server 8000 --bind 127.0.0.1 --directory web |
 
 ## 已完成 Gate 的重跑
@@ -56,6 +58,16 @@
     build/c/release/ipc-double-fetch
 
 對方在接上的過程中改寫容量和訊息最大長度，約 6 秒，要兩個以上的處理器核心。說明在 [double-fetch.md](docs/learning/double-fetch.md)。它也是 C 單元測試的一項；全部單元測試用 ctest --test-dir build/c/release -j4，約 7 秒。
+
+    build/c/release/ipc-store-buffer
+
+兩個執行緒各寫一個變數，再讀對方的，數兩邊都讀到舊值的次數，約 1 秒，要兩個以上的核心。說明在[第 1 章](docs/learning/phase-1.md)。
+
+## 教材裡的圖
+
+圖用 [D2](https://d2lang.com) 0.12.0 畫，`.d2` 是原稿，`.svg` 是畫好的。改了原稿就重畫，例如：
+
+    d2 --scale 0.8 docs/learning/images/phase-5.d2 docs/learning/images/phase-5.svg
 
 ## 尚未實作
 

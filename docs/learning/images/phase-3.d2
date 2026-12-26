@@ -1,0 +1,13 @@
+...@_look
+direction: down
+one: "1 抄下 epoch"
+a: "Producer 在\n第 2 步前放好" { style.stroke-dash: 4 }
+two: "2 再看一次佇列" { class: main }
+b: "在 2 和 3\n之間放好" { style.stroke-dash: 4 }
+three: "3 請 Linux 比對\nepoch 沒變才睡" { class: main }
+c: "睡著以後\n才放好" { style.stroke-dash: 4 }
+four: "睡著了"
+one -> two -> three -> four
+a -> two: "看得到\n不睡"
+b -> three: "epoch 變了\n不睡"
+c -> four: "被叫醒"

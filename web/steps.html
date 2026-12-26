@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="shm_ipc 教材裡最容易搞混的三件事，每一件都真的跑過，先走錯的，再走對的，最後放在一起比。">
+<title>shm_ipc 教材：一步一步看</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="steps.css">
+<link rel="icon" href="data:,">
+</head>
+<body class="steps">
+<nav id="chapters" aria-label="章"></nav>
+<header>
+  <h1></h1>
+  <p id="intro"></p>
+</header>
+<main>
+  <div id="runs" role="group" aria-label="先走錯的，再走對的，最後比一比"></div>
+  <div id="stage">
+    <div id="picture"></div>
+    <section id="panel" aria-label="這一步">
+      <p id="where"></p>
+      <p id="say" aria-live="polite"></p>
+      <details id="why"><summary>為什麼</summary><div id="reason"></div></details>
+      <div><button type="button" id="back">上一步</button><button type="button" id="next" class="main">下一步</button></div>
+      <input id="seek" type="range" min="0" value="0" aria-label="跳到第幾步">
+    </section>
+  </div>
+</main>
+<footer>
+  <p id="origin"></p>
+  <p id="links"></p>
+</footer>
+<script type="module" src="js/steps.js"></script>
+</body>
+</html>

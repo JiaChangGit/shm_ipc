@@ -1,0 +1,93 @@
+
+{"1":
+{"plain":[
+{"action":"","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"P.store nf_waiters=1","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[["nf_waiters",1]],"C":[]},"asleep":false},
+{"action":"C.store head=1; release","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[["nf_waiters",1]],"C":[["head",1]]},"asleep":false},
+{"action":"P.load nf_epoch=0","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[["nf_waiters",1]],"C":[["head",1]]},"asleep":false},
+{"action":"P.wait.load head=0; ready=0","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[["nf_waiters",1]],"C":[["head",1]]},"asleep":false},
+{"action":"C.load nf_waiters=0; skip notify","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[["nf_waiters",1]],"C":[["head",1]]},"asleep":false},
+{"action":"C.store_buffer_flush head=1","memory":
+{"head":1,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[["nf_waiters",1]],"C":[]},"asleep":false},
+{"action":"P.store_buffer_flush nf_waiters=1","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"P.futex_wait nf_epoch expected=0 actual=0; sleep","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":true}],"seqcst":[
+{"action":"","memory":
+{"head":0,"nf_waiters":0,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"P.store nf_waiters=1","memory":
+{"head":0,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"C.store head=1; release","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"P.load nf_epoch=0","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"P.wait.load head=1; ready=1","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"C.load nf_waiters=1; notify","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":0},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"C.fetch_add nf_epoch","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":1},"waiting":
+{"P":[],"C":[]},"asleep":false},
+{"action":"C.futex_wake nf_epoch","memory":
+{"head":1,"nf_waiters":1,"nf_epoch":1},"waiting":
+{"P":[],"C":[]},"asleep":false,"explored":3946}]},"2":
+{"wait":[
+{"who":" ","call":"","status":"OK","head":0,"tail":0,"staged":0,"deferred":0,"slots":["",""]},
+{"who":"P","call":"ipc_send_stage","status":"OK","head":0,"tail":0,"staged":1,"deferred":0,"slots":["A",""]},
+{"who":"P","call":"ipc_send_stage","status":"OK","head":0,"tail":0,"staged":2,"deferred":0,"slots":["A","B"]},
+{"who":"P","call":"ipc_send_claim","status":"WOULD_BLOCK","head":0,"tail":0,"staged":2,"deferred":0,"slots":["A","B"]},
+{"who":"C","call":"ipc_recv_peek","status":"WOULD_BLOCK","head":0,"tail":0,"staged":2,"deferred":0,"slots":["A","B"]}],"flush":[
+{"who":" ","call":"","status":"OK","head":0,"tail":0,"staged":0,"deferred":0,"slots":["",""]},
+{"who":"P","call":"ipc_send_stage","status":"OK","head":0,"tail":0,"staged":1,"deferred":0,"slots":["A",""]},
+{"who":"P","call":"ipc_send_stage","status":"OK","head":0,"tail":0,"staged":2,"deferred":0,"slots":["A","B"]},
+{"who":"P","call":"ipc_send_claim","status":"WOULD_BLOCK","head":0,"tail":0,"staged":2,"deferred":0,"slots":["A","B"]},
+{"who":"P","call":"ipc_send_flush","status":"OK","head":0,"tail":2,"staged":0,"deferred":0,"slots":["A","B"]},
+{"who":"C","call":"ipc_recv_peek","status":"OK","head":0,"tail":2,"staged":0,"deferred":0,"slots":["A","B"]},
+{"who":"C","call":"ipc_recv_release","status":"OK","head":1,"tail":2,"staged":0,"deferred":0,"slots":["A","B"]},
+{"who":"P","call":"ipc_send_stage","status":"OK","head":1,"tail":2,"staged":1,"deferred":0,"slots":["C","B"]}]},"4":
+{"killed":[
+{"state":"RUNNING","head":0,"tail":0,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null,"what":""},
+{"what":"tail","state":"RUNNING","head":0,"tail":1,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"head","state":"RUNNING","head":1,"tail":1,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"tail","state":"RUNNING","head":1,"tail":2,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"eof","state":"RUNNING","head":1,"tail":2,"goneP":null,"goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"state","state":"ABORTED","head":1,"tail":2,"goneP":null,"goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"goneP","state":"ABORTED","head":1,"tail":2,"goneP":"SIGKILL","goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"goneC","state":"ABORTED","head":1,"tail":2,"goneP":"SIGKILL","goneC":"2","frame":null,"eof":"P","result":null},
+{"what":"result","state":"ABORTED","head":1,"tail":2,"goneP":"SIGKILL","goneC":"2","frame":null,"eof":"P","result":"ABORTED"}],"clean":[
+{"state":"RUNNING","head":0,"tail":0,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null,"what":""},
+{"what":"tail","state":"RUNNING","head":0,"tail":1,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"head","state":"RUNNING","head":1,"tail":1,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"tail","state":"RUNNING","head":1,"tail":2,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"tail","state":"RUNNING","head":1,"tail":3,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"frame","state":"RUNNING","head":1,"tail":3,"goneP":null,"goneC":null,"frame":"PRODUCER_DONE","eof":null,"result":null},
+{"what":"state","state":"DRAINING","head":1,"tail":3,"goneP":null,"goneC":null,"frame":null,"eof":null,"result":null},
+{"what":"eof","state":"DRAINING","head":1,"tail":3,"goneP":null,"goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"goneP","state":"DRAINING","head":1,"tail":3,"goneP":"0","goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"head","state":"DRAINING","head":2,"tail":3,"goneP":"0","goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"head","state":"DRAINING","head":3,"tail":3,"goneP":"0","goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"frame","state":"DRAINING","head":3,"tail":3,"goneP":"0","goneC":null,"frame":"CONSUMER_DONE","eof":"P","result":null},
+{"what":"state","state":"STOPPED","head":3,"tail":3,"goneP":"0","goneC":null,"frame":null,"eof":"P","result":null},
+{"what":"goneC","state":"STOPPED","head":3,"tail":3,"goneP":"0","goneC":"0","frame":null,"eof":"P","result":null},
+{"what":"result","state":"STOPPED","head":3,"tail":3,"goneP":"0","goneC":"0","frame":null,"eof":"P","result":"OK"}]}}

@@ -1,0 +1,14 @@
+...@_look
+direction: down
+same: "C++ 送，C++ 收" {
+  w: "1 寫在\n第 12 個"
+  r: "2 從第 12 個\n讀到 64"
+  ok: "3 看起來沒事"
+  w -> r -> ok
+}
+mix: "C 送，C++ 收" {
+  w: "1 寫在\n第 8 個"
+  r: "2 從第 12 個\n讀到 0"
+  bad: "3 這才發現" { class: main }
+  w -> r -> bad
+}

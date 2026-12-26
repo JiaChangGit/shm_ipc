@@ -103,7 +103,7 @@ cmp "$D/report/report.md" bench/report/report.md && echo identical
 ## 接著讀什麼
 
 1. [自己決定誰先走](https://jiachanggit.github.io/shm_ipc/)：三種狀況，各有沒保護和有保護的版本。想在自己的電腦上重錄，看[命令索引](SCRIPTS.md#網頁)。
-2. [逐階段帶讀](docs/learning/README.md)：從一筆訊息開始追程式，每一章有命令可以跟著跑。第一次看，從 Phase 2 開始比較容易；想先看一個完整的小實驗，讀[檢查過的數字，用的時候被改掉了](docs/learning/double-fetch.md)。
+2. [九章教材](docs/learning/README.md)：一章講一件事，幾分鐘讀完，都有命令可以跟著跑。第一次看，從第 2 章開始比較容易。其中三章可以[一步一步看](https://jiachanggit.github.io/shm_ipc/steps.html)。想先看一個完整的小實驗，讀[檢查過的數字，用的時候被改掉了](docs/learning/double-fetch.md)。
 3. [重點報告](docs/key-points.md)：設計決定、量到的數字、保證到哪裡。
 4. [設計說明](docs/design-notes.md)：每個關鍵決定的完整理由。
 5. [規格](docs/PLAN.md)、[規格修正紀錄](docs/deviations.md)、[命令索引](SCRIPTS.md)、[參考資料](REFERENCE.md)：需要時再查。要接著開發，看 [HANDOFF.md](HANDOFF.md) 與 [PROGRESS.md](PROGRESS.md)。

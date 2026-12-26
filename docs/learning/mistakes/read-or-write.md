@@ -18,7 +18,7 @@ flowchart LR
 
 第一種做法也有②，但是寫完就走，不等。處理器平常寫東西，會先放進自己的一小塊暫存區，馬上去做下一件事，晚一點才真的送出去。第二種做法的②不能這樣，它要等暫存區清空才往下走。
 
-等是必要的。如果先看了對方、寫的東西卻還留在暫存區，對方可能剛好在這時候看一眼，沒看到新資料，就睡下去了。沒有人會再叫它（[Phase 1](../phase-1.md) 有完整的例子）。
+等是必要的。如果先看了對方、寫的東西卻還留在暫存區，對方可能剛好在這時候看一眼，沒看到新資料，就睡下去了。沒有人會再叫它（[第 1 章](../phase-1.md)有完整的例子）。
 
 ## 量出來多少
 
@@ -46,4 +46,4 @@ flowchart LR
 objdump -d --no-show-raw-insn build/c/release/ipc-c --disassemble=ipc_send_flush | grep -E 'xchg|mov +%rax,\(%rdx\)'
 ```
 
-程式在 [queue.c](../../../c/src/queue.c) 的 `ipc_send_flush`。改過的說明在 [Phase 8](../phase-8.md#為什麼-b4-是-b1-的-8-倍)。
+程式在 [queue.c](../../../c/src/queue.c) 的 `ipc_send_flush`。改過的說明在[第 8 章](../phase-8.md#為什麼差了-8-倍)。
