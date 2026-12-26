@@ -76,6 +76,9 @@ add_executable(ipc-double-fetch tests/double_fetch.c)
 target_include_directories(ipc-double-fetch PRIVATE src)
 target_link_libraries(ipc-double-fetch PRIVATE ipc-core)
 
+add_executable(ipc-turns tests/turns.c)
+target_link_libraries(ipc-turns PRIVATE ipc-core)
+
 enable_testing()
 foreach(unit IN ITEMS U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11 U12 U13 U14 U15 U16 U17)
     add_test(NAME ${unit} COMMAND ipc-unit ${unit})

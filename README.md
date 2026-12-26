@@ -8,6 +8,8 @@ This README explains the idea for newcomers in Traditional Chinese; the [key-poi
 
 這是一個讓兩個 Linux 程式互相傳訊息的小引擎，用來學三件事：兩個程式怎麼共用一塊記憶體、怎麼等對方，以及其中一個突然當掉時怎麼收拾。
 
+先玩比先讀容易懂。[這一頁](https://jiachanggit.github.io/shm_ipc/)讓你決定兩個程式誰先走一步，走錯順序，資料就會亂掉；再換成有保護的走一次，看差在哪裡。手機也可以玩。
+
 想直接看設計取捨和量測結果，讀[重點報告](docs/key-points.md)。
 
 ## 先想像一個取餐架
@@ -33,6 +35,8 @@ flowchart LR
 為什麼不用一般的方法傳？pipe 和 socket 傳訊息時，資料要先複製進核心，再複製出來。共享記憶體是兩個程式直接看同一塊記憶體，省掉這兩次複製，代價是**兩邊要自己約好誰能動哪一格**。整個專案都在處理這個約定。
 
 ## 三個容易出錯的地方
+
+「睡過頭」和「對方可能亂寫」可以在[網頁](https://jiachanggit.github.io/shm_ipc/)上自己走一次。
 
 **睡過頭。** 架子空了，讀取者決定去睡，等人叫。就在它睡著之前的一瞬間，寫入者放了一份餐並喊了一聲。沒有人聽到，讀取者接著睡著，再也沒有人叫它。解法是睡之前先記下一個號碼，睡的時候請 Linux 核心確認「號碼沒變才讓我睡」；寫入者每次放東西都先改號碼，再喊人。這種核心功能叫 futex。
 
@@ -98,10 +102,11 @@ cmp "$D/report/report.md" bench/report/report.md && echo identical
 
 ## 接著讀什麼
 
-1. [逐階段帶讀](docs/learning/README.md)：從一筆訊息開始追程式，每一章有命令可以跟著跑。第一次看，從 Phase 2 開始比較容易；想先看一個完整的小實驗，讀[檢查過的數字，用的時候被改掉了](docs/learning/double-fetch.md)。
-2. [重點報告](docs/key-points.md)：設計決定、量到的數字、保證到哪裡。
-3. [設計說明](docs/design-notes.md)：每個關鍵決定的完整理由。
-4. [規格](docs/PLAN.md)、[規格修正紀錄](docs/deviations.md)、[命令索引](SCRIPTS.md)、[參考資料](REFERENCE.md)：需要時再查。要接著開發，看 [HANDOFF.md](HANDOFF.md) 與 [PROGRESS.md](PROGRESS.md)。
+1. [自己決定誰先走](https://jiachanggit.github.io/shm_ipc/)：三種狀況，各有沒保護和有保護的版本。想在自己的電腦上重錄，看[命令索引](SCRIPTS.md#網頁)。
+2. [逐階段帶讀](docs/learning/README.md)：從一筆訊息開始追程式，每一章有命令可以跟著跑。第一次看，從 Phase 2 開始比較容易；想先看一個完整的小實驗，讀[檢查過的數字，用的時候被改掉了](docs/learning/double-fetch.md)。
+3. [重點報告](docs/key-points.md)：設計決定、量到的數字、保證到哪裡。
+4. [設計說明](docs/design-notes.md)：每個關鍵決定的完整理由。
+5. [規格](docs/PLAN.md)、[規格修正紀錄](docs/deviations.md)、[命令索引](SCRIPTS.md)、[參考資料](REFERENCE.md)：需要時再查。要接著開發，看 [HANDOFF.md](HANDOFF.md) 與 [PROGRESS.md](PROGRESS.md)。
 
 ## 使用前要知道
 

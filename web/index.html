@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="兩個程式共用一塊記憶體，由你決定誰先走一步。走錯順序，資料就會亂掉；加上保護再走一次，看差在哪裡。">
+<title>兩個程式共用一塊記憶體，由你決定誰先走</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1><span>兩個程式共用一塊記憶體，</span><span>由你決定誰先走</span></h1>
+  <p>廚房把餐放上取餐架，外場從架上拿走。這裡的廚房和外場是兩個程式，取餐架是它們都看得到、也都改得到的一塊記憶體。平常誰快誰慢說不準，錯也就偶爾才出現。這一頁讓你一步一步指定，按哪一邊，哪一邊就走一步。</p>
+</header>
+
+<nav id="scenes" aria-label="三種狀況"></nav>
+
+<main>
+  <div id="versions" role="group" aria-label="有沒有保護">
+    <button type="button" data-version="bare">沒有保護</button>
+    <button type="button" data-version="guarded">有保護</button>
+  </div>
+  <p id="goal"></p>
+
+  <div id="stage">
+    <section id="shelf" aria-label="取餐架，兩個程式共用的記憶體"></section>
+    <p id="say" aria-live="polite"></p>
+    <section class="side" id="K" aria-label="廚房"></section>
+    <section class="side" id="W" aria-label="外場"></section>
+    <div id="moves">
+      <button type="button" class="go" data-who="K"><b>廚房</b><span></span></button>
+      <button type="button" class="go" data-who="W"><b>外場</b><span></span></button>
+    </div>
+  </div>
+
+  <div id="trail" aria-label="走過的順序"></div>
+  <div id="tools">
+    <button type="button" id="back">退一步</button>
+    <button type="button" id="again">重來</button>
+    <button type="button" id="demo"></button>
+  </div>
+  <section id="end" hidden></section>
+  <details id="code"><summary>看真的 C 程式</summary><div></div></details>
+</main>
+
+<footer>
+  <h2>這些畫面是真的</h2>
+  <p id="origin"></p>
+  <p>平常沒有人替程式排順序。電腦同時跑很多程式，隨時會把其中一個停下來，換別人先跑，停在哪一步每次都不一樣。所以這種錯測一百次可能都沒事，上線以後半夜才發生。</p>
+  <p>這一頁的程式在 <a href="https://github.com/JiaChangGit/shm_ipc/blob/main/c/tests/turns.c">turns.c</a>，整個專案在 <a href="https://github.com/JiaChangGit/shm_ipc">shm_ipc</a>，用 MIT 授權。它是一個讓兩個程式互相傳訊息的小引擎，這三種保護它都有用到。</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

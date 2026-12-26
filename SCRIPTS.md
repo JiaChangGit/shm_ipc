@@ -14,6 +14,18 @@
 | Python regression | python3 -B -m unittest discover -s tests -v |
 | 等待協定模型 | python3 -B model/check.py --all |
 
+## 網頁
+
+[網頁](https://jiachanggit.github.io/shm_ipc/)的每一步都是 `ipc-turns` 錄的。它開兩個真的程式共用一塊記憶體，照給的順序一次放行一步，走完印出記憶體的內容。改了 `c/tests/turns.c` 就要重錄。
+
+| 用途 | 命令 |
+|---|---|
+| 建置 | python3 -B scripts/build_all.py --engine c --preset release |
+| 走一種順序，K 是廚房，W 是外場 | build/c/release/ipc-turns sleep bare WKKW |
+| 全部重錄 | python3 -B scripts/record_turns.py |
+| 只比對，不改檔案 | python3 -B scripts/record_turns.py --check |
+| 在自己的電腦上看，網址是 http://127.0.0.1:8000 | python3 -B -m http.server 8000 --bind 127.0.0.1 --directory web |
+
 ## 已完成 Gate 的重跑
 
     python3 -B scripts/build_all.py --engine c --preset release,asan,tsan
